@@ -298,8 +298,8 @@ export function Install() {
           <TabsTrigger value="linux">Linux</TabsTrigger>
         </TabsList>
         {Object.entries(INSTALL).map(([os, lines]) => (
-          <TabsContent key={os} value={os}>
-            <pre className="mt-4 overflow-x-auto rounded-xl border border-border bg-card p-5 font-mono text-[13px] leading-relaxed" tabIndex={0}>
+          <TabsContent key={os} value={os} className="mt-4 rounded-xl">
+            <pre className="overflow-x-auto rounded-xl border border-border bg-card p-5 font-mono text-[13px] leading-relaxed" tabIndex={0}>
               {lines.map((l, i) => (
                 <div key={i} className={l.startsWith('#') ? 'whitespace-pre-wrap text-muted-foreground' : l.startsWith('npx') ? 'text-primary' : ''}>
                   {l || ' '}

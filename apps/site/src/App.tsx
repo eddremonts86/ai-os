@@ -28,7 +28,7 @@ const NAV = [
 
 const FACTS = [
   { n: stats.skills_linked, l: 'AI skills', s: 'one copy, linked into six CLIs' },
-  { n: stats.agents, l: 'Agents', s: 'for Claude Code, Codex, Gemini and opencode' },
+  { n: stats.agents, l: 'Agents', s: 'rendered for four CLIs' },
   { n: stats.mcp_enabled, l: 'MCP servers', s: 'generated from YAML at install' },
   { n: stats.brew_total, l: 'Homebrew packages', s: 'CLI tools, runtimes and apps' },
   { n: stats.pip_packages, l: 'Python packages', s: 'isolated uv venv' },
@@ -64,57 +64,58 @@ export default function App() {
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
-        <section id="top" className="relative isolate mx-auto flex max-w-7xl flex-col overflow-hidden px-5 py-14 md:px-8 md:py-20 xl:py-24">
+        <section id="top" className="relative isolate overflow-hidden">
           <GridPattern width={44} height={44} className="hero-grid" />
           <div className="hero-glow" aria-hidden="true" />
-          <div className="grid flex-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14 [&>*]:min-w-0">
-            <div>
-              <h1 className="max-w-[18ch] text-balance text-display font-semibold lg:max-w-none lg:text-5xl xl:text-6xl">
-                Your AI setup, booted like an <span className="text-primary">operating system</span>.
-              </h1>
-              <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
-                One command restores your context, {stats.skills_linked} skills and {stats.mcp_enabled} MCP servers across six AI CLIs. You choose every package before anything installs.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <CopyCommand />
-                <a href="#install" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
-                  See what it installs
-                </a>
+          <div className="mx-auto flex max-w-7xl flex-col px-5 py-14 md:px-8 md:py-20 xl:py-24">
+            <div className="grid flex-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14 [&>*]:min-w-0">
+              <div>
+                <h1 className="max-w-[18ch] text-balance text-display font-semibold lg:max-w-none lg:text-5xl xl:text-6xl">
+                  Your AI setup, booted like an <span className="text-primary">operating system</span>.
+                </h1>
+                <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
+                  One command restores your context, {stats.skills_linked} skills and {stats.mcp_enabled} MCP servers across six AI CLIs. You choose every package before anything installs.
+                </p>
+                <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <CopyCommand />
+                  <a href="#install" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">
+                    See what it installs
+                  </a>
+                </div>
+                <div className="mt-8 flex flex-wrap gap-2">
+                  <Badge variant="outline">MIT licence</Badge>
+                  <Badge variant="outline">macOS · Windows · Linux</Badge>
+                  <Badge variant="outline" className="font-mono">--dry-run to preview</Badge>
+                </div>
               </div>
-              <div className="mt-8 flex flex-wrap gap-2">
-                <Badge variant="outline">MIT licence</Badge>
-                <Badge variant="outline">macOS · Windows · Linux</Badge>
-                <Badge variant="outline" className="font-mono">--dry-run to preview</Badge>
-                <Badge variant="outline">Local memory, no API key</Badge>
-              </div>
+
+              {/* data-ss-fill: the stage grows to the column instead of stopping at its 600px design size */}
+              <figure
+                data-ss-fill
+                role="img"
+                className="m-0 overflow-hidden rounded-xl border border-border bg-card shadow-stage"
+                aria-label={`Installing AI-OS: ${stats.skills_linked} skills linked into ${CLIS.join(', ')}, then Ready.`}
+              >
+                <ErrorBoundary fallback={<DemoBox />}>
+                  <Suspense fallback={<DemoBox />}>
+                    <InstallDemo />
+                  </Suspense>
+                </ErrorBoundary>
+              </figure>
             </div>
 
-            {/* data-ss-fill: the stage grows to the column instead of stopping at its 600px design size */}
-            <figure
-              data-ss-fill
-              role="img"
-              className="m-0 overflow-hidden rounded-xl border border-border bg-card shadow-stage"
-              aria-label={`Installing AI-OS: ${stats.skills_linked} skills linked into ${CLIS.join(', ')}, then Ready.`}
-            >
-              <ErrorBoundary fallback={<DemoBox />}>
-                <Suspense fallback={<DemoBox />}>
-                  <InstallDemo />
-                </Suspense>
-              </ErrorBoundary>
-            </figure>
+            <ul id="facts" aria-label="AI-OS in numbers" className="mt-14 grid grid-cols-2 gap-x-8 gap-y-8 border-t border-border pt-8 sm:grid-cols-3 lg:grid-cols-5">
+              {FACTS.map((f) => (
+                <li key={f.l}>
+                  <div className="text-3xl font-semibold tracking-tight md:text-4xl">
+                    <NumberTicker value={f.n} className="text-foreground" />
+                  </div>
+                  <div className="mt-2 text-sm">{f.l}</div>
+                  <div className="text-xs text-muted-foreground">{f.s}</div>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <ul id="facts" aria-label="AI-OS in numbers" className="mt-14 grid grid-cols-2 gap-x-8 gap-y-8 border-t border-border pt-8 sm:grid-cols-3 lg:grid-cols-5">
-            {FACTS.map((f) => (
-              <li key={f.l}>
-                <div className="text-3xl font-semibold tracking-tight md:text-4xl">
-                  <NumberTicker value={f.n} className="text-foreground" />
-                </div>
-                <div className="mt-2 text-sm">{f.l}</div>
-                <div className="text-xs text-muted-foreground">{f.s}</div>
-              </li>
-            ))}
-          </ul>
         </section>
         <OneRepo />
         <WhatItIs />

@@ -127,11 +127,10 @@ describe('App hero', () => {
     expect(within(container.querySelector<HTMLElement>('#top')!).getByRole('button', { name: new RegExp(COMMAND) })).toBeTruthy()
   })
 
-  it('states what the command does not do to the machine: preview flag and no API key', () => {
+  it('shows three chips on one row: licence, platforms and the preview flag', () => {
     const { container } = render(<App />)
-    const chips = within(container.querySelector<HTMLElement>('#top')!)
-    expect(chips.getByText('--dry-run to preview')).toBeTruthy()
-    expect(chips.getByText('Local memory, no API key')).toBeTruthy()
+    const chips = container.querySelector('#top h1 ~ div:last-of-type')!
+    expect([...chips.children].map((c) => c.textContent)).toEqual(['MIT licence', 'macOS · Windows · Linux', '--dry-run to preview'])
   })
 })
 
@@ -140,9 +139,12 @@ describe('App facts', () => {
 
   it('is the last thing in the hero and lists the five published counts, from stats.json', () => {
     const { container } = render(<App />)
-    const facts = container.querySelector('#top > ul#facts')!
+    const facts = container.querySelector('#top ul#facts')!
     expect(facts.getAttribute('aria-label')).toBe('AI-OS in numbers')
     expect(facts.parentElement!.lastElementChild).toBe(facts)
+    expect(facts.parentElement!.closest('#top')).toBeTruthy()
+    // sub-labels stay one line: the Agents one names the four CLIs the agents are rendered for
+    expect([...facts.querySelectorAll('li')][1].textContent).toContain('rendered for four CLIs')
     const shown = [...facts.querySelectorAll('li')].map((li) => li.querySelector('.sr-only')!.textContent)
     expect(shown).toEqual(KEYS.map((k) => stats[k].toLocaleString('en-US')))
   })

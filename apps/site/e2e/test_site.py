@@ -99,6 +99,28 @@ class SiteE2E(unittest.TestCase):
             page.keyboard.press("Enter")
             self.assertEqual(page.evaluate("document.activeElement.id"), "main")
 
+    def test_the_focused_install_panel_shows_a_focus_ring(self):
+        with self.visit() as page:
+            page.get_by_role("tab").nth(0).focus()
+            page.keyboard.press("Tab")
+            self.assertEqual(page.evaluate("document.activeElement.getAttribute('data-slot')"), "tabs-content")
+            self.assertNotEqual(page.evaluate("getComputedStyle(document.activeElement).boxShadow"), "none")
+
+    def test_hero_chips_and_fact_labels_each_stay_on_one_line(self):
+        for width in (1024, 1280, 1440, 1920):
+            with self.visit(viewport={"width": width, "height": 900}) as page:
+                chips = page.eval_on_selector_all("#top h1 ~ div:last-of-type > *", "els => new Set(els.map(e => Math.round(e.getBoundingClientRect().top))).size")
+                self.assertEqual(chips, 1, f"{width}: the chips wrap")
+                if width >= 1280:
+                    labels = page.eval_on_selector_all("#facts li > div:last-child", "els => els.map(e => Math.round(e.getBoundingClientRect().height))")
+                    self.assertEqual(len(set(labels)), 1, f"{width}: a fact label wraps: {labels}")
+
+    def test_hero_grid_spans_the_whole_window_on_wide_screens(self):
+        with self.visit(viewport={"width": 1920, "height": 1080}) as page:
+            box = page.eval_on_selector(".hero-grid", "e => { const r = e.getBoundingClientRect(); return [r.left, r.right] }")
+            self.assertEqual(box, [0, 1920])
+            self.assertEqual(page.eval_on_selector("h1", "e => e.getBoundingClientRect().left"), 352)
+
     def test_hero_quotes_the_published_numbers(self):
         with self.visit() as page:
             hero = page.locator("#top").inner_text()
