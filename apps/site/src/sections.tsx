@@ -179,7 +179,7 @@ export function WhatYouGet() {
       Icon: Lock, href: `${REPO}/blob/main/context/README.md`, cta: 'How context works', className: 'md:col-span-2',
       background: (
         <>
-          <Trace>context/personal/ · git-ignored</Trace>
+          <Trace>ai-os scope</Trace>
           <pre className="absolute right-4 top-12 hidden font-mono text-xs leading-relaxed text-muted-foreground lg:block" aria-hidden="true">{`context/
 ├─ global/     in the repo
 └─ personal/   git-ignored`}</pre>
@@ -236,19 +236,21 @@ export function Plansmith() {
   return (
     <Section id="proof" title="The proof isn't a demo. It's a product that outgrew the framework.">
       <Card className="grid overflow-hidden p-0 lg:grid-cols-2">
-        <picture className="contents">
-          <source srcSet="/img/plansmith-og.avif" type="image/avif" />
-          <source srcSet="/img/plansmith-og.webp" type="image/webp" />
-          <img
-            src="/img/plansmith-og.png"
-            alt="Plansmith: search and filters over 900+ product-idea plans, each scored for money, learning and fun."
-            width={1200}
-            height={630}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full border-b border-border object-cover object-left-top lg:border-b-0 lg:border-r"
-          />
-        </picture>
+        <div className="bg-background p-4 md:p-6">
+          <picture>
+            <source srcSet="/img/plansmith-og.avif" type="image/avif" />
+            <source srcSet="/img/plansmith-og.webp" type="image/webp" />
+            <img
+              src="/img/plansmith-og.png"
+              alt="Plansmith: search and filters over 900+ product-idea plans, each scored for money, learning and fun."
+              width={1200}
+              height={630}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full rounded-lg border border-border object-cover object-left-top"
+            />
+          </picture>
+        </div>
         <div className="p-6 md:p-8">
           <CardHeader className="p-0">
             <CardTitle className="text-2xl">Plansmith</CardTitle>
@@ -325,7 +327,7 @@ const SHOTS = [
 ]
 
 const QUESTIONS = [
-  { q: 'What does it need?', a: 'git and Node 18 or newer. On macOS and Linux, Homebrew. On Windows, PowerShell as Admin.' },
+  { q: 'What does it need?', a: 'git and Node 18 or newer to start; the installer brings everything else. On macOS and Linux, Homebrew. On Windows, PowerShell as Admin.' },
   { q: 'Will it change my shell or dotfiles?', a: <>Only if you opt in. The shell and terminal look are off by default, even with <code className="font-mono text-foreground">--full</code>.</> },
   { q: 'Can I run it again?', a: 'Yes. The installer is idempotent and never upgrades a pinned version on its own.' },
   { q: 'Which systems are covered?', a: 'macOS is complete. Windows has the installer, skills, MCP, scheduled tasks and local backups. Linux has the installer, skills and MCP; scheduled jobs and backups are not there yet.' },
@@ -382,8 +384,7 @@ export function Install() {
             <figure className="m-0">
               <picture>
                 <source srcSet={`/img/${name}.avif`} type="image/avif" />
-                <source srcSet={`/img/${name}.webp`} type="image/webp" />
-                <img src={`/img/${name}.png`} alt={alt} width={1200} height={984} loading="lazy" decoding="async" className="h-auto w-full" />
+                <img src={`/img/${name}.webp`} alt={alt} width={1200} height={984} loading="lazy" decoding="async" className="h-auto w-full" />
               </picture>
               <figcaption className="p-4 text-sm text-muted-foreground">{caption}</figcaption>
             </figure>
@@ -437,9 +438,9 @@ export function Footer() {
     <footer className="border-t border-border">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground md:px-8">
         <span>AI-OS. MIT licence.</span>
-        <nav aria-label="Project links" className="flex flex-wrap gap-x-6">
+        <nav aria-label="Project links" className="flex flex-wrap gap-x-4">
           {FOOTER_LINKS.map(([label, href]) => (
-            <a key={label} href={href} className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-foreground">
+            <a key={label} href={href} className="inline-flex min-h-11 items-center px-1.5 transition-colors duration-150 hover:text-foreground">
               {label}
             </a>
           ))}

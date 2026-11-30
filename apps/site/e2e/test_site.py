@@ -234,10 +234,36 @@ class SiteE2E(unittest.TestCase):
             heights = page.eval_on_selector_all("footer a", "els => els.map(e => Math.round(e.getBoundingClientRect().height))")
             self.assertEqual(len(heights), 4)
             self.assertTrue(all(h >= 44 for h in heights), heights)
+            self.assertGreaterEqual(page.eval_on_selector("footer a[href*=npmjs]", "e => e.getBoundingClientRect().width"), 38)
             page.locator("#proof img").scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('#proof img').complete")
             self.assertEqual(page.eval_on_selector("#proof img", "e => getComputedStyle(e).objectPosition"), "0% 0%")
             self.assertGreaterEqual(page.eval_on_selector("#proof a[target=_blank]", "e => e.getBoundingClientRect().height"), 44)
+
+    def test_llms_txt_is_served_as_text_and_the_social_card_is_the_right_size(self):
+        import urllib.request
+        with urllib.request.urlopen(self.url + "llms.txt") as response:
+            self.assertTrue(response.headers["Content-Type"].startswith("text/plain"))
+            body = response.read().decode("utf-8")
+        self.assertTrue(body.startswith("# AI-OS"))
+        self.assertIn(COMMAND, body)
+        self.assertNotRegex(body, r"\d{3} skills")
+        og = (DIST / "og.png").read_bytes()
+        self.assertEqual(og[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual((int.from_bytes(og[16:20], "big"), int.from_bytes(og[20:24], "big")), (1200, 630))
+        self.assertLessEqual(len(og), 200_000)
+
+    def test_the_diagram_beams_rest_while_the_page_is_at_the_top(self):
+        with self.visit() as page:
+            page.wait_for_timeout(1500)
+            beams = "[...document.querySelectorAll('#how svg path[stroke-dasharray]')].map(e => getComputedStyle(e).strokeDashoffset)"
+            before = page.evaluate(beams)
+            page.wait_for_timeout(1500)
+            self.assertEqual(len(before), 9)
+            self.assertEqual(page.evaluate(beams), before, "beams keep animating while off screen")
+            page.evaluate("document.querySelector('#how').scrollIntoView({block: 'center'})")
+            page.wait_for_timeout(1200)
+            self.assertNotEqual(page.evaluate(beams), before, "beams do not run when the diagram is on screen")
 
     def test_hero_quotes_the_published_numbers(self):
         with self.visit() as page:

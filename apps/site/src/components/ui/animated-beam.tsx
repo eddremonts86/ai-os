@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useState, type RefObject } from "react"
-import { m as motion, useReducedMotion } from "motion/react" // Local change: lightweight `m`, see main.tsx
+import { m as motion, useInView, useReducedMotion } from "motion/react" // Local change: lightweight `m`, see main.tsx
 
 import { cn } from "@/lib/utils"
 
@@ -53,6 +53,10 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
 }) => {
   const id = useId()
   const reduceMotion = useReducedMotion()
+  // Local change: the loops run only while the container is on screen; out of view they rest at their start, so the idle page does no work
+  const inView = useInView(containerRef)
+  // The plain gradient beam keeps its upstream behaviour (always sweeping); beams drawn with packets, which hide the gradient, rest when off screen
+  const running = packets ? inView : true
   const [pathD, setPathD] = useState("")
   const [svgDimensions, setSvgDimensions] = useState({ width: 0, height: 0 })
 
@@ -169,8 +173,8 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
           strokeDasharray="0.1 1"
           style={{ filter: `drop-shadow(0 0 4px ${p.color})` }}
           initial={{ strokeDashoffset: p.reverse ? -1 : 0.1 }}
-          animate={{ strokeDashoffset: p.reverse ? 0.1 : -1 }}
-          transition={{ delay: p.delay ?? 0, duration: p.duration ?? 2.4, ease: 'easeInOut', repeat: Infinity, repeatDelay: 1.2 }}
+          animate={{ strokeDashoffset: running ? (p.reverse ? 0.1 : -1) : (p.reverse ? -1 : 0.1) }}
+          transition={running ? { delay: p.delay ?? 0, duration: p.duration ?? 2.4, ease: 'easeInOut', repeat: Infinity, repeatDelay: 1.2 } : { duration: 0 }}
         />
       ))}
       <defs>
@@ -184,19 +188,19 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
             y1: "0%",
             y2: "0%",
           }}
-          animate={{
+          animate={running ? {
             x1: gradientCoordinates.x1,
             x2: gradientCoordinates.x2,
             y1: gradientCoordinates.y1,
             y2: gradientCoordinates.y2,
-          }}
-          transition={{
+          } : { x1: "0%", x2: "0%", y1: "0%", y2: "0%" }}
+          transition={running ? {
             delay,
             duration,
             ease: [0.16, 1, 0.3, 1], // https://easings.net/#easeOutExpo
             repeat,
             repeatDelay,
-          }}
+          } : { duration: 0 }}
         >
           <stop stopColor={gradientStartColor} stopOpacity="0"></stop>
           <stop stopColor={gradientStartColor}></stop>

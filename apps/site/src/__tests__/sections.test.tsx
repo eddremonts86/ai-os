@@ -102,7 +102,7 @@ describe('WhatYouGet', () => {
       'ai-config/skills',
       'graphiti · grepai',
       'ai-config/mcp/*.yaml',
-      'context/personal/ · git-ignored',
+      'ai-os scope',
     ])
   })
 
@@ -193,7 +193,12 @@ describe('Plansmith', () => {
     for (const ext of ['avif', 'webp', 'png']) expect(sitePublicFileExists('img', `plansmith-og.${ext}`), ext).toBe(true)
     const { container } = render(<Plansmith />)
     expect([...container.querySelectorAll('picture source')].map((s) => s.getAttribute('srcset'))).toEqual(['/img/plansmith-og.avif', '/img/plansmith-og.webp'])
-    expect(screen.getByRole('img').className).toContain('object-left-top')
+    const img = screen.getByRole('img')
+    expect(img.className).toContain('object-left-top')
+    // the white screenshot sits in a dark frame instead of bleeding to the card's edges
+    expect(img.className).toMatch(/rounded-lg.*border/)
+    expect(img.closest('div')!.className).toContain('bg-background')
+    expect(img.closest('div')!.className).toContain('p-4')
   })
 
   it('gives the Plansmith link a 44px touch target', () => {
@@ -309,10 +314,11 @@ describe('Install', () => {
       'Which systems are covered?',
     ])
     expect(container.querySelector('dl')!.previousElementSibling!.textContent).toBe('Before you run it')
+    expect(container.querySelector('dl')!.textContent).toMatch(/git and Node 18 or newer to start; the installer brings everything else\./)
     expect(container.querySelector('dl')!.textContent).toMatch(/Linux has the installer, skills and MCP; scheduled jobs and backups are not there yet/)
   })
 
-  it('shows the two real installer screens, each with alt text, intrinsic size, three formats that exist and a caption', () => {
+  it('shows the two real installer screens, each with alt text, intrinsic size, an AVIF with a WebP fallback and a caption', () => {
     const { container } = render(<Install />)
     const figures = [...container.querySelectorAll('figure')]
     expect(figures).toHaveLength(2)
@@ -322,8 +328,10 @@ describe('Install', () => {
       expect(img.getAttribute('alt')).toMatch(/^The installer's/)
       expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['1200', '984'])
       expect([img.getAttribute('loading'), img.getAttribute('decoding')]).toEqual(['lazy', 'async'])
-      expect([...figure.querySelectorAll('source')].map((s) => s.getAttribute('srcset'))).toEqual([`/img/${name}.avif`, `/img/${name}.webp`])
-      for (const ext of ['avif', 'webp', 'png']) expect(sitePublicFileExists('img', `${name}.${ext}`), `${name}.${ext}`).toBe(true)
+      expect([...figure.querySelectorAll('source')].map((s) => s.getAttribute('srcset'))).toEqual([`/img/${name}.avif`])
+      expect(img.getAttribute('src')).toBe(`/img/${name}.webp`)
+      for (const ext of ['avif', 'webp']) expect(sitePublicFileExists('img', `${name}.${ext}`), `${name}.${ext}`).toBe(true)
+      expect(sitePublicFileExists('img', `${name}.png`), 'no PNG copy of the installer screens').toBe(false)
       expect(figure.querySelector('figcaption')!.textContent!.length).toBeGreaterThan(30)
     })
   })
@@ -408,7 +416,8 @@ describe('Closing and Footer', () => {
       ['Getting started', `${REPO}/blob/main/docs/getting-started.md`],
       ['Platforms', `${REPO}/blob/main/docs/cross-platform.md`],
     ])
-    links.forEach((a) => expect(a.className).toContain('min-h-11'))
+    links.forEach((a) => expect(a.className).toMatch(/min-h-11.*px-1\.5/))
+    expect(screen.getByRole('navigation', { name: 'Project links' }).className).toContain('gap-x-4')
     expect(repoFileExists('docs', 'getting-started.md')).toBe(true)
     expect(repoFileExists('docs', 'cross-platform.md')).toBe(true)
   })
