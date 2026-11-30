@@ -34,8 +34,22 @@ describe('App page structure', () => {
 
   it('gives every section heading a level of 2 and keeps h3s inside sections', () => {
     const { container } = render(<App />)
-    expect(container.querySelectorAll('main section > h2').length).toBeGreaterThanOrEqual(7)
+    expect(container.querySelectorAll('main section h2').length).toBeGreaterThanOrEqual(7)
     container.querySelectorAll('h3').forEach((h3) => expect(h3.closest('section')).toBeTruthy())
+  })
+
+  it('tells the story in order: hero, what, how, upkeep, method, proof, install, closing', () => {
+    const { container } = render(<App />)
+    expect([...container.querySelectorAll('main > section')].map((s) => s.id)).toEqual(['top', 'what', 'how', 'upkeep', 'method', 'proof', 'install', ''])
+    expect([...container.querySelectorAll('main section > div > h2, main section > h2')].map((h) => h.textContent)).toEqual([
+      'Everything AI in your workflow, in one git repo.',
+      'One repo. Every CLI reads the same skills.',
+      'It looks after itself.',
+      'Every substantial task runs the same loop.',
+      "The proof isn't a demo. It's a product that outgrew the framework.",
+      'One command. You choose the rest.',
+      'Reboot your workflow.',
+    ])
   })
 
   it('points every in-page anchor at an element that exists', () => {

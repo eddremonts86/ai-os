@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@/test/render'
 import { describe, expect, it, vi } from 'vitest'
 import { createAiOsPackage, readRepoFile, repoFileExists, sitePublicFileExists } from '@/test/repo'
-import { Closing, Footer, Install, Method, OneRepo, Plansmith, RunsItself, WhatItIs } from '../sections'
+import { Closing, Footer, Install, Method, OneRepo, Plansmith, RunsItself, WhatYouGet } from '../sections'
 import stats from '../stats.json'
 
 const REPO = 'https://github.com/eddremonts86/ai-os'
@@ -72,58 +72,85 @@ describe('OneRepo', () => {
   })
 })
 
-describe('WhatItIs', () => {
+describe('WhatYouGet', () => {
   it('renders the four cards as h3 headings', () => {
-    render(<WhatItIs />)
+    render(<WhatYouGet />)
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Spec → Verifier → Environment',
-      'Skills and agents, every CLI',
+      'The same assistant in every CLI',
+      'A memory that survives sessions',
       'MCP and dotfiles as code',
-      'Framework above, products below',
+      'Your context stays yours',
     ])
   })
 
   it('takes its numbers from the published stats', () => {
-    render(<WhatItIs />)
-    expect(screen.getByText(new RegExp(`^${stats.superpowers} required superpowers`))).toBeTruthy()
+    render(<WhatYouGet />)
+    expect(screen.getByText(`One set of ${stats.skills_linked} skills, ${stats.agents} agents, rules and slash commands reaches all six CLIs, so they behave alike.`)).toBeTruthy()
     expect(screen.getByText(new RegExp(`^${stats.mcp_enabled} MCP servers as declarative YAML`))).toBeTruthy()
   })
 
   it('captions each card with a decorative trace', () => {
-    const { container } = render(<WhatItIs />)
+    const { container } = render(<WhatYouGet />)
     const traces = [...container.querySelectorAll('[aria-hidden="true"].font-mono')]
     expect(traces.map((el) => el.textContent)).toEqual([
-      'spec → plan → execute → verify',
       'ai-config/skills',
+      'graphiti · grepai',
       'ai-config/mcp/*.yaml',
-      'apps/ ← products',
+      'context/personal/ · git-ignored',
     ])
   })
 
   it('has no lead paragraph under a title that has none', () => {
-    const { container } = render(<WhatItIs />)
-    expect(container.querySelector('section > p')).toBeNull()
+    const { container } = render(<WhatYouGet />)
+    expect(container.querySelector('section h2 + p')).toBeNull()
+  })
+
+  it('is the section the header nav calls "what" and carries the local-memory, no-API-key claim once', () => {
+    const { container } = render(<WhatYouGet />)
+    expect(container.querySelector('section#what')).toBeTruthy()
+    expect(container.textContent!.match(/no API key/g)).toHaveLength(1)
   })
 
   it('links every card to a path inside the repo, twice (small screens and hover)', () => {
-    const { container } = render(<WhatItIs />)
+    const { container } = render(<WhatYouGet />)
     const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')!)
     expect(hrefs).toHaveLength(8)
     hrefs.forEach((href) => expect(href.startsWith(`${REPO}/`)).toBe(true))
   })
 
   it('links only to repo paths that exist', () => {
-    const { container } = render(<WhatItIs />)
+    const { container } = render(<WhatYouGet />)
     const paths = new Set([...container.querySelectorAll('a')].map((a) => a.getAttribute('href')!.replace(/^.*\/(blob|tree)\/main\//, '')))
     expect(paths.size).toBe(4)
     paths.forEach((p) => expect(repoFileExists(p), p).toBe(true))
   })
 })
 
+describe('Section layout', () => {
+  it('is full-bleed with the content in a max-w-7xl container, and only the content wrapper reveals', () => {
+    const { container } = render(<Method />)
+    const section = container.querySelector('section')!
+    expect(section.className).not.toMatch(/max-w|mx-auto|px-/)
+    const inner = section.firstElementChild!
+    expect(inner.className).toContain('max-w-7xl')
+    expect(container.querySelectorAll('.reveal')).toHaveLength(1)
+    expect(container.querySelector('.reveal')!.parentElement).toBe(inner)
+    expect(container.querySelector('h2')!.closest('.reveal')).toBeNull()
+  })
+
+  it('gives Closing and Footer the same full-bleed container, without the reveal', () => {
+    const closing = render(<Closing />).container
+    expect(closing.querySelector('section')!.firstElementChild!.className).toContain('max-w-7xl')
+    const footer = render(<Footer />).container
+    expect(footer.querySelector('footer')!.firstElementChild!.className).toContain('max-w-7xl')
+    expect(document.querySelector('.reveal')).toBeNull()
+  })
+})
+
 describe('Section lead', () => {
   it('is rendered under the title when given', () => {
     const { container } = render(<Method />)
-    expect(container.querySelector('section > p')!.textContent).toBe('Spec quality first, verifier passes second, runtime evidence third.')
+    expect(container.querySelector('section h2 + p')!.textContent).toBe('Spec quality first, verifier passes second, runtime evidence third.')
   })
 })
 
@@ -253,7 +280,7 @@ describe('Install', () => {
   it('tells the visitor they choose every package, and that nothing installs before the summary is confirmed', () => {
     const { container } = render(<Install />)
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('One command. You choose the rest.')
-    expect(container.querySelector('section > p')!.textContent).toMatch(/installs nothing until you confirm the summary/)
+    expect(container.querySelector('section h2 + p')!.textContent).toMatch(/installs nothing until you confirm the summary/)
   })
 
   it('no longer carries the manifest counts, which moved under the hero', () => {

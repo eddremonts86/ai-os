@@ -12,7 +12,7 @@ import { GridPattern } from '@/components/ui/grid-pattern'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import { CLIS, REPO } from '@/lib/site'
 import stats from './stats.json'
-import { Closing, Footer, Install, Method, OneRepo, Plansmith, RunsItself, WhatItIs } from './sections'
+import { Closing, Footer, Install, Method, OneRepo, Plansmith, RunsItself, WhatYouGet } from './sections'
 
 // Loaded after first paint: the kit would push first-load JS+CSS past the e2e gzip budget
 const InstallDemo = lazy(() => import('./stageshow/InstallDemo'))
@@ -117,11 +117,11 @@ export default function App() {
             </ul>
           </div>
         </section>
+        <WhatYouGet />
         <OneRepo />
-        <WhatItIs />
+        <RunsItself />
         <Method />
         <Plansmith />
-        <RunsItself />
         <Install />
         <Closing />
       </main>

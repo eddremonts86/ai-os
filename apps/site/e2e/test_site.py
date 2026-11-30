@@ -121,6 +121,58 @@ class SiteE2E(unittest.TestCase):
             self.assertEqual(box, [0, 1920])
             self.assertEqual(page.eval_on_selector("h1", "e => e.getBoundingClientRect().left"), 352)
 
+    OPACITIES = "() => [...document.querySelectorAll('.reveal')].map(e => Number(getComputedStyle(e).opacity))"
+
+    def test_every_section_aligns_with_the_header_and_its_hairline_spans_the_window(self):
+        for width in (1280, 1920):
+            with self.visit(viewport={"width": width, "height": 1080}) as page:
+                logo = page.eval_on_selector("header a", "e => e.getBoundingClientRect().left")
+                lefts = page.eval_on_selector_all("main h2", "els => els.map(e => Math.round(e.getBoundingClientRect().left))")
+                self.assertEqual(len(lefts), 7)
+                self.assertEqual(set(lefts), {round(logo)}, f"{width}: h2 left edges {lefts}, logo {logo}")
+                lines = page.eval_on_selector_all("main > section:not(#top), footer", "els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right] })")
+                self.assertTrue(all(line == [0, width] for line in lines), lines)
+
+    def test_sections_come_in_the_story_order(self):
+        with self.visit() as page:
+            ids = page.eval_on_selector_all("main > section", "els => els.map(e => e.id)")
+            self.assertEqual(ids, ["top", "what", "how", "upkeep", "method", "proof", "install", ""])
+
+    def test_how_it_works_is_compact(self):
+        with self.visit() as page:
+            self.assertLess(page.eval_on_selector("#how", "e => e.getBoundingClientRect().height"), 1150)
+
+    def test_a_section_scrolled_into_view_is_fully_visible(self):
+        with self.visit() as page:
+            self.assertEqual(page.eval_on_selector_all(".reveal", "els => els.length"), 6)
+            # a section far below starts hidden: the reveal really runs, and is scroll-linked
+            self.assertEqual(page.evaluate("Number(getComputedStyle(document.querySelector('#install .reveal')).opacity)"), 0)
+            page.evaluate("document.querySelector('#install .reveal').scrollIntoView({block: 'center'})")
+            page.wait_for_function("Number(getComputedStyle(document.querySelector('#install .reveal')).opacity) === 1")
+            for section in ("what", "how", "upkeep", "method", "proof"):
+                page.evaluate(f"document.querySelector('#{section} .reveal').scrollIntoView({{block: 'center'}})")
+                page.wait_for_function(f"Number(getComputedStyle(document.querySelector('#{section} .reveal')).opacity) === 1")
+            # headings never animate
+            self.assertEqual(page.eval_on_selector_all("main h2", "els => els.map(e => getComputedStyle(e).opacity)"), ["1"] * 7)
+
+    def test_reduced_motion_shows_every_section_before_any_scrolling(self):
+        with self.visit(reduced_motion="reduce") as page:
+            self.assertEqual(page.evaluate(self.OPACITIES), [1] * 6)
+            self.assertEqual(page.eval_on_selector_all(".reveal", "els => els.map(e => getComputedStyle(e).animationName)"), ["none"] * 6)
+
+    def test_without_scroll_timelines_nothing_is_hidden(self):
+        # Chromium supports them, so simulate an older browser: the stylesheet loses the property, `@supports` fails
+        context = self.browser.new_context(viewport=DESKTOP)
+        context.route("**/*.css", lambda route: route.fulfill(response=route.fetch(), body=route.fetch().text().replace("animation-timeline", "x-animation-timeline")))
+        try:
+            page = context.new_page()
+            page.goto(self.url, wait_until="networkidle")
+            self.assertEqual(page.evaluate("CSS.supports('animation-timeline: view()')"), True)
+            self.assertEqual(page.evaluate(self.OPACITIES), [1] * 6)
+            self.assertEqual(page.eval_on_selector("header", "e => getComputedStyle(e).borderBottomColor"), "rgb(43, 45, 56)")
+        finally:
+            context.close()
+
     def test_hero_quotes_the_published_numbers(self):
         with self.visit() as page:
             hero = page.locator("#top").inner_text()

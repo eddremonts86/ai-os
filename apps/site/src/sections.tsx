@@ -6,14 +6,14 @@
 import {
   Activity,
   ArrowUpRight,
-  Boxes,
+  Database,
   FileCode2,
   GitBranch,
   HardDriveDownload,
   KeyRound,
   Layers,
+  Lock,
   RefreshCcw,
-  Route,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
@@ -29,10 +29,12 @@ import stats from './stats.json'
 
 function Section({ id, title, lead, children }: { id?: string; title: string; lead?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl border-t border-border px-5 py-20 md:px-8 md:py-28">
-      <h2 className="max-w-[24ch] text-balance text-3xl font-semibold tracking-tight md:text-5xl">{title}</h2>
-      {lead && <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted-foreground">{lead}</p>}
-      <div className="mt-12">{children}</div>
+    <section id={id} className="border-t border-border">
+      <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
+        <h2 className="max-w-[24ch] text-balance text-3xl font-semibold tracking-tight md:text-5xl">{title}</h2>
+        {lead && <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted-foreground">{lead}</p>}
+        <div className="reveal mt-12">{children}</div>
+      </div>
     </section>
   )
 }
@@ -95,7 +97,7 @@ export function OneRepo() {
       title="One repo. Every CLI reads the same skills."
       lead="Every AI CLI reads the same git-versioned repo for skills, rules and context. AI-OS links it in and runs the local runtime: MCP servers and memory."
     >
-      <div ref={container} className="relative grid gap-20 rounded-xl border border-border bg-card/40 p-4 md:gap-28 md:p-8">
+      <div ref={container} className="relative grid gap-12 rounded-xl border border-border bg-card/40 p-4 md:gap-16 md:p-8">
         <Group label="Your AI CLIs" note="same skills everywhere">
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
             {CLIS.map((title) => <Node key={title} title={title} />)}
@@ -133,7 +135,7 @@ export function OneRepo() {
   )
 }
 
-/* ---------- what it is (Magic UI BentoGrid) ---------- */
+/* ---------- what you get (Magic UI BentoGrid) ---------- */
 
 function Trace({ children }: { children: string }) {
   return (
@@ -143,36 +145,36 @@ function Trace({ children }: { children: string }) {
   )
 }
 
-export function WhatItIs() {
+export function WhatYouGet() {
   const cards = [
     {
-      name: 'Spec → Verifier → Environment',
-      description: "Karpathy's framework as recurring workflows, hard rules and verifier gates. One active Spec at a time; nothing ships without a runtime check.",
-      Icon: Route, href: `${REPO}/blob/main/CLAUDE.md`, cta: 'Read the method', className: 'md:col-span-2',
-      background: <Trace>spec → plan → execute → verify</Trace>,
-    },
-    {
-      name: 'Skills and agents, every CLI',
-      description: `${stats.superpowers} required superpowers plus curated and vendored skills, symlinked into six CLIs, plus ${stats.agents} agents in each CLI's own format. Project skills stay in their own repos.`,
-      Icon: Layers, href: `${REPO}/tree/main/ai-config/skills`, cta: 'Browse the skills', className: 'md:col-span-1',
+      name: 'The same assistant in every CLI',
+      description: `One set of ${stats.skills_linked} skills, ${stats.agents} agents, rules and slash commands reaches all six CLIs, so they behave alike.`,
+      Icon: Layers, href: `${REPO}/tree/main/ai-config/skills`, cta: 'Browse the skills', className: 'md:col-span-2',
       background: <Trace>ai-config/skills</Trace>,
     },
     {
+      name: 'A memory that survives sessions',
+      description: 'A local knowledge graph remembers decisions, and every project\'s code is indexed for search. It runs on your machine, with no API key.',
+      Icon: Database, href: `${REPO}/tree/main/memory`, cta: 'See the memory stack', className: 'md:col-span-1',
+      background: <Trace>graphiti · grepai</Trace>,
+    },
+    {
       name: 'MCP and dotfiles as code',
-      description: `${stats.mcp_enabled} MCP servers as declarative YAML, generated at install, including a local graph memory and semantic code search. zsh, Warp, Brewfile and git config in the same repo.`,
+      description: `${stats.mcp_enabled} MCP servers as declarative YAML, generated at install. zsh, Warp, Brewfile and git config live in the same repo.`,
       Icon: FileCode2, href: `${REPO}/tree/main/ai-config/mcp`, cta: 'See the config', className: 'md:col-span-1',
       background: <Trace>ai-config/mcp/*.yaml</Trace>,
     },
     {
-      name: 'Framework above, products below',
-      description: 'Everything above apps/ is the operating system. What it builds lives under apps/ until it needs its own release cadence, then it splits out.',
-      Icon: Boxes, href: `${REPO}/blob/main/docs/repo-layout.md`, cta: 'Repo layout', className: 'md:col-span-2',
-      background: <Trace>apps/ ← products</Trace>,
+      name: 'Your context stays yours',
+      description: 'Your profile and preferences live in a git-ignored folder that is never published. Each folder scope has its own git identity and a guard against pushing confidential work.',
+      Icon: Lock, href: `${REPO}/blob/main/context/README.md`, cta: 'How context works', className: 'md:col-span-2',
+      background: <Trace>context/personal/ · git-ignored</Trace>,
     },
   ]
   return (
     <Section id="what" title="Everything AI in your workflow, in one git repo.">
-      <BentoGrid className="auto-rows-auto grid-cols-1 md:grid-cols-3 lg:auto-rows-[15rem]">
+      <BentoGrid className="auto-rows-auto grid-cols-1 md:grid-cols-3 lg:auto-rows-[13rem]">
         {cards.map((c) => (
           <BentoCard key={c.name} {...c} />
         ))}
@@ -317,7 +319,8 @@ export function Install() {
 
 export function Closing() {
   return (
-      <section className="mx-auto max-w-6xl border-t border-border px-5 py-24 text-center md:px-8 md:py-32">
+    <section className="border-t border-border">
+      <div className="mx-auto max-w-7xl px-5 py-24 text-center md:px-8 md:py-32">
         <h2 className="text-balance text-4xl font-semibold tracking-tight md:text-6xl">Reboot your workflow.</h2>
         <p className="mx-auto mt-5 max-w-[52ch] text-lg text-muted-foreground">
           Stop reconfiguring six CLIs by hand. Put the method, the skills and the environment in one repo.
@@ -328,14 +331,15 @@ export function Closing() {
             <GitBranch className="size-4" aria-hidden="true" /> View on GitHub
           </Button>
         </div>
-      </section>
+      </div>
+    </section>
   )
 }
 
 export function Footer() {
   return (
-    <footer className="mx-auto max-w-6xl border-t border-border px-5 py-8 text-sm text-muted-foreground md:px-8">
-      AI-OS. MIT licence.
+    <footer className="border-t border-border">
+      <div className="mx-auto max-w-7xl px-5 py-8 text-sm text-muted-foreground md:px-8">AI-OS. MIT licence.</div>
     </footer>
   )
 }
