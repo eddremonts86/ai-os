@@ -103,6 +103,14 @@ describe('App header', () => {
     ])
   })
 
+  it('sizes the hero text by rem, not ch, so the font swap cannot resize its boxes', () => {
+    const { container } = render(<App />)
+    const hero = container.querySelector('#top')!
+    expect(hero.querySelector('h1')!.className).toContain('max-w-2xl')
+    expect(hero.querySelector('h1 + p')!.className).toContain('max-w-xl')
+    expect(hero.innerHTML).not.toMatch(/max-w-\[\d+ch\]/)
+  })
+
   it('offers a skip link as the first thing, and it targets the focusable main', () => {
     const { container } = render(<App />)
     const skip = container.querySelector('a')!

@@ -197,10 +197,12 @@ html { scroll-padding-top: 4.5rem; }
   @keyframes icon-swap { from { opacity: 0; scale: 0.8; } }
   @media (prefers-reduced-motion: reduce) { .icon-swap { animation: none; } }
 
-  /* M1: the header's hairline fades in over the first 64px of scroll. Without support it is always there. */
-  @supports (animation-timeline: scroll()) {
-    .site-header { animation: header-line linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
-    @keyframes header-line { from { border-color: transparent; } to { border-color: var(--border); } }
+  /* M1: the header's hairline fades in over the first 64px of scroll. Without support, or with reduced motion, it is always there. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .site-header { animation: header-line linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
+      @keyframes header-line { from { border-color: transparent; } to { border-color: var(--border); } }
+    }
   }
 
   /* M2: section content rises in as it enters the viewport. Without support or with reduced motion it is simply there. */

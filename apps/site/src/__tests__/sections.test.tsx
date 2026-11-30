@@ -40,7 +40,8 @@ describe('OneRepo', () => {
 
   it('marks only the AI-OS node as the accent', () => {
     render(<OneRepo />)
-    const nodeOf = (name: string) => screen.getByText(name).parentElement!
+    // the lead also names AI-OS, in a span: the node is the div
+    const nodeOf = (name: string) => screen.getByText(name, { selector: 'div' }).parentElement!
     expect(nodeOf('AI-OS').className).toContain('border-primary')
     expect(nodeOf('Claude Code').className).not.toContain('border-primary')
     expect(nodeOf('Claude Code').className).toContain('border-border')
@@ -64,6 +65,11 @@ describe('OneRepo', () => {
       expect(packets.map((path) => path.getAttribute('stroke'))).toEqual(['#b3ee55', '#3bdfef', '#f4f5f9'])
       expect(packets.map((path) => path.getAttribute('stroke-dashoffset'))).toEqual(['0.1', '-1', '0.1'])
     }
+  })
+
+  it('keeps "AI-OS" on one line in the lead', () => {
+    const { container } = render(<OneRepo />)
+    expect(container.querySelector('section h2 + p span.whitespace-nowrap')!.textContent).toBe('AI-OS')
   })
 
   it('says Hermes reads skills in place while the other CLIs get symlinks', () => {
@@ -91,13 +97,22 @@ describe('WhatYouGet', () => {
 
   it('captions each card with a decorative trace', () => {
     const { container } = render(<WhatYouGet />)
-    const traces = [...container.querySelectorAll('[aria-hidden="true"].font-mono')]
+    const traces = [...container.querySelectorAll('div[aria-hidden="true"].font-mono')]
     expect(traces.map((el) => el.textContent)).toEqual([
       'ai-config/skills',
       'graphiti · grepai',
       'ai-config/mcp/*.yaml',
       'context/personal/ · git-ignored',
     ])
+  })
+
+  it('fills the two wide cards from lg with decorative extras: the six CLIs and the context tree', () => {
+    const { container } = render(<WhatYouGet />)
+    const badges = container.querySelector('div.lg\\:flex[aria-hidden="true"]')!
+    expect([...badges.children].map((b) => b.textContent)).toEqual(['Claude Code', 'Codex', 'Gemini', 'Antigravity', 'MiniMax', 'Hermes'])
+    const tree = container.querySelector('pre[aria-hidden="true"]')!
+    expect(tree.className).toContain('hidden')
+    expect(tree.textContent).toBe('context/\n├─ global/     in the repo\n└─ personal/   git-ignored')
   })
 
   it('has no lead paragraph under a title that has none', () => {

@@ -70,10 +70,10 @@ export default function App() {
           <div className="mx-auto flex max-w-7xl flex-col px-5 py-14 md:px-8 md:py-20 xl:py-24">
             <div className="grid flex-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14 [&>*]:min-w-0">
               <div>
-                <h1 className="max-w-[18ch] text-balance text-display font-semibold lg:max-w-none lg:text-5xl xl:text-6xl">
+                <h1 className="max-w-2xl text-balance text-display font-semibold lg:max-w-none lg:text-5xl xl:text-6xl">
                   Your AI setup, booted like an <span className="text-primary">operating system</span>.
                 </h1>
-                <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
+                <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
                   One command restores your context, {stats.skills_linked} skills and {stats.mcp_enabled} MCP servers across six AI CLIs. You choose every package before anything installs.
                 </p>
                 <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2">

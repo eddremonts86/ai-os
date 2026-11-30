@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useRef } from 'react'
 import { AnimatedBeam } from '@/components/ui/animated-beam'
+import { Badge } from '@/components/ui/badge'
 import { BentoCard, BentoGrid } from '@/components/ui/bento-grid'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -27,7 +28,7 @@ import { CopyCommand } from '@/components/copy-command'
 import { CLIS, REPO } from '@/lib/site'
 import stats from './stats.json'
 
-function Section({ id, title, lead, children }: { id?: string; title: string; lead?: string; children: React.ReactNode }) {
+function Section({ id, title, lead, children }: { id?: string; title: string; lead?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section id={id} className="border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
@@ -95,7 +96,7 @@ export function OneRepo() {
     <Section
       id="how"
       title="One repo. Every CLI reads the same skills."
-      lead="Every AI CLI reads the same git-versioned repo for skills, rules and context. AI-OS links it in and runs the local runtime: MCP servers and memory."
+      lead={<>Every AI CLI reads the same git-versioned repo for skills, rules and context. <span className="whitespace-nowrap">AI-OS</span> links it in and runs the local runtime: MCP servers and memory.</>}
     >
       <div ref={container} className="relative grid gap-12 rounded-xl border border-border bg-card/40 p-4 md:gap-16 md:p-8">
         <Group label="Your AI CLIs" note="same skills everywhere">
@@ -151,7 +152,14 @@ export function WhatYouGet() {
       name: 'The same assistant in every CLI',
       description: `One set of ${stats.skills_linked} skills, ${stats.agents} agents, rules and slash commands reaches all six CLIs, so they behave alike.`,
       Icon: Layers, href: `${REPO}/tree/main/ai-config/skills`, cta: 'Browse the skills', className: 'md:col-span-2',
-      background: <Trace>ai-config/skills</Trace>,
+      background: (
+        <>
+          <Trace>ai-config/skills</Trace>
+          <div className="absolute right-4 top-12 hidden max-w-64 flex-wrap justify-end gap-2 lg:flex" aria-hidden="true">
+            {CLIS.map((name) => <Badge key={name} variant="outline">{name}</Badge>)}
+          </div>
+        </>
+      ),
     },
     {
       name: 'A memory that survives sessions',
@@ -169,12 +177,19 @@ export function WhatYouGet() {
       name: 'Your context stays yours',
       description: 'Your profile and preferences live in a git-ignored folder that is never published. Each folder scope has its own git identity and a guard against pushing confidential work.',
       Icon: Lock, href: `${REPO}/blob/main/context/README.md`, cta: 'How context works', className: 'md:col-span-2',
-      background: <Trace>context/personal/ · git-ignored</Trace>,
+      background: (
+        <>
+          <Trace>context/personal/ · git-ignored</Trace>
+          <pre className="absolute right-4 top-12 hidden font-mono text-xs leading-relaxed text-muted-foreground lg:block" aria-hidden="true">{`context/
+├─ global/     in the repo
+└─ personal/   git-ignored`}</pre>
+        </>
+      ),
     },
   ]
   return (
     <Section id="what" title="Everything AI in your workflow, in one git repo.">
-      <BentoGrid className="auto-rows-auto grid-cols-1 md:grid-cols-3 lg:auto-rows-[13rem]">
+      <BentoGrid className="auto-rows-auto grid-cols-1 md:grid-cols-3 lg:auto-rows-52">
         {cards.map((c) => (
           <BentoCard key={c.name} {...c} />
         ))}

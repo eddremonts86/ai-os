@@ -173,6 +173,42 @@ class SiteE2E(unittest.TestCase):
         finally:
             context.close()
 
+    def test_the_heading_font_is_preloaded_once_and_only_two_fonts_are_fetched(self):
+        html = (DIST / "index.html").read_text(encoding="utf-8")
+        tags = re.findall(r'<link rel="preload"[^>]*>', html)
+        self.assertEqual(len(tags), 1, tags)
+        self.assertIn('as="font"', tags[0])
+        self.assertIn("crossorigin", tags[0])
+        href = re.search(r'href="/(assets/space-grotesk-latin-wght-normal-[^"]+\.woff2)"', tags[0])
+        self.assertTrue(href and (DIST / href.group(1)).is_file(), tags[0])
+        with self.visit() as page:
+            fonts = page.evaluate("performance.getEntriesByType('resource').filter(e => e.name.endsWith('.woff2')).map(e => e.name.split('/').pop())")
+            self.assertEqual(len(fonts), 2, fonts)
+            self.assertEqual(len(set(fonts)), 2, f"a font was downloaded twice: {fonts}")
+            self.assertIn(href.group(1).split("/")[-1], fonts)
+
+    def test_header_hairline_does_not_animate_under_reduced_motion(self):
+        with self.visit(reduced_motion="reduce") as page:
+            self.assertEqual(page.eval_on_selector("header", "e => getComputedStyle(e).animationName"), "none")
+            self.assertEqual(page.eval_on_selector("header", "e => getComputedStyle(e).borderBottomColor"), "rgb(43, 45, 56)")
+
+    def test_wide_bento_cards_are_filled_from_lg_and_the_extras_stay_inside_their_card(self):
+        with self.visit(viewport={"width": 1280, "height": 800}) as page:
+            boxes = page.evaluate("""() => [[0, 'div.lg\\\\:flex[aria-hidden=true]'], [3, 'pre[aria-hidden=true]']].map(([i, selector]) => {
+                const card = document.querySelectorAll('#what .group')[i];
+                const c = card.getBoundingClientRect();
+                const extra = card.querySelector(selector).getBoundingClientRect();
+                const hit = r => !(extra.right < r.left || extra.left > r.right || extra.bottom < r.top || extra.top > r.bottom);
+                return {inside: extra.left >= c.left && extra.right <= c.right && extra.top >= c.top && extra.bottom <= c.bottom,
+                        overlaps: ['h3', 'p', 'svg'].map(tag => { const range = document.createRange(); range.selectNodeContents(card.querySelector(tag)); return hit(range.getBoundingClientRect()) })};
+            })""")
+            for box in boxes:
+                self.assertTrue(box["inside"], boxes)
+                self.assertEqual(box["overlaps"], [False, False, False], boxes)
+        with self.visit(viewport={"width": 375, "height": 800}) as page:
+            shown = page.eval_on_selector_all("#what .group div.lg\\:flex, #what .group pre", "els => els.filter(e => getComputedStyle(e).display !== 'none').length")
+            self.assertEqual(shown, 0)
+
     def test_hero_quotes_the_published_numbers(self):
         with self.visit() as page:
             hero = page.locator("#top").inner_text()
