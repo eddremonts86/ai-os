@@ -81,7 +81,7 @@
 }
 
 .ai-detail {
-  color: #6b6e7a;
+  color: var(--ss-text);
   white-space: nowrap;
 }
 
@@ -193,11 +193,11 @@
 }
 
 .ai .ss-term-ok, .ai .ai-line .ok {
-  color: #6b6e7a;
+  color: #7d8089;
 }
 
-.ai .ss-term__sigil {
-  color: #6b6e7a;
+.ai .ss-term__sigil, .ai .ss-term__title {
+  color: #7d8089;
 }
 
 /* The status word: the cell eases to the width of the word showing, so the

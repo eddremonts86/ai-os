@@ -26,6 +26,7 @@ PACKAGE = json.loads((SITE.parent / "create-ai-os" / "package.json").read_text(e
 COMMAND = f"npx {PACKAGE}"
 DESKTOP = {"width": 1280, "height": 800}
 PHONE = {"width": 375, "height": 812}
+FACT_KEYS = ("skills_linked", "agents", "mcp_enabled", "brew_total", "pip_packages")
 FIRST_LOAD_GZIP_BUDGET = 150_000  # bytes, entry JS + CSS from dist/index.html
 
 
@@ -76,6 +77,28 @@ class SiteE2E(unittest.TestCase):
             self.assertIn("operating system", page.locator("h1").inner_text())
             self.assertEqual(page.locator("main").count(), 1)
 
+    def test_header_stays_on_screen_and_install_is_one_click_away(self):
+        with self.visit() as page:
+            page.mouse.wheel(0, 2000)
+            page.wait_for_function("scrollY > 1500")
+            self.assertEqual(page.eval_on_selector("header", "e => e.getBoundingClientRect().top"), 0)
+            page.locator("header").get_by_text("Install", exact=True).click()
+            page.wait_for_function("location.hash === '#install'")
+            page.wait_for_function(
+                "() => { const r = document.getElementById('install').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 }"
+            )
+
+    def test_facts_are_above_the_fold_on_a_laptop(self):
+        with self.visit() as page:
+            self.assertLess(page.eval_on_selector("#facts", "e => e.getBoundingClientRect().top"), DESKTOP["height"])
+
+    def test_skip_link_moves_focus_to_main(self):
+        with self.visit() as page:
+            page.keyboard.press("Tab")
+            self.assertEqual(page.evaluate("document.activeElement.textContent"), "Skip to content")
+            page.keyboard.press("Enter")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "main")
+
     def test_hero_quotes_the_published_numbers(self):
         with self.visit() as page:
             hero = page.locator("#top").inner_text()
@@ -95,7 +118,8 @@ class SiteE2E(unittest.TestCase):
 
     def test_copy_button_puts_the_command_on_the_clipboard(self):
         with self.visit(permissions=["clipboard-read", "clipboard-write"]) as page:
-            button = page.get_by_role("button", name=COMMAND)
+            # The closing section has a copy control too: this is the hero's
+            button = page.locator("#top").get_by_role("button", name=COMMAND)
             button.click()
             page.wait_for_function("document.querySelector('[aria-live=polite]').textContent === 'Copied'")
             self.assertEqual(page.evaluate("navigator.clipboard.readText()"), COMMAND)
@@ -119,7 +143,7 @@ class SiteE2E(unittest.TestCase):
             self.assertEqual(tabs.nth(1).get_attribute("aria-selected"), "true")
             tabs.nth(1).click()
             tabs.nth(2).click()
-            self.assertIn("Debian / Ubuntu", self.install_panel(page))
+            self.assertIn("Homebrew on Linux", self.install_panel(page))
             for index in range(3):
                 tabs.nth(index).click()
                 self.assertIn(COMMAND, self.install_panel(page))
@@ -136,22 +160,22 @@ class SiteE2E(unittest.TestCase):
             )
             self.assertIn(str(STATS["skills_linked"]), demo.inner_text())
 
-    def test_install_counts_run_up_to_the_published_values(self):
+    def test_facts_count_up_to_the_published_values(self):
         with self.visit() as page:
-            page.locator("#install ul").scroll_into_view_if_needed()
-            expected = [f"{STATS[key]:,}" for key in ("brew_total", "npm_globals", "pip_packages", "skills_linked", "commands")]
+            page.locator("#facts").scroll_into_view_if_needed()
+            expected = [f"{STATS[key]:,}" for key in FACT_KEYS]
             page.wait_for_function(
-                "expected => [...document.querySelectorAll('#install ul li [aria-hidden=true]')].map(e => e.textContent).join() === expected.join()",
+                "expected => [...document.querySelectorAll('#facts li [aria-hidden=true]')].map(e => e.textContent).join() === expected.join()",
                 arg=expected,
                 timeout=8000,
             )
 
     def test_reduced_motion_shows_final_values_without_counting(self):
         with self.visit(reduced_motion="reduce") as page:
-            page.locator("#install ul").scroll_into_view_if_needed()
+            page.locator("#facts").scroll_into_view_if_needed()
             page.wait_for_timeout(300)
-            shown = page.eval_on_selector_all("#install ul li [aria-hidden=true]", "els => els.map(e => e.textContent)")
-            self.assertEqual(shown, [f"{STATS[key]:,}" for key in ("brew_total", "npm_globals", "pip_packages", "skills_linked", "commands")])
+            shown = page.eval_on_selector_all("#facts li [aria-hidden=true]", "els => els.map(e => e.textContent)")
+            self.assertEqual(shown, [f"{STATS[key]:,}" for key in FACT_KEYS])
 
     def test_screenshot_image_loads_with_its_intrinsic_size(self):
         with self.visit() as page:

@@ -7,6 +7,7 @@ import { Check } from './kit/parts/Check'
 import { Spinner } from './kit/parts/Spinner'
 import { Stage } from './kit/stage'
 import { Caret, Prompt, Text, Window } from './kit/window'
+import { CLIS, COMMAND } from '../lib/site'
 import stats from '../stats.json'
 import './install.css'
 
@@ -23,8 +24,6 @@ import './install.css'
 // (stats.json), the six CLIs and Ready. Only the earlier run above the
 // command is placeholder bars.
 
-const COMMAND = 'npx @edd_remonts/create-ai-os'
-const CLIS = ['Claude Code', 'Codex', 'Gemini', 'Antigravity', 'MiniMax', 'Hermes']
 const SKILLS = stats.skills_linked
 // The installer's steps (setup/install-mac.sh) as it reports them; counts come from stats.json
 const STEPS: [string, string][] = [
@@ -35,7 +34,7 @@ const STEPS: [string, string][] = [
   ['agents', `${stats.agents} distributed`],
   ['mcp', `${stats.mcp_enabled} servers`],
   ['memory', 'FalkorDB · Ollama'],
-  ['verify', `${stats.verify_sections} checks passed`],
+  ['verify', `${stats.verify_sections} sections passed`],
 ]
 // Steps 4 to 8 reach the CLIs: the card ticks them as those arrive
 const linkedAt = (i: number) => Math.max(0, Math.round(((i - 3) * CLIS.length) / (STEPS.length - 3)))

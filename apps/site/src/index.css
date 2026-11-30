@@ -13,6 +13,11 @@
 @theme inline {
     --shadow-bento: 0 0 0 1px rgb(0 0 0 / 0.03), 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05);
     --shadow-bento-dark: inset 0 -20px 80px -20px rgb(255 255 255 / 0.12);
+    --text-display: clamp(2.25rem, 0.82rem + 6.1vw, 3.75rem); /* 36px at 375, 60px at 768 */
+    --text-display--line-height: 1.02;
+    --text-display--letter-spacing: -0.025em;
+    --shadow-stage: 0 0 0 1px rgb(255 255 255 / 0.04), 0 32px 64px -24px rgb(0 0 0 / 0.7);
+    --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
     --font-heading: var(--font-sans);
     --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -155,9 +160,43 @@
     --border: #2b2d38;
     --input: #2b2d38;
     --ring: #b3ee55;
-    --radius: 0.5rem;
+    --radius: 0.625rem; /* rounded-xl = 14px, the brand radius */
 }
 
 /* Browser surfaces in the brand: selection and scrollbars follow the theme tokens. */
 ::selection { background: color-mix(in oklch, var(--primary) 35%, transparent); color: var(--foreground); }
 html { scrollbar-color: var(--border) transparent; }
+
+/* The sticky header (56px) must not cover an anchor's target */
+html { scroll-padding-top: 4.5rem; }
+
+@layer components {
+  .hero-grid {
+    position: absolute; inset: 0; z-index: -1; height: 100%; width: 100%;
+    stroke: color-mix(in oklch, var(--border) 55%, transparent); fill: none;
+    mask-image: radial-gradient(ellipse 75% 85% at 70% 25%, black, transparent 72%);
+  }
+  .hero-glow {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 38% 46% at 74% 42%, color-mix(in oklch, var(--primary) 8%, transparent), transparent 70%);
+  }
+
+  /* M3: the entering copy/check icon fades and scales in; reduced motion swaps instantly */
+  .icon-swap { animation: icon-swap 150ms var(--ease-brand); }
+  @keyframes icon-swap { from { opacity: 0; scale: 0.8; } }
+  @media (prefers-reduced-motion: reduce) { .icon-swap { animation: none; } }
+
+  /* M1: the header's hairline fades in over the first 64px of scroll. Without support it is always there. */
+  @supports (animation-timeline: scroll()) {
+    .site-header { animation: header-line linear both; animation-timeline: scroll(root); animation-range: 0 4rem; }
+    @keyframes header-line { from { border-color: transparent; } to { border-color: var(--border); } }
+  }
+
+  /* M2: section content rises in as it enters the viewport. Without support or with reduced motion it is simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+      @keyframes reveal { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+    }
+  }
+}

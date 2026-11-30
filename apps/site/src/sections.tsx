@@ -1,7 +1,7 @@
 /**
  * AI-OS landing: every section after the hero, built from proven pieces only:
- * shadcn (Card, Tabs, Badge, Button, Separator) and Magic UI (AnimatedBeam, BentoGrid,
- * NumberTicker). Every number comes from stats.json (ai-os stats --write).
+ * shadcn (Card, Tabs, Badge, Button, Separator) and Magic UI (AnimatedBeam, BentoGrid).
+ * Every number comes from stats.json (ai-os stats --write).
  */
 import {
   Activity,
@@ -22,15 +22,14 @@ import { AnimatedBeam } from '@/components/ui/animated-beam'
 import { BentoCard, BentoGrid } from '@/components/ui/bento-grid'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { NumberTicker } from '@/components/ui/number-ticker'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CopyCommand } from '@/components/copy-command'
+import { CLIS, REPO } from '@/lib/site'
 import stats from './stats.json'
-
-const REPO = 'https://github.com/eddremonts86/ai-os'
 
 function Section({ id, title, lead, children }: { id?: string; title: string; lead?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl scroll-mt-16 border-t border-border px-5 py-20 md:px-8 md:py-28">
+    <section id={id} className="mx-auto max-w-6xl border-t border-border px-5 py-20 md:px-8 md:py-28">
       <h2 className="max-w-[24ch] text-balance text-3xl font-semibold tracking-tight md:text-5xl">{title}</h2>
       {lead && <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted-foreground">{lead}</p>}
       <div className="mt-12">{children}</div>
@@ -41,7 +40,6 @@ function Section({ id, title, lead, children }: { id?: string; title: string; le
 /* ---------- one repo, every CLI (Magic UI AnimatedBeam), with the old system map's detail ---------- */
 
 const REPO_DIRS = ['context/', 'rules/', 'workflows/', 'verifiers/', 'ai-config/', 'dev-env/']
-const CLIS = ['Claude Code', 'Codex', 'Gemini', 'Antigravity', 'MiniMax', 'Hermes']
 const RUNTIME = [`${stats.mcp_enabled} MCP servers`, 'FalkorDB', 'Ollama', 'Code indexers']
 
 function Node({ title, accent = false }: { title: string; accent?: boolean }) {
@@ -95,7 +93,7 @@ export function OneRepo() {
     <Section
       id="how"
       title="One repo. Every CLI reads the same skills."
-      lead="Every AI CLI talks to AI-OS. AI-OS reads one git-versioned repo for skills, rules and context, and runs the local runtime: MCP servers and memory. Every CLI then behaves alike."
+      lead="Every AI CLI reads the same git-versioned repo for skills, rules and context. AI-OS links it in and runs the local runtime: MCP servers and memory."
     >
       <div ref={container} className="relative grid gap-20 rounded-xl border border-border bg-card/40 p-4 md:gap-28 md:p-8">
         <Group label="Your AI CLIs" note="same skills everywhere">
@@ -130,7 +128,7 @@ export function OneRepo() {
         <AnimatedBeam {...beam} fromRef={osOut} toRef={repoIn} packets={traffic(0.6)} />
         <AnimatedBeam {...beam} fromRef={repoOut} toRef={rtIn} packets={traffic(1.1)} />
       </div>
-      <p className="mt-4 text-sm text-muted-foreground">Hermes reads the skills in place (external_dirs); every other CLI gets symlinks, never copies.</p>
+      <p className="mt-4 text-sm text-muted-foreground">Hermes reads the skills in place (external_dirs); every other CLI gets symlinks (junctions on Windows without admin), never copies.</p>
     </Section>
   )
 }
@@ -173,7 +171,7 @@ export function WhatItIs() {
     },
   ]
   return (
-    <Section title="Everything AI in your workflow, in one git repo.">
+    <Section id="what" title="Everything AI in your workflow, in one git repo.">
       <BentoGrid className="auto-rows-auto grid-cols-1 md:grid-cols-3 lg:auto-rows-[15rem]">
         {cards.map((c) => (
           <BentoCard key={c.name} {...c} />
@@ -194,7 +192,7 @@ const STEPS = [
 
 export function Method() {
   return (
-    <Section title="Every substantial task runs the same loop." lead="Spec quality first, verifier passes second, runtime evidence third.">
+    <Section id="method" title="Every substantial task runs the same loop." lead="Spec quality first, verifier passes second, runtime evidence third.">
       <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-4">
         {STEPS.map((s, i) => (
           <li key={s.k} className="bg-background p-6">
@@ -214,12 +212,12 @@ export function Method() {
 
 export function Plansmith() {
   const timeline = [
-    ['before', 'One repo, 2 deployed products, a corpus growing daily under apps/data/.'],
-    ['split', 'A same-day extraction: fresh history, same internal paths, verified green before a single file moved.'],
+    ['before', 'One repo, with three apps under apps/ and a corpus growing daily.'],
+    ['split', 'Extracted with fresh history and the same internal paths.'],
     ['now', 'A separate repo, its own deploy pipeline and 3 live services. AI-OS is one product lighter.'],
   ]
   return (
-    <Section title="The proof isn't a demo. It's a product that outgrew the framework.">
+    <Section id="proof" title="The proof isn't a demo. It's a product that outgrew the framework.">
       <Card className="grid overflow-hidden p-0 lg:grid-cols-2">
         <img
           src="/img/plansmith-og.png"
@@ -233,8 +231,8 @@ export function Plansmith() {
           <CardHeader className="p-0">
             <CardTitle className="text-2xl">Plansmith</CardTitle>
             <CardDescription className="text-base">
-              Started as one more directory under apps/ and ran the same loop, one 30-minute block at a time, until it
-              needed its own release cadence.
+              Started as one more directory under apps/ and ran the same loop until it needed its own release
+              cadence.
             </CardDescription>
           </CardHeader>
           <CardContent className="mt-6 grid gap-4 p-0">
@@ -257,17 +255,17 @@ export function Plansmith() {
 /* ---------- runs itself ---------- */
 
 const OPS = [
-  { Icon: Activity, t: 'Health, twice a day', d: '15 functional checks at 09:30 and 15:30, with a desktop notification if one fails.', cmd: 'ai-os health' },
-  { Icon: HardDriveDownload, t: 'Encrypted backups', d: 'Memory graph, secrets and Claude memory, daily and restore-checked, to iCloud and your own private repo.', cmd: 'ai-os backup' },
+  { Icon: Activity, t: 'Health, twice a day', d: '15 functional checks at 09:30 and 15:30 on macOS, with a desktop notification if one fails.', cmd: 'ai-os health' },
+  { Icon: HardDriveDownload, t: 'Restore-checked backups', d: 'Memory graph, secrets and Claude memory, snapshotted daily and restore-checked. Off-site copies to iCloud or your own private repo are AES-256 encrypted.', cmd: 'ai-os backup' },
   { Icon: KeyRound, t: 'Secrets never pushed', d: 'The pre-push hook refuses any commit that contains a value from your .env.', cmd: 'ai-os secrets' },
-  { Icon: ShieldCheck, t: 'A gate on every push', d: 'Syntax, skill frontmatter, unit tests and install dry-runs on the exact commit being pushed.', cmd: 'setup/hooks/pre-push' },
+  { Icon: ShieldCheck, t: 'A gate on every push', d: 'Syntax, skill frontmatter, unit tests, a security scan and install dry-runs on the exact commit being pushed.', cmd: 'setup/hooks/pre-push' },
   { Icon: RefreshCcw, t: 'Updates that roll back', d: 'Nothing upgrades on its own; bump one component and it reverts if its checks fail.', cmd: 'ai-os update' },
-  { Icon: Sparkles, t: 'A skill budget', d: 'Lint keeps the always-loaded skill text near 12K tokens and checks requests still reach the right skill.', cmd: 'ai-os skills' },
+  { Icon: Sparkles, t: 'A skill budget', d: 'Lint caps each skill description, flags near-duplicates, and replays a prompt bank to check that requests still reach the right skill.', cmd: 'ai-os skills' },
 ]
 
 export function RunsItself() {
   return (
-    <Section title="It looks after itself." lead="Each of these runs on a schedule or on every push, and is one command you can also run by hand.">
+    <Section id="upkeep" title="It looks after itself." lead="Each of these runs on a schedule or on every push, and is one command you can also run by hand. Scheduling needs macOS or Windows.">
       <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {OPS.map(({ Icon, t, d, cmd }) => (
           <div key={t}>
@@ -282,24 +280,17 @@ export function RunsItself() {
   )
 }
 
-/* ---------- install (shadcn Tabs + Magic UI NumberTicker) ---------- */
+/* ---------- install (shadcn Tabs) ---------- */
 
 const INSTALL = {
   mac: ['# bootstrap: clones and runs the Mac installer', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', '# verify', 'bash setup/verify.sh', 'ai-os health'],
   windows: ['# PowerShell as Admin', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', 'powershell -ExecutionPolicy Bypass -File .\\setup\\verify-windows.ps1'],
-  linux: ['# Debian / Ubuntu, same bootstrap', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', 'bash setup/verify.sh'],
+  linux: ['# needs Homebrew on Linux; no scheduled jobs or backups yet', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', 'bash setup/verify.sh'],
 }
-const MANIFEST = [
-  { n: stats.brew_total, l: 'CLI tools and runtimes', s: 'Homebrew' },
-  { n: stats.npm_globals, l: 'Global Node packages', s: 'pnpm' },
-  { n: stats.pip_packages, l: 'Python packages', s: 'isolated uv venv' },
-  { n: stats.skills_linked, l: 'AI skills', s: 'symlinked into every CLI' },
-  { n: stats.commands, l: 'Global commands', s: 'in every CLI with slash commands' },
-]
 
 export function Install() {
   return (
-    <Section id="install" title="One command. Then verify." lead="Most of the 30 to 60 minutes of a first install is downloading packages. The installer lists everything and asks before touching anything.">
+    <Section id="install" title="One command. You choose the rest." lead="The installer lists every CLI, component and package, and installs nothing until you confirm the summary. A first run takes 30 to 60 minutes, mostly downloads.">
       <Tabs defaultValue="mac">
         <TabsList>
           <TabsTrigger value="mac">macOS</TabsTrigger>
@@ -318,17 +309,6 @@ export function Install() {
           </TabsContent>
         ))}
       </Tabs>
-      <ul className="mt-14 grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-5">
-        {MANIFEST.map((m) => (
-          <li key={m.l}>
-            <div className="text-4xl font-semibold tracking-tight">
-              <NumberTicker value={m.n} className="text-foreground" />
-            </div>
-            <div className="mt-2 text-sm">{m.l}</div>
-            <div className="text-xs text-muted-foreground">{m.s}</div>
-          </li>
-        ))}
-      </ul>
     </Section>
   )
 }
@@ -342,9 +322,12 @@ export function Closing() {
         <p className="mx-auto mt-5 max-w-[52ch] text-lg text-muted-foreground">
           Stop reconfiguring six CLIs by hand. Put the method, the skills and the environment in one repo.
         </p>
-        <Button size="lg" className="mt-9 h-12 px-6" nativeButton={false} render={<a href={REPO} />}>
-          <GitBranch className="size-4" aria-hidden="true" /> github.com/eddremonts86/ai-os
-        </Button>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <CopyCommand />
+          <Button variant="outline" size="lg" className="h-12 px-6" nativeButton={false} render={<a href={REPO} />}>
+            <GitBranch className="size-4" aria-hidden="true" /> View on GitHub
+          </Button>
+        </div>
       </section>
   )
 }

@@ -1,6 +1,8 @@
-import { act, fireEvent, render, screen, waitFor } from '@/test/render'
+import { act, fireEvent, render, screen, waitFor, within } from '@/test/render'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { showAllInView } from '@/test/browser-mocks'
 import { createAiOsPackage } from '@/test/repo'
+import { CLIS } from '@/lib/site'
 import App from '../App'
 import stats from '../stats.json'
 
@@ -39,7 +41,7 @@ describe('App page structure', () => {
   it('points every in-page anchor at an element that exists', () => {
     const { container } = render(<App />)
     const anchors = [...container.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')!)
-    expect(anchors).toEqual(expect.arrayContaining(['#top', '#install']))
+    expect(anchors).toEqual(expect.arrayContaining(['#top', '#install', '#main', '#what', '#how', '#proof']))
     anchors.forEach((href) => expect(container.querySelector(href), href).toBeTruthy())
   })
 
@@ -64,27 +66,104 @@ describe('App page structure', () => {
   })
 })
 
+describe('App header', () => {
+  it('keeps the install section one tap away with an Install link', () => {
+    render(<App />)
+    // The shadcn Button renders an anchor with role="button", so find it by its target
+    const install = screen.getByRole('banner').querySelector('a[href="#install"]')!
+    expect(install.textContent).toBe('Install')
+  })
+
+  it('is sticky, so the link is there on every screen', () => {
+    render(<App />)
+    expect(screen.getByRole('banner').className).toMatch(/\bsticky\b.*\btop-0\b/)
+  })
+
+  it('links the section names from the nav', () => {
+    render(<App />)
+    const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Sections' })
+    expect([...nav.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['What you get', '#what'],
+      ['How it works', '#how'],
+      ['Proof', '#proof'],
+    ])
+  })
+
+  it('offers a skip link as the first thing, and it targets the focusable main', () => {
+    const { container } = render(<App />)
+    const skip = container.querySelector('a')!
+    expect(skip.textContent).toBe('Skip to content')
+    expect(skip.getAttribute('href')).toBe('#main')
+    const main = screen.getByRole('main')
+    expect(main.id).toBe('main')
+    expect(main.getAttribute('tabindex')).toBe('-1')
+  })
+})
+
 describe('App hero', () => {
   it('quotes the published skill and MCP counts', () => {
     render(<App />)
     expect(screen.getByText(new RegExp(`${stats.skills_linked} skills and ${stats.mcp_enabled} MCP servers across six AI CLIs`))).toBeTruthy()
   })
 
-  it('describes the install demo with the published skills count', async () => {
+  it('answers the trust objection beside the command', () => {
+    render(<App />)
+    expect(screen.getByText(/You choose every package before anything installs\./)).toBeTruthy()
+  })
+
+  it('describes the install demo with the published skills count and all six CLIs', async () => {
     const { container } = render(<App />)
     const demo = container.querySelector('#top figure')!
+    expect(demo.getAttribute('role')).toBe('img')
     expect(demo.getAttribute('aria-label')).toContain(`${stats.skills_linked} skills`)
+    expect(CLIS).toHaveLength(6)
+    CLIS.forEach((name) => expect(demo.getAttribute('aria-label')).toContain(name))
     // The demo is lazy-loaded: its card arrives after the first render
     await waitFor(() => expect(demo.textContent).toContain(`${stats.skills_linked}skills`))
   })
 
   it('shows the bootstrap command that matches the published package', () => {
-    render(<App />)
-    expect(screen.getByRole('button', { name: new RegExp(COMMAND) })).toBeTruthy()
+    const { container } = render(<App />)
+    expect(within(container.querySelector<HTMLElement>('#top')!).getByRole('button', { name: new RegExp(COMMAND) })).toBeTruthy()
+  })
+
+  it('states what the command does not do to the machine: preview flag and no API key', () => {
+    const { container } = render(<App />)
+    const chips = within(container.querySelector<HTMLElement>('#top')!)
+    expect(chips.getByText('--dry-run to preview')).toBeTruthy()
+    expect(chips.getByText('Local memory, no API key')).toBeTruthy()
   })
 })
 
-describe('Copy command button', () => {
+describe('App facts', () => {
+  const KEYS = ['skills_linked', 'agents', 'mcp_enabled', 'brew_total', 'pip_packages'] as const
+
+  it('is the last thing in the hero and lists the five published counts, from stats.json', () => {
+    const { container } = render(<App />)
+    const facts = container.querySelector('#top > ul#facts')!
+    expect(facts.getAttribute('aria-label')).toBe('AI-OS in numbers')
+    expect(facts.parentElement!.lastElementChild).toBe(facts)
+    const shown = [...facts.querySelectorAll('li')].map((li) => li.querySelector('.sr-only')!.textContent)
+    expect(shown).toEqual(KEYS.map((k) => stats[k].toLocaleString('en-US')))
+  })
+
+  it('counts up from zero when scrolled into view', () => {
+    const { container } = render(<App />)
+    act(() => showAllInView())
+    const visible = [...container.querySelectorAll('#facts li [aria-hidden="true"]')]
+    expect(visible.map((el) => el.textContent)).toEqual(visible.map(() => '0'))
+  })
+
+  it('no longer shows the counts that read as bugs or cannot be verified here', () => {
+    const { container } = render(<App />)
+    expect(container.querySelector('#facts')!.textContent).not.toMatch(/Global Node packages|Global commands/)
+  })
+})
+
+describe.each([
+  ['hero', '#top'],
+  ['closing', 'main > section:last-of-type'],
+])('Copy command button in the %s', (_where, scope) => {
   let writeText: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
@@ -92,31 +171,46 @@ describe('Copy command button', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
   })
 
-  const button = () => screen.getByRole('button', { name: new RegExp(COMMAND) })
+  const button = (container: HTMLElement) => within(container.querySelector<HTMLElement>(scope)!).getByRole('button', { name: new RegExp(COMMAND) })
+  const live = (container: HTMLElement) => button(container).querySelector('[aria-live="polite"]')!
 
   it('copies the command, announces it, then goes back to idle', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    render(<App />)
-    await act(async () => { fireEvent.click(button()) })
+    const { container } = render(<App />)
+    await act(async () => { fireEvent.click(button(container)) })
     expect(writeText).toHaveBeenCalledExactlyOnceWith(COMMAND)
-    expect(button().querySelector('[aria-live="polite"]')!.textContent).toBe('Copied')
+    expect(live(container).textContent).toBe('Copied')
 
     await act(async () => { vi.advanceTimersByTime(1999) })
-    expect(button().querySelector('[aria-live="polite"]')!.textContent).toBe('Copied')
+    expect(live(container).textContent).toBe('Copied')
     await act(async () => { vi.advanceTimersByTime(1) })
-    expect(button().querySelector('[aria-live="polite"]')!.textContent).toBe('')
+    expect(live(container).textContent).toBe('')
   })
 
-  it('stays quiet and usable when the clipboard is unavailable', async () => {
+  it('selects the command and says how to copy it by hand when the clipboard is refused', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     writeText.mockRejectedValue(new Error('insecure context'))
-    render(<App />)
-    await act(async () => { fireEvent.click(button()) })
-    expect(button().querySelector('[aria-live="polite"]')!.textContent).toBe('')
-    expect(button().textContent).toContain(COMMAND)
+    const { container } = render(<App />)
+    await act(async () => { fireEvent.click(button(container)) })
+    expect(live(container).textContent).toBe('Press Ctrl+C or ⌘C to copy')
+    expect(window.getSelection()!.toString()).toBe(COMMAND)
+    expect(button(container).textContent).toContain(COMMAND)
+
+    await act(async () => { vi.advanceTimersByTime(3999) })
+    expect(live(container).textContent).toBe('Press Ctrl+C or ⌘C to copy')
+    await act(async () => { vi.advanceTimersByTime(1) })
+    expect(live(container).textContent).toBe('')
+  })
+
+  it('says the same when there is no clipboard API at all', async () => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+    const { container } = render(<App />)
+    await act(async () => { fireEvent.click(button(container)) })
+    expect(live(container).textContent).toBe('Press Ctrl+C or ⌘C to copy')
   })
 
   it('does not announce anything before it is used', () => {
-    render(<App />)
-    expect(button().querySelector('[aria-live="polite"]')!.textContent).toBe('')
+    const { container } = render(<App />)
+    expect(live(container).textContent).toBe('')
   })
 })

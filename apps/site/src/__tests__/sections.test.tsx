@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@/test/render'
-import { describe, expect, it } from 'vitest'
-import { showAllInView } from '@/test/browser-mocks'
+import { describe, expect, it, vi } from 'vitest'
 import { createAiOsPackage, readRepoFile, repoFileExists, sitePublicFileExists } from '@/test/repo'
 import { Closing, Footer, Install, Method, OneRepo, Plansmith, RunsItself, WhatItIs } from '../sections'
 import stats from '../stats.json'
@@ -69,7 +68,7 @@ describe('OneRepo', () => {
 
   it('says Hermes reads skills in place while the other CLIs get symlinks', () => {
     render(<OneRepo />)
-    expect(screen.getByText(/Hermes reads the skills in place.*symlinks, never copies/)).toBeTruthy()
+    expect(screen.getByText(/Hermes reads the skills in place.*symlinks \(junctions on Windows without admin\), never copies/)).toBeTruthy()
   })
 })
 
@@ -152,6 +151,12 @@ describe('Plansmith', () => {
     expect(sitePublicFileExists('img', 'plansmith-og.png')).toBe(true)
   })
 
+  it('makes no claim it cannot back: three apps before the split, no "2 deployed", no unverifiable pace', () => {
+    const { container } = render(<Plansmith />)
+    expect(container.textContent).toMatch(/three apps under apps\//)
+    expect(container.textContent).not.toMatch(/2 deployed|30-minute|verified green/)
+  })
+
   it('tells the before, split and now timeline in order', () => {
     const { container } = render(<Plansmith />)
     const labels = [...container.querySelectorAll('.font-mono.text-muted-foreground')].map((el) => el.textContent)
@@ -178,6 +183,15 @@ describe('RunsItself', () => {
   it.each(COMMANDS.filter((c) => c.startsWith('ai-os ')))('"%s" is a real subcommand of the ai-os launcher', (command) => {
     const sub = command.split(' ')[1]
     expect(readRepoFile('ai-os')).toMatch(new RegExp(`^\\s+${sub}\\)`, 'm'))
+  })
+
+  it('says only what is true: macOS scheduling, restore-checked backups with encrypted off-site copies', () => {
+    const { container } = render(<RunsItself />)
+    const text = container.textContent!
+    expect(text).toMatch(/Scheduling needs macOS or Windows/)
+    expect(text).toMatch(/Restore-checked backups/)
+    expect(text).toMatch(/Off-site copies .* are AES-256 encrypted/)
+    expect(text).not.toMatch(/Encrypted backups|12K/)
   })
 
   it('names a pre-push hook that exists', () => {
@@ -229,30 +243,27 @@ describe('Install', () => {
     expect(repoFileExists('setup', 'verify-windows.ps1')).toBe(true)
   })
 
-  it('lists the five manifest counts straight from the stats', () => {
+  it('shows the Linux tab with its real limits and no Debian claim', () => {
+    render(<Install />)
+    fireEvent.click(tabs()[2])
+    expect(screen.getByText(/needs Homebrew on Linux; no scheduled jobs or backups yet/)).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/Debian|Ubuntu/)
+  })
+
+  it('tells the visitor they choose every package, and that nothing installs before the summary is confirmed', () => {
     const { container } = render(<Install />)
-    const items = [...container.querySelectorAll('ul > li')]
-    const shown = items.map((li) => [li.querySelector('.sr-only')!.textContent, li.querySelectorAll('div')[1].textContent])
-    const fmt = (n: number) => n.toLocaleString('en-US')
-    expect(shown).toEqual([
-      [fmt(stats.brew_total), 'CLI tools and runtimes'],
-      [fmt(stats.npm_globals), 'Global Node packages'],
-      [fmt(stats.pip_packages), 'Python packages'],
-      [fmt(stats.skills_linked), 'AI skills'],
-      [fmt(stats.commands), 'Global commands'],
-    ])
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('One command. You choose the rest.')
+    expect(container.querySelector('section > p')!.textContent).toMatch(/installs nothing until you confirm the summary/)
+  })
+
+  it('no longer carries the manifest counts, which moved under the hero', () => {
+    const { container } = render(<Install />)
+    expect(container.querySelector('ul')).toBeNull()
   })
 
   it('is the target of the hero "See what it installs" anchor', () => {
     const { container } = render(<Install />)
     expect(container.querySelector('section#install')).toBeTruthy()
-  })
-
-  it('counts the numbers up when scrolled into view and ends on the real values', async () => {
-    const { container } = render(<Install />)
-    act(() => showAllInView())
-    const visible = [...container.querySelectorAll('ul > li [aria-hidden="true"]')]
-    expect(visible.map((el) => el.textContent)).toEqual(visible.map(() => '0'))
   })
 })
 
@@ -261,6 +272,15 @@ describe('Closing and Footer', () => {
     const { container } = render(<Closing />)
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Reboot your workflow.')
     expect(container.querySelector('a')!.getAttribute('href')).toBe(REPO)
+  })
+
+  it('asks once more with the command, which copies', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    const { container } = render(<Closing />)
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: new RegExp(BOOTSTRAP) })) })
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(BOOTSTRAP)
+    expect(container.querySelector(`a[href="${REPO}"]`)!.textContent).toContain('View on GitHub')
   })
 
   it('states the MIT licence, which the repository actually carries', () => {
