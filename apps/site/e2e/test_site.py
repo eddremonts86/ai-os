@@ -209,6 +209,36 @@ class SiteE2E(unittest.TestCase):
             shown = page.eval_on_selector_all("#what .group div.lg\\:flex, #what .group pre", "els => els.filter(e => getComputedStyle(e).display !== 'none').length")
             self.assertEqual(shown, 0)
 
+    def test_install_panel_copy_button_copies_the_command_and_the_installer_screens_load(self):
+        with self.visit(permissions=["clipboard-read", "clipboard-write"]) as page:
+            page.get_by_role("button", name="Copy the install command").click()
+            page.wait_for_function("document.querySelector('#install button[aria-label] [aria-live=polite]').textContent === 'Copied'")
+            self.assertEqual(page.evaluate("navigator.clipboard.readText()"), COMMAND)
+            page.evaluate("document.querySelector('#install figure').scrollIntoView()")
+            page.wait_for_function("[...document.querySelectorAll('#install figure img')].every(i => i.complete && i.naturalWidth > 0)")
+            self.assertEqual(page.eval_on_selector_all("#install figure img", "els => els.map(i => [i.naturalWidth, i.naturalHeight])"), [[1200, 984]] * 2)
+            self.assertEqual(page.eval_on_selector("#install", "e => e.querySelectorAll('pre').length"), 1)
+
+    def test_install_tabs_are_a_full_touch_target_and_the_panel_ring_hugs_the_block(self):
+        with self.visit() as page:
+            self.assertGreaterEqual(page.eval_on_selector("[role=tab]", "e => e.getBoundingClientRect().height"), 44)
+            page.get_by_role("tab").nth(0).focus()
+            page.keyboard.press("Tab")
+            box = page.evaluate("""() => { const p = document.activeElement.getBoundingClientRect(), b = document.querySelector('#install pre').getBoundingClientRect();
+                return [Math.abs(p.left - b.left), Math.abs(p.right - b.right), Math.abs(p.top - b.top), Math.abs(p.bottom - b.bottom)] }""")
+            self.assertEqual(box, [0, 0, 0, 0])
+            self.assertNotEqual(page.evaluate("getComputedStyle(document.activeElement).boxShadow"), "none")
+
+    def test_footer_links_are_44px_targets_and_the_plansmith_corner_is_visible(self):
+        with self.visit() as page:
+            heights = page.eval_on_selector_all("footer a", "els => els.map(e => Math.round(e.getBoundingClientRect().height))")
+            self.assertEqual(len(heights), 4)
+            self.assertTrue(all(h >= 44 for h in heights), heights)
+            page.locator("#proof img").scroll_into_view_if_needed()
+            page.wait_for_function("document.querySelector('#proof img').complete")
+            self.assertEqual(page.eval_on_selector("#proof img", "e => getComputedStyle(e).objectPosition"), "0% 0%")
+            self.assertGreaterEqual(page.eval_on_selector("#proof a[target=_blank]", "e => e.getBoundingClientRect().height"), 44)
+
     def test_hero_quotes_the_published_numbers(self):
         with self.visit() as page:
             hero = page.locator("#top").inner_text()

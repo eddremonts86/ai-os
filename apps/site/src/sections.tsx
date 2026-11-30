@@ -24,8 +24,8 @@ import { BentoCard, BentoGrid } from '@/components/ui/bento-grid'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { CopyCommand } from '@/components/copy-command'
-import { CLIS, REPO } from '@/lib/site'
+import { CopyCommand, CopyIconButton } from '@/components/copy-command'
+import { CLIS, COMMAND, REPO } from '@/lib/site'
 import stats from './stats.json'
 
 function Section({ id, title, lead, children }: { id?: string; title: string; lead?: React.ReactNode; children: React.ReactNode }) {
@@ -236,14 +236,19 @@ export function Plansmith() {
   return (
     <Section id="proof" title="The proof isn't a demo. It's a product that outgrew the framework.">
       <Card className="grid overflow-hidden p-0 lg:grid-cols-2">
-        <img
-          src="/img/plansmith-og.png"
-          alt="Plansmith: search and filters over 900+ product-idea plans, each scored for money, learning and fun."
-          width={1200}
-          height={630}
-          loading="lazy"
-          className="h-full w-full object-cover"
-        />
+        <picture className="contents">
+          <source srcSet="/img/plansmith-og.avif" type="image/avif" />
+          <source srcSet="/img/plansmith-og.webp" type="image/webp" />
+          <img
+            src="/img/plansmith-og.png"
+            alt="Plansmith: search and filters over 900+ product-idea plans, each scored for money, learning and fun."
+            width={1200}
+            height={630}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full border-b border-border object-cover object-left-top lg:border-b-0 lg:border-r"
+          />
+        </picture>
         <div className="p-6 md:p-8">
           <CardHeader className="p-0">
             <CardTitle className="text-2xl">Plansmith</CardTitle>
@@ -259,7 +264,7 @@ export function Plansmith() {
                 <span>{v}</span>
               </div>
             ))}
-            <Button variant="outline" className="mt-2 w-fit" nativeButton={false} render={<a href="https://plans.eduardoinerarte.dk" target="_blank" rel="noopener" />}>
+            <Button variant="outline" className="mt-2 h-11 w-fit" nativeButton={false} render={<a href="https://plans.eduardoinerarte.dk" target="_blank" rel="noopener" />}>
               Visit Plansmith <ArrowUpRight className="size-4" aria-hidden="true" />
             </Button>
           </CardContent>
@@ -297,35 +302,104 @@ export function RunsItself() {
   )
 }
 
-/* ---------- install (shadcn Tabs) ---------- */
+/* ---------- install (shadcn Tabs, Card, Button) ---------- */
 
 const INSTALL = {
-  mac: ['# bootstrap: clones and runs the Mac installer', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', '# verify', 'bash setup/verify.sh', 'ai-os health'],
-  windows: ['# PowerShell as Admin', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', 'powershell -ExecutionPolicy Bypass -File .\\setup\\verify-windows.ps1'],
-  linux: ['# needs Homebrew on Linux; no scheduled jobs or backups yet', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', 'bash setup/verify.sh'],
+  mac: ['# clones the repo and opens the selector', COMMAND, 'cd ai-os', '', '# verify', 'bash setup/verify.sh', 'ai-os health'],
+  windows: ['# PowerShell as Admin', COMMAND, 'cd ai-os', '', 'powershell -ExecutionPolicy Bypass -File .\\setup\\verify-windows.ps1'],
+  linux: ['# needs Homebrew on Linux; no scheduled jobs or backups yet', COMMAND, 'cd ai-os', '', 'bash setup/verify.sh'],
+}
+const OS_LABEL: Record<keyof typeof INSTALL, string> = { mac: 'macOS', windows: 'Windows', linux: 'Linux' }
+
+const SHOTS = [
+  {
+    name: 'installer-packages',
+    alt: "The installer's package list: every package with a checkbox, grouped by section, the ones AI-OS needs marked required.",
+    caption: 'Every package, grouped as in the Brewfile. The ones AI-OS runs on are marked required.',
+  },
+  {
+    name: 'installer-summary',
+    alt: "The installer's summary: chosen CLIs and components, packages counted per tier, a confirmation before anything is installed.",
+    caption: <>One summary, one confirmation. The choice is saved, so <code className="font-mono text-foreground">ai-os install</code> starts from it next time.</>,
+  },
+]
+
+const QUESTIONS = [
+  { q: 'What does it need?', a: 'git and Node 18 or newer. On macOS and Linux, Homebrew. On Windows, PowerShell as Admin.' },
+  { q: 'Will it change my shell or dotfiles?', a: <>Only if you opt in. The shell and terminal look are off by default, even with <code className="font-mono text-foreground">--full</code>.</> },
+  { q: 'Can I run it again?', a: 'Yes. The installer is idempotent and never upgrades a pinned version on its own.' },
+  { q: 'Which systems are covered?', a: 'macOS is complete. Windows has the installer, skills, MCP, scheduled tasks and local backups. Linux has the installer, skills and MCP; scheduled jobs and backups are not there yet.' },
+]
+
+function InstallPanel({ os, lines }: { os: keyof typeof INSTALL; lines: string[] }) {
+  const command = useRef<HTMLDivElement>(null)
+  return (
+    <TabsContent value={os} className="mt-4 rounded-xl">
+      <div className="relative">
+        <pre
+          aria-label={`${OS_LABEL[os]} install commands`}
+          className="overflow-x-auto rounded-xl border border-border bg-card p-5 pr-16 font-mono text-[13px] leading-relaxed"
+          tabIndex={0}
+        >
+          {lines.map((l, i) => (
+            <div
+              key={i}
+              ref={l === COMMAND ? command : undefined}
+              className={l.startsWith('#') ? 'whitespace-pre-wrap text-muted-foreground' : l === COMMAND ? 'text-primary' : ''}
+            >
+              {l || ' '}
+            </div>
+          ))}
+        </pre>
+        <div className="absolute right-2 top-2">
+          <CopyIconButton selectRef={command} />
+        </div>
+      </div>
+    </TabsContent>
+  )
 }
 
 export function Install() {
   return (
     <Section id="install" title="One command. You choose the rest." lead="The installer lists every CLI, component and package, and installs nothing until you confirm the summary. A first run takes 30 to 60 minutes, mostly downloads.">
       <Tabs defaultValue="mac">
-        <TabsList>
-          <TabsTrigger value="mac">macOS</TabsTrigger>
-          <TabsTrigger value="windows">Windows</TabsTrigger>
-          <TabsTrigger value="linux">Linux</TabsTrigger>
+        <TabsList className="group-data-horizontal/tabs:h-fit">
+          {(Object.keys(INSTALL) as (keyof typeof INSTALL)[]).map((os) => (
+            <TabsTrigger key={os} value={os} className="h-11 px-4">{OS_LABEL[os]}</TabsTrigger>
+          ))}
         </TabsList>
-        {Object.entries(INSTALL).map(([os, lines]) => (
-          <TabsContent key={os} value={os} className="mt-4 rounded-xl">
-            <pre className="overflow-x-auto rounded-xl border border-border bg-card p-5 font-mono text-[13px] leading-relaxed" tabIndex={0}>
-              {lines.map((l, i) => (
-                <div key={i} className={l.startsWith('#') ? 'whitespace-pre-wrap text-muted-foreground' : l.startsWith('npx') ? 'text-primary' : ''}>
-                  {l || ' '}
-                </div>
-              ))}
-            </pre>
-          </TabsContent>
+        {(Object.entries(INSTALL) as [keyof typeof INSTALL, string[]][]).map(([os, lines]) => (
+          <InstallPanel key={os} os={os} lines={lines} />
         ))}
       </Tabs>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Preview first: <code className="font-mono text-foreground">{COMMAND} --dry-run</code> shows what it would do without installing.
+      </p>
+
+      <div className="mt-12 grid gap-6 md:grid-cols-2">
+        {SHOTS.map(({ name, alt, caption }) => (
+          <Card key={name} className="p-0">
+            <figure className="m-0">
+              <picture>
+                <source srcSet={`/img/${name}.avif`} type="image/avif" />
+                <source srcSet={`/img/${name}.webp`} type="image/webp" />
+                <img src={`/img/${name}.png`} alt={alt} width={1200} height={984} loading="lazy" decoding="async" className="h-auto w-full" />
+              </picture>
+              <figcaption className="p-4 text-sm text-muted-foreground">{caption}</figcaption>
+            </figure>
+          </Card>
+        ))}
+      </div>
+
+      <h3 className="mt-12 text-xl font-semibold tracking-tight">Before you run it</h3>
+      <dl className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
+        {QUESTIONS.map(({ q, a }) => (
+          <div key={q}>
+            <dt className="font-semibold">{q}</dt>
+            <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{a}</dd>
+          </div>
+        ))}
+      </dl>
     </Section>
   )
 }
@@ -351,10 +425,26 @@ export function Closing() {
   )
 }
 
+const FOOTER_LINKS = [
+  ['GitHub', REPO],
+  ['npm', 'https://www.npmjs.com/package/@edd_remonts/create-ai-os'],
+  ['Getting started', `${REPO}/blob/main/docs/getting-started.md`],
+  ['Platforms', `${REPO}/blob/main/docs/cross-platform.md`],
+]
+
 export function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto max-w-7xl px-5 py-8 text-sm text-muted-foreground md:px-8">AI-OS. MIT licence.</div>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground md:px-8">
+        <span>AI-OS. MIT licence.</span>
+        <nav aria-label="Project links" className="flex flex-wrap gap-x-6">
+          {FOOTER_LINKS.map(([label, href]) => (
+            <a key={label} href={href} className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-foreground">
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
     </footer>
   )
 }

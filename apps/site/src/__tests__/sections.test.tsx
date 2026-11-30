@@ -189,8 +189,16 @@ describe('Plansmith', () => {
     expect(img.getAttribute('loading')).toBe('lazy')
   })
 
-  it('serves a screenshot that exists in public/', () => {
-    expect(sitePublicFileExists('img', 'plansmith-og.png')).toBe(true)
+  it('serves a screenshot that exists in public/, in three formats, cropped from the top left', () => {
+    for (const ext of ['avif', 'webp', 'png']) expect(sitePublicFileExists('img', `plansmith-og.${ext}`), ext).toBe(true)
+    const { container } = render(<Plansmith />)
+    expect([...container.querySelectorAll('picture source')].map((s) => s.getAttribute('srcset'))).toEqual(['/img/plansmith-og.avif', '/img/plansmith-og.webp'])
+    expect(screen.getByRole('img').className).toContain('object-left-top')
+  })
+
+  it('gives the Plansmith link a 44px touch target', () => {
+    const { container } = render(<Plansmith />)
+    expect(container.querySelector('a[href="https://plans.eduardoinerarte.dk"]')!.className).toContain('h-11')
   })
 
   it('makes no claim it cannot back: three apps before the split, no "2 deployed", no unverifiable pace', () => {
@@ -274,7 +282,7 @@ describe('Install', () => {
   it('styles comments as muted, the bootstrap line as primary and other lines plainly', () => {
     const { container } = render(<Install />)
     const line = (text: string) => screen.getByText(text, { selector: 'pre div' }) as HTMLElement
-    expect(line('# bootstrap: clones and runs the Mac installer').className).toContain('text-muted-foreground')
+    expect(line('# clones the repo and opens the selector').className).toContain('text-muted-foreground')
     expect(line(BOOTSTRAP).className).toContain('text-primary')
     expect(line('cd ai-os').className).toBe('')
     expect(container.querySelectorAll('pre div')).toHaveLength(7)
@@ -283,6 +291,72 @@ describe('Install', () => {
   it('verifies with scripts that exist', () => {
     expect(repoFileExists('setup', 'verify.sh')).toBe(true)
     expect(repoFileExists('setup', 'verify-windows.ps1')).toBe(true)
+  })
+
+  it('prints the preview command under the tabs', () => {
+    const { container } = render(<Install />)
+    const preview = [...container.querySelectorAll('section p')].find((p) => p.textContent!.startsWith('Preview first:'))!
+    expect(preview.querySelector('code')!.textContent).toBe(`${BOOTSTRAP} --dry-run`)
+    expect(preview.textContent).toMatch(/shows what it would do without installing\.$/)
+  })
+
+  it('answers the four install questions in a definition list', () => {
+    const { container } = render(<Install />)
+    expect([...container.querySelectorAll('dl dt')].map((dt) => dt.textContent)).toEqual([
+      'What does it need?',
+      'Will it change my shell or dotfiles?',
+      'Can I run it again?',
+      'Which systems are covered?',
+    ])
+    expect(container.querySelector('dl')!.previousElementSibling!.textContent).toBe('Before you run it')
+    expect(container.querySelector('dl')!.textContent).toMatch(/Linux has the installer, skills and MCP; scheduled jobs and backups are not there yet/)
+  })
+
+  it('shows the two real installer screens, each with alt text, intrinsic size, three formats that exist and a caption', () => {
+    const { container } = render(<Install />)
+    const figures = [...container.querySelectorAll('figure')]
+    expect(figures).toHaveLength(2)
+    figures.forEach((figure, i) => {
+      const name = ['installer-packages', 'installer-summary'][i]
+      const img = figure.querySelector('img')!
+      expect(img.getAttribute('alt')).toMatch(/^The installer's/)
+      expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['1200', '984'])
+      expect([img.getAttribute('loading'), img.getAttribute('decoding')]).toEqual(['lazy', 'async'])
+      expect([...figure.querySelectorAll('source')].map((s) => s.getAttribute('srcset'))).toEqual([`/img/${name}.avif`, `/img/${name}.webp`])
+      for (const ext of ['avif', 'webp', 'png']) expect(sitePublicFileExists('img', `${name}.${ext}`), `${name}.${ext}`).toBe(true)
+      expect(figure.querySelector('figcaption')!.textContent!.length).toBeGreaterThan(30)
+    })
+  })
+
+  it('gives each panel a labelled, focusable command block and a copy button in its corner', () => {
+    const { container } = render(<Install />)
+    const pre = container.querySelector('#install pre, pre')!
+    expect(pre.getAttribute('aria-label')).toBe('macOS install commands')
+    expect(pre.getAttribute('tabindex')).toBe('0')
+    expect(screen.getByRole('button', { name: 'Copy the install command' })).toBeTruthy()
+    fireEvent.click(tabs()[2])
+    expect(container.querySelector('pre')!.getAttribute('aria-label')).toBe('Linux install commands')
+  })
+
+  it('copies the bootstrap command from the panel, and selects it when the clipboard is refused', async () => {
+    const writeText = vi.fn().mockRejectedValueOnce(new Error('denied')).mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    render(<Install />)
+    const button = screen.getByRole('button', { name: 'Copy the install command' })
+    await act(async () => { fireEvent.click(button) })
+    expect(button.querySelector('[aria-live="polite"]')!.textContent).toBe('Press Ctrl+C or ⌘C to copy')
+    expect(window.getSelection()!.toString()).toBe(BOOTSTRAP)
+    await act(async () => { fireEvent.click(button) })
+    expect(writeText).toHaveBeenLastCalledWith(BOOTSTRAP)
+    expect(button.querySelector('[aria-live="polite"]')!.textContent).toBe('Copied')
+  })
+
+  it('makes the tabs a full touch target', () => {
+    render(<Install />)
+    // 44px triggers: the list sizes to them (h-fit) instead of the component's fixed 32px
+    expect(screen.getByRole('tablist').className).toContain('group-data-horizontal/tabs:h-fit')
+    tabs().forEach((tab) => expect(tab.className).toMatch(/(^| )h-11( |$)/))
+    tabs().forEach((tab) => expect(tab.className).toContain('px-4'))
   })
 
   it('shows the Linux tab with its real limits and no Debian claim', () => {
@@ -323,6 +397,20 @@ describe('Closing and Footer', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: new RegExp(BOOTSTRAP) })) })
     expect(writeText).toHaveBeenCalledExactlyOnceWith(BOOTSTRAP)
     expect(container.querySelector(`a[href="${REPO}"]`)!.textContent).toContain('View on GitHub')
+  })
+
+  it('links the project from the footer: GitHub, npm, getting started and platforms, each a 44px target', () => {
+    render(<Footer />)
+    const links = [...within(screen.getByRole('navigation', { name: 'Project links' })).getAllByRole('link')]
+    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['GitHub', REPO],
+      ['npm', `https://www.npmjs.com/package/${createAiOsPackage.name}`],
+      ['Getting started', `${REPO}/blob/main/docs/getting-started.md`],
+      ['Platforms', `${REPO}/blob/main/docs/cross-platform.md`],
+    ])
+    links.forEach((a) => expect(a.className).toContain('min-h-11'))
+    expect(repoFileExists('docs', 'getting-started.md')).toBe(true)
+    expect(repoFileExists('docs', 'cross-platform.md')).toBe(true)
   })
 
   it('states the MIT licence, which the repository actually carries', () => {
