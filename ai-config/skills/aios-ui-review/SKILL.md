@@ -18,6 +18,9 @@ A cold read of a UI. The agent that built it reviews it with everything it knows
    the report format), given only the brief file, the changed files or routes, the repo path and the screenshot
    folder. Without that agent, spawn one fresh read-only subagent with the agent file's body as its prompt. For an
    accessibility-critical flow, also run the `a11y-auditor` agent on the same URL.
+   **Dimension checks (read-only).** Give the reviewer `better-interface` (it routes to `better-accessibility`,
+   `better-colors`, `better-typography`, `better-layout`, `better-writing`, `better-ui`, `better-motion`) as its
+   checklist, in report mode: findings only, no fixes. For a branch or PR diff rather than a screen, use `interface-review`.
 4. **Check each finding yourself** against the screenshot or the code before relaying it. Drop what you cannot confirm and
    say it was dropped. Reviewers with no context flag decisions taken elsewhere; search the repo's docs first.
 5. **Report** blockers and majors, ranked, with evidence. Fix nothing here: this skill is read-only.
