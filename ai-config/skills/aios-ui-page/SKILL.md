@@ -22,6 +22,7 @@ The scripts run through the launcher, which adds the browser tier:
    `context/global/06_brand.md`, a project with `DESIGN.md` uses it (Hallmark's pre-flight treats it as a locked
    system). A dealt theme only where neither exists, or the user asked for one. An existing design system is used 100%,
    no hardcoded or inline styles (`rules/always_do.md` rule 27).
+   For a landing page, also load `landing-page-design` Part A (intake, structure, copy, SEO) and `saas-landing-continuity`; Hallmark's theme and the project's tokens decide the look, so Part B yields.
 3. **Material.** Hallmark asks once for material, audience, use and tone. Product screenshots:
    `$H capture` against the running app (local only). Photos: `/aios-ui-photos`. Generated comps (Together AI)
    only when the user asks for them in this run.
