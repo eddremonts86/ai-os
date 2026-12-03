@@ -1,0 +1,15 @@
+# AI-OS
+
+> Your AI coding setup in one git repo: skills, agents, rules, MCP servers, memory and dotfiles for Claude Code, Codex, Gemini, Antigravity, MiniMax and Hermes. One command restores it on macOS, Windows or Linux.
+
+## Install
+
+    npx @edd_remonts/create-ai-os
+
+Preview without installing: `npx @edd_remonts/create-ai-os --dry-run`
+
+## Links
+
+- [Repository](https://github.com/eddremonts86/ai-os)
+- [Getting started](https://github.com/eddremonts86/ai-os/blob/main/docs/getting-started.md)
+- [Platforms](https://github.com/eddremonts86/ai-os/blob/main/docs/cross-platform.md)

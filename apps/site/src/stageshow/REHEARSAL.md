@@ -18,6 +18,11 @@ unmodified from the skill (MIT, `kit/LICENSE`).
 - **Compact (below 480 px):** the card keeps only its headline and the first three steps are
   left out, so the command stays in view above it.
 - **Hero fit:** the figure carries `data-ss-fill`, so the stage grows past 600 px to its column.
+- **Changed (site profile slice 1):** the last step reads "sections passed" (`stats.verify_sections` counts the
+  sections of `setup/verify.sh`, not individual checks); the figure's `aria-label` names all six CLIs from the shared
+  `CLIS` list in `src/lib/site.ts`; detail text now uses `--ss-text` and the sigil, tick and window title `#7d8089`, for
+  AA contrast (the dimmed earlier run, `.ai-ghost`, stays at 0.45 opacity: it is decoration). Script, timings and layout
+  are unchanged.
 
 ## Checked
 
