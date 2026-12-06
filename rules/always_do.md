@@ -276,6 +276,7 @@ and send the text:
     | Share a design system with another project through a shadcn registry (publish, install, update) | `/aios-ui-system-share` |
     | Build a form on the design system (zod schema, shadcn Field, one set of layout and error rules) | `/aios-ui-form-create` |
     | Openly licensed photos for a page, credited | `/aios-ui-photos` |
+    | Settle the open product decisions of a new surface in a browser interview before designing it | `/grill-with-ui <topic>` (also the brief step of `/aios-ui-design`) |
 
     UI work is not done until `/aios-ui-verify` passes, or its gaps are stated, and the screenshots were looked at.
     Vendored stress and dimension skills (by name, MIT, `docs/skills-catalog.md`) sit at these steps; they add checks, they never replace the library-first and token rules below:

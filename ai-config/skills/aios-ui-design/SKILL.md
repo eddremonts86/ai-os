@@ -15,6 +15,12 @@ New UI, start to verified. Reuse the skills below; do not restate them.
    - **Brief.** A brief that does not say who the surface is for and what it must do gets impeccable's `shape` discovery
      (`reference/shape.md` phase 1: one round of two or three questions). Either way, open the offer below with the
      brief in two lines (job, audience, outcome, anti-goals); the user's pick confirms it, so there is no extra stop.
+     A new page, screen or flow with open product decisions (who it is for, what it stores, what each state does) goes
+     through `/grill-with-ui <topic>` instead of `shape`: the user decides there, in the browser, and its Finish
+     design document is the brief (do not ask again what it settled). Only when the user asks for it or the surface
+     is bigger than one component and the brief is vague; never in a loop with no user, and never for a restyle
+     (`/aios-ui-redesign`) or a fix (`/aios-ui-improve`). Its Visualize prototype is a throwaway used to agree on
+     the content and flow; it is not the build and carries no look: the directions below still decide that.
    - **Lens. Load ONE.** It shapes every direction.
 
      | The surface is | Load |
