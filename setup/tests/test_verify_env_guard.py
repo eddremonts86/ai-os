@@ -1,6 +1,6 @@
 """verify.sh section 2b finds the env.sh guard where the repo keeps it: aios.zsh, sourced by the .zshrc."""
 
-import re
+import os
 import subprocess
 import tempfile
 import unittest
@@ -28,6 +28,7 @@ def run_2b(zshrc, aios):
         return subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout
 
 
+@unittest.skipIf(os.name == "nt", "shell script: verify.sh is the POSIX verifier (Windows has verify-windows.ps1)")
 class VerifyEnvGuardTests(unittest.TestCase):
     def test_the_guard_in_aios_zsh_passes(self):
         out = run_2b(GOOD_ZSHRC, GOOD_AIOS)
