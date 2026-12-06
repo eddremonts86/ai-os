@@ -53,10 +53,10 @@ export default function App() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="h-9" nativeButton={false} render={<a href={REPO} />}>
+            <Button variant="outline" size="sm" className="h-11" nativeButton={false} render={<a href={REPO} />}>
               GitHub
             </Button>
-            <Button size="sm" className="h-9" nativeButton={false} render={<a href="#install" />}>
+            <Button size="sm" className="h-11" nativeButton={false} render={<a href="#install" />}>
               Install
             </Button>
           </div>
