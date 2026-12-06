@@ -747,10 +747,11 @@ fi
 section "9. Global Node packages (pnpm, matches dev-env/packages/npm-globals.txt)"
 if command -v pnpm >/dev/null 2>&1 && [ -f "$AI_OS_ROOT/dev-env/packages/npm-globals.txt" ]; then
   NPM_LIST_FILE="$AI_OS_ROOT/dev-env/packages/npm-globals.txt"
-  EXPECTED_NPM=$(grep -vE '^\s*#|^\s*$' "$NPM_LIST_FILE" | wc -l | tr -d ' ')
+  # grep exits 1 on no match; under pipefail that would end the script before its summary
+  EXPECTED_NPM=$({ grep -vE '^\s*#|^\s*$' "$NPM_LIST_FILE" || true; } | wc -l | tr -d ' ')
   # snapshot the global list once (name @ version → bare name)
   INSTALLED_GLOBALS="$(pnpm ls -g --depth=0 --parseable 2>/dev/null | xargs -I{} basename {} | sort -u)"
-  INSTALLED_NPM=$(printf '%s\n' "$INSTALLED_GLOBALS" | grep -c . | tr -d ' ')
+  INSTALLED_NPM=$({ printf '%s\n' "$INSTALLED_GLOBALS" | grep . || true; } | wc -l | tr -d ' ')
   MISSING_NPM=0
   missing_pkgs=""
   while IFS= read -r raw_pkg || [ -n "$raw_pkg" ]; do
