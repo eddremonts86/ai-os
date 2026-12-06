@@ -240,6 +240,20 @@ class SiteE2E(unittest.TestCase):
             self.assertEqual(page.eval_on_selector("#proof img", "e => getComputedStyle(e).objectPosition"), "0% 0%")
             self.assertGreaterEqual(page.eval_on_selector("#proof a[target=_blank]", "e => e.getBoundingClientRect().height"), 44)
 
+    def test_header_buttons_and_bento_links_are_44px_touch_targets_on_a_phone(self):
+        with self.visit(viewport=PHONE) as page:
+            heights = page.eval_on_selector_all("header .flex.items-center.gap-2 a", "els => els.map(e => Math.round(e.getBoundingClientRect().height))")
+            self.assertEqual(len(heights), 2)
+            self.assertTrue(all(h >= 44 for h in heights), heights)
+            links = page.evaluate("""() => [...document.querySelectorAll('#what .group')].map(card => {
+                const a = card.querySelector('a[href]:not([aria-hidden])'), r = a.getBoundingClientRect(), c = card.getBoundingClientRect();
+                return {h: Math.round(r.height), display: getComputedStyle(a.closest('div.pointer-events-none')).display, insideCard: r.top >= c.top && r.bottom <= c.bottom} })""")
+            visible = [l for l in links if l["display"] != "none"]
+            self.assertEqual(len(visible), 4, links)
+            for l in visible:
+                self.assertGreaterEqual(l["h"], 44, links)
+                self.assertTrue(l["insideCard"], links)
+
     def test_llms_txt_is_served_as_text_and_the_social_card_is_the_right_size(self):
         import urllib.request
         with urllib.request.urlopen(self.url + "llms.txt") as response:
