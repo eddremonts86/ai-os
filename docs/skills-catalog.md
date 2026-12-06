@@ -87,6 +87,12 @@ globally: iaWorkSpace, plansmith and other project-specific skills.
 - **stageshow (third-party MIT, Benji Taylor)**: faux product UI for marketing pages, a still or a short cursor
   demo of one app screen, built from its React kit and ~40 gold examples and filmed frame by frame before hand-over
   (`npm run dev` in the skill folder serves the playground). See `ai-config/skills/stageshow/VENDORED_FROM.md`.
+- **grill-with-ui (third-party MIT, Jason Ku, built on Matt Pocock's `grill-me`; vendored 2026-12-06)**: a grilling
+  interview on a local browser page (127.0.0.1, plain Node 20+, no install step): up to three questions a round,
+  each with a recommendation, an importance level and UX / correctness / risk / cost ratings, a discussion thread,
+  a derived prototype or diagram (Visualize) and a design document at Finish. It is the optional brief step of
+  `/aios-ui-design` for a surface with open product decisions (`rules/always_do.md` rule 26). Provenance and
+  limits: `ai-config/skills/grill-with-ui/VENDORED_FROM.md`. Restore point before it: git tag `pre-grill-with-ui`.
 - **UI stress, review and craft set (third-party MIT, vendored 2026-11-30; 18 skills)**: each folder has its own
   `VENDORED_FROM.md` (pinned commit) and `LICENSE-UPSTREAM.md`. Read by `supply-chain-vetter` before copying: no
   injection, no remote code, no install hooks. Where each sits in the flow: `rules/always_do.md` rule 26.
