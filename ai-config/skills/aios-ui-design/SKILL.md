@@ -15,6 +15,12 @@ New UI, start to verified. Reuse the skills below; do not restate them.
    - **Brief.** A brief that does not say who the surface is for and what it must do gets impeccable's `shape` discovery
      (`reference/shape.md` phase 1: one round of two or three questions). Either way, open the offer below with the
      brief in two lines (job, audience, outcome, anti-goals); the user's pick confirms it, so there is no extra stop.
+     A new page, screen or flow with open product decisions (who it is for, what it stores, what each state does) goes
+     through `/grill-with-ui <topic>` instead of `shape`: the user decides there, in the browser, and its Finish
+     design document is the brief (do not ask again what it settled). Only when the user asks for it or the surface
+     is bigger than one component and the brief is vague; never in a loop with no user, and never for a restyle
+     (`/aios-ui-redesign`) or a fix (`/aios-ui-improve`). Its Visualize prototype is a throwaway used to agree on
+     the content and flow; it is not the build and carries no look: the directions below still decide that.
    - **Lens. Load ONE.** It shapes every direction.
 
      | The surface is | Load |
@@ -72,14 +78,17 @@ New UI, start to verified. Reuse the skills below; do not restate them.
 5. **Show one section first.** Build the hero (or the one section that carries the idea), show it to the user
    with a screenshot, and only continue after they approve the direction. Do not spend a whole page of tokens
    on an unapproved look.
-6. **Build.** Motion only through `micro-interactions` or `emil-design-eng`, and only for what answers a user action
-   plus at most one orchestrated moment. Load `impeccable`'s `craft-floor` before editing.
+6. **Build.** Motion only through `micro-interactions`, `better-motion` or `emil-design-eng`, and only for what answers a user action
+   plus at most one orchestrated moment. Load `impeccable`'s `craft-floor` before editing. Touch UI (drag, swipe, sheet, phone use): `gestures` and `mobile-native`.
+   A landing page: `landing-page-design` Part A for intake, copy and SEO (its Part B yields to the project's tokens).
+   Before the gate, stress each new component with `break-ui` and `jk-state-machine` (never commit their scratch route or toggle), and check animation with `animation-performance`.
 7. **Gate.** Run `/aios-ui-verify` on every route you touched (its anti-slop check on the source too), then
-   `/aios-ui-review`. Fix blockers and majors;
+   `/aios-ui-review` (it adds the `better-*` dimension checks). Fix blockers and majors;
    two rounds at most, then report what is left.
 
 Done means: the verify verdict is PASS (or its gaps are stated), you looked at the screenshots, and the review
 has no blockers. Report those three things, not "it looks good".
+If the user corrected the design along the way, offer `learn-taste` to keep those corrections as rules.
 
 For a whole existing app use `/aios-ui-improve` or `saas-review`, not this.
 
