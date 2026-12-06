@@ -1,39 +1,41 @@
 /**
  * AI-OS landing: every section after the hero, built from proven pieces only:
- * shadcn (Card, Tabs, Badge, Button, Separator) and Magic UI (AnimatedBeam, BentoGrid,
- * NumberTicker). Every number comes from stats.json (ai-os stats --write).
+ * shadcn (Card, Tabs, Badge, Button, Separator) and Magic UI (AnimatedBeam, BentoGrid).
+ * Every number comes from stats.json (ai-os stats --write).
  */
 import {
   Activity,
   ArrowUpRight,
-  Boxes,
+  Database,
   FileCode2,
   GitBranch,
   HardDriveDownload,
   KeyRound,
   Layers,
+  Lock,
   RefreshCcw,
-  Route,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
 import { useRef } from 'react'
 import { AnimatedBeam } from '@/components/ui/animated-beam'
+import { Badge } from '@/components/ui/badge'
 import { BentoCard, BentoGrid } from '@/components/ui/bento-grid'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { NumberTicker } from '@/components/ui/number-ticker'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CopyCommand, CopyIconButton } from '@/components/copy-command'
+import { CLIS, COMMAND, REPO } from '@/lib/site'
 import stats from './stats.json'
 
-const REPO = 'https://github.com/eddremonts86/ai-os'
-
-function Section({ id, title, lead, children }: { id?: string; title: string; lead?: string; children: React.ReactNode }) {
+function Section({ id, title, lead, children }: { id?: string; title: string; lead?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl scroll-mt-16 border-t border-border px-5 py-20 md:px-8 md:py-28">
-      <h2 className="max-w-[24ch] text-balance text-3xl font-semibold tracking-tight md:text-5xl">{title}</h2>
-      {lead && <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted-foreground">{lead}</p>}
-      <div className="mt-12">{children}</div>
+    <section id={id} className="border-t border-border">
+      <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
+        <h2 className="max-w-[24ch] text-balance text-3xl font-semibold tracking-tight md:text-5xl">{title}</h2>
+        {lead && <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted-foreground">{lead}</p>}
+        <div className="reveal mt-12">{children}</div>
+      </div>
     </section>
   )
 }
@@ -41,7 +43,6 @@ function Section({ id, title, lead, children }: { id?: string; title: string; le
 /* ---------- one repo, every CLI (Magic UI AnimatedBeam), with the old system map's detail ---------- */
 
 const REPO_DIRS = ['context/', 'rules/', 'workflows/', 'verifiers/', 'ai-config/', 'dev-env/']
-const CLIS = ['Claude Code', 'Codex', 'Gemini', 'Antigravity', 'MiniMax', 'Hermes']
 const RUNTIME = [`${stats.mcp_enabled} MCP servers`, 'FalkorDB', 'Ollama', 'Code indexers']
 
 function Node({ title, accent = false }: { title: string; accent?: boolean }) {
@@ -95,9 +96,9 @@ export function OneRepo() {
     <Section
       id="how"
       title="One repo. Every CLI reads the same skills."
-      lead="Every AI CLI talks to AI-OS. AI-OS reads one git-versioned repo for skills, rules and context, and runs the local runtime: MCP servers and memory. Every CLI then behaves alike."
+      lead={<>Every AI CLI reads the same git-versioned repo for skills, rules and context. <span className="whitespace-nowrap">AI-OS</span> links it in and runs the local runtime: MCP servers and memory.</>}
     >
-      <div ref={container} className="relative grid gap-20 rounded-xl border border-border bg-card/40 p-4 md:gap-28 md:p-8">
+      <div ref={container} className="relative grid gap-12 rounded-xl border border-border bg-card/40 p-4 md:gap-16 md:p-8">
         <Group label="Your AI CLIs" note="same skills everywhere">
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
             {CLIS.map((title) => <Node key={title} title={title} />)}
@@ -130,12 +131,12 @@ export function OneRepo() {
         <AnimatedBeam {...beam} fromRef={osOut} toRef={repoIn} packets={traffic(0.6)} />
         <AnimatedBeam {...beam} fromRef={repoOut} toRef={rtIn} packets={traffic(1.1)} />
       </div>
-      <p className="mt-4 text-sm text-muted-foreground">Hermes reads the skills in place (external_dirs); every other CLI gets symlinks, never copies.</p>
+      <p className="mt-4 text-sm text-muted-foreground">Hermes reads the skills in place (external_dirs); every other CLI gets symlinks (junctions on Windows without admin), never copies.</p>
     </Section>
   )
 }
 
-/* ---------- what it is (Magic UI BentoGrid) ---------- */
+/* ---------- what you get (Magic UI BentoGrid) ---------- */
 
 function Trace({ children }: { children: string }) {
   return (
@@ -145,36 +146,50 @@ function Trace({ children }: { children: string }) {
   )
 }
 
-export function WhatItIs() {
+export function WhatYouGet() {
   const cards = [
     {
-      name: 'Spec → Verifier → Environment',
-      description: "Karpathy's framework as recurring workflows, hard rules and verifier gates. One active Spec at a time; nothing ships without a runtime check.",
-      Icon: Route, href: `${REPO}/blob/main/CLAUDE.md`, cta: 'Read the method', className: 'md:col-span-2',
-      background: <Trace>spec → plan → execute → verify</Trace>,
+      name: 'The same assistant in every CLI',
+      description: `One set of ${stats.skills_linked} skills, ${stats.agents} agents, rules and slash commands reaches all six CLIs, so they behave alike.`,
+      Icon: Layers, href: `${REPO}/tree/main/ai-config/skills`, cta: 'Browse the skills', className: 'md:col-span-2',
+      background: (
+        <>
+          <Trace>ai-config/skills</Trace>
+          <div className="absolute right-4 top-12 hidden max-w-64 flex-wrap justify-end gap-2 lg:flex" aria-hidden="true">
+            {CLIS.map((name) => <Badge key={name} variant="outline">{name}</Badge>)}
+          </div>
+        </>
+      ),
     },
     {
-      name: 'Skills and agents, every CLI',
-      description: `${stats.superpowers} required superpowers plus curated and vendored skills, symlinked into six CLIs, plus ${stats.agents} agents in each CLI's own format. Project skills stay in their own repos.`,
-      Icon: Layers, href: `${REPO}/tree/main/ai-config/skills`, cta: 'Browse the skills', className: 'md:col-span-1',
-      background: <Trace>ai-config/skills</Trace>,
+      name: 'A memory that survives sessions',
+      description: 'A local knowledge graph remembers decisions, and every project\'s code is indexed for search. It runs on your machine, with no API key.',
+      Icon: Database, href: `${REPO}/tree/main/memory`, cta: 'See the memory stack', className: 'md:col-span-1',
+      background: <Trace>graphiti · grepai</Trace>,
     },
     {
       name: 'MCP and dotfiles as code',
-      description: `${stats.mcp_enabled} MCP servers as declarative YAML, generated at install, including a local graph memory and semantic code search. zsh, Warp, Brewfile and git config in the same repo.`,
+      description: `${stats.mcp_enabled} MCP servers as declarative YAML, generated at install. zsh, Warp, Brewfile and git config live in the same repo.`,
       Icon: FileCode2, href: `${REPO}/tree/main/ai-config/mcp`, cta: 'See the config', className: 'md:col-span-1',
       background: <Trace>ai-config/mcp/*.yaml</Trace>,
     },
     {
-      name: 'Framework above, products below',
-      description: 'Everything above apps/ is the operating system. What it builds lives under apps/ until it needs its own release cadence, then it splits out.',
-      Icon: Boxes, href: `${REPO}/blob/main/docs/repo-layout.md`, cta: 'Repo layout', className: 'md:col-span-2',
-      background: <Trace>apps/ ← products</Trace>,
+      name: 'Your context stays yours',
+      description: 'Your profile and preferences live in a git-ignored folder that is never published. Each folder scope has its own git identity and a guard against pushing confidential work.',
+      Icon: Lock, href: `${REPO}/blob/main/context/README.md`, cta: 'How context works', className: 'md:col-span-2',
+      background: (
+        <>
+          <Trace>ai-os scope</Trace>
+          <pre className="absolute right-4 top-12 hidden font-mono text-xs leading-relaxed text-muted-foreground lg:block" aria-hidden="true">{`context/
+├─ global/     in the repo
+└─ personal/   git-ignored`}</pre>
+        </>
+      ),
     },
   ]
   return (
-    <Section title="Everything AI in your workflow, in one git repo.">
-      <BentoGrid className="auto-rows-auto grid-cols-1 md:grid-cols-3 lg:auto-rows-[15rem]">
+    <Section id="what" title="Everything AI in your workflow, in one git repo.">
+      <BentoGrid className="auto-rows-auto grid-cols-1 md:grid-cols-3 lg:auto-rows-52">
         {cards.map((c) => (
           <BentoCard key={c.name} {...c} />
         ))}
@@ -194,7 +209,7 @@ const STEPS = [
 
 export function Method() {
   return (
-    <Section title="Every substantial task runs the same loop." lead="Spec quality first, verifier passes second, runtime evidence third.">
+    <Section id="method" title="Every substantial task runs the same loop." lead="Spec quality first, verifier passes second, runtime evidence third.">
       <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-4">
         {STEPS.map((s, i) => (
           <li key={s.k} className="bg-background p-6">
@@ -214,27 +229,34 @@ export function Method() {
 
 export function Plansmith() {
   const timeline = [
-    ['before', 'One repo, 2 deployed products, a corpus growing daily under apps/data/.'],
-    ['split', 'A same-day extraction: fresh history, same internal paths, verified green before a single file moved.'],
+    ['before', 'One repo, with three apps under apps/ and a corpus growing daily.'],
+    ['split', 'Extracted with fresh history and the same internal paths.'],
     ['now', 'A separate repo, its own deploy pipeline and 3 live services. AI-OS is one product lighter.'],
   ]
   return (
-    <Section title="The proof isn't a demo. It's a product that outgrew the framework.">
+    <Section id="proof" title="The proof isn't a demo. It's a product that outgrew the framework.">
       <Card className="grid overflow-hidden p-0 lg:grid-cols-2">
-        <img
-          src="/img/plansmith-og.png"
-          alt="Plansmith: search and filters over 900+ product-idea plans, each scored for money, learning and fun."
-          width={1200}
-          height={630}
-          loading="lazy"
-          className="h-full w-full object-cover"
-        />
+        <div className="bg-background p-4 md:p-6">
+          <picture>
+            <source srcSet="/img/plansmith-og.avif" type="image/avif" />
+            <source srcSet="/img/plansmith-og.webp" type="image/webp" />
+            <img
+              src="/img/plansmith-og.png"
+              alt="Plansmith: search and filters over 900+ product-idea plans, each scored for money, learning and fun."
+              width={1200}
+              height={630}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full rounded-lg border border-border object-cover object-left-top"
+            />
+          </picture>
+        </div>
         <div className="p-6 md:p-8">
           <CardHeader className="p-0">
             <CardTitle className="text-2xl">Plansmith</CardTitle>
             <CardDescription className="text-base">
-              Started as one more directory under apps/ and ran the same loop, one 30-minute block at a time, until it
-              needed its own release cadence.
+              Started as one more directory under apps/ and ran the same loop until it needed its own release
+              cadence.
             </CardDescription>
           </CardHeader>
           <CardContent className="mt-6 grid gap-4 p-0">
@@ -244,7 +266,7 @@ export function Plansmith() {
                 <span>{v}</span>
               </div>
             ))}
-            <Button variant="outline" className="mt-2 w-fit" nativeButton={false} render={<a href="https://plans.eduardoinerarte.dk" target="_blank" rel="noopener" />}>
+            <Button variant="outline" className="mt-2 h-11 w-fit" nativeButton={false} render={<a href="https://plans.eduardoinerarte.dk" target="_blank" rel="noopener" />}>
               Visit Plansmith <ArrowUpRight className="size-4" aria-hidden="true" />
             </Button>
           </CardContent>
@@ -257,17 +279,17 @@ export function Plansmith() {
 /* ---------- runs itself ---------- */
 
 const OPS = [
-  { Icon: Activity, t: 'Health, twice a day', d: '15 functional checks at 09:30 and 15:30, with a desktop notification if one fails.', cmd: 'ai-os health' },
-  { Icon: HardDriveDownload, t: 'Encrypted backups', d: 'Memory graph, secrets and Claude memory, daily and restore-checked, to iCloud and your own private repo.', cmd: 'ai-os backup' },
+  { Icon: Activity, t: 'Health, twice a day', d: '15 functional checks at 09:30 and 15:30 on macOS, with a desktop notification if one fails.', cmd: 'ai-os health' },
+  { Icon: HardDriveDownload, t: 'Restore-checked backups', d: 'Memory graph, secrets and Claude memory, snapshotted daily and restore-checked. Off-site copies to iCloud or your own private repo are AES-256 encrypted.', cmd: 'ai-os backup' },
   { Icon: KeyRound, t: 'Secrets never pushed', d: 'The pre-push hook refuses any commit that contains a value from your .env.', cmd: 'ai-os secrets' },
-  { Icon: ShieldCheck, t: 'A gate on every push', d: 'Syntax, skill frontmatter, unit tests and install dry-runs on the exact commit being pushed.', cmd: 'setup/hooks/pre-push' },
+  { Icon: ShieldCheck, t: 'A gate on every push', d: 'Syntax, skill frontmatter, unit tests, a security scan and install dry-runs on the exact commit being pushed.', cmd: 'setup/hooks/pre-push' },
   { Icon: RefreshCcw, t: 'Updates that roll back', d: 'Nothing upgrades on its own; bump one component and it reverts if its checks fail.', cmd: 'ai-os update' },
-  { Icon: Sparkles, t: 'A skill budget', d: 'Lint keeps the always-loaded skill text near 12K tokens and checks requests still reach the right skill.', cmd: 'ai-os skills' },
+  { Icon: Sparkles, t: 'A skill budget', d: 'Lint caps each skill description, flags near-duplicates, and replays a prompt bank to check that requests still reach the right skill.', cmd: 'ai-os skills' },
 ]
 
 export function RunsItself() {
   return (
-    <Section title="It looks after itself." lead="Each of these runs on a schedule or on every push, and is one command you can also run by hand.">
+    <Section id="upkeep" title="It looks after itself." lead="Each of these runs on a schedule or on every push, and is one command you can also run by hand. Scheduling needs macOS or Windows.">
       <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {OPS.map(({ Icon, t, d, cmd }) => (
           <div key={t}>
@@ -282,53 +304,103 @@ export function RunsItself() {
   )
 }
 
-/* ---------- install (shadcn Tabs + Magic UI NumberTicker) ---------- */
+/* ---------- install (shadcn Tabs, Card, Button) ---------- */
 
 const INSTALL = {
-  mac: ['# bootstrap: clones and runs the Mac installer', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', '# verify', 'bash setup/verify.sh', 'ai-os health'],
-  windows: ['# PowerShell as Admin', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', 'powershell -ExecutionPolicy Bypass -File .\\setup\\verify-windows.ps1'],
-  linux: ['# Debian / Ubuntu, same bootstrap', 'npx @edd_remonts/create-ai-os', 'cd ai-os', '', 'bash setup/verify.sh'],
+  mac: ['# clones the repo and opens the selector', COMMAND, 'cd ai-os', '', '# verify', 'bash setup/verify.sh', 'ai-os health'],
+  windows: ['# PowerShell as Admin', COMMAND, 'cd ai-os', '', 'powershell -ExecutionPolicy Bypass -File .\\setup\\verify-windows.ps1'],
+  linux: ['# needs Homebrew on Linux; no scheduled jobs or backups yet', COMMAND, 'cd ai-os', '', 'bash setup/verify.sh'],
 }
-const MANIFEST = [
-  { n: stats.brew_total, l: 'CLI tools and runtimes', s: 'Homebrew' },
-  { n: stats.npm_globals, l: 'Global Node packages', s: 'pnpm' },
-  { n: stats.pip_packages, l: 'Python packages', s: 'isolated uv venv' },
-  { n: stats.skills_linked, l: 'AI skills', s: 'symlinked into every CLI' },
-  { n: stats.commands, l: 'Global commands', s: 'in every CLI with slash commands' },
+const OS_LABEL: Record<keyof typeof INSTALL, string> = { mac: 'macOS', windows: 'Windows', linux: 'Linux' }
+
+const SHOTS = [
+  {
+    name: 'installer-packages',
+    alt: "The installer's package list: every package with a checkbox, grouped by section, the ones AI-OS needs marked required.",
+    caption: 'Every package, grouped as in the Brewfile. The ones AI-OS runs on are marked required.',
+  },
+  {
+    name: 'installer-summary',
+    alt: "The installer's summary: chosen CLIs and components, packages counted per tier, a confirmation before anything is installed.",
+    caption: <>One summary, one confirmation. The choice is saved, so <code className="font-mono text-foreground">ai-os install</code> starts from it next time.</>,
+  },
 ]
+
+const QUESTIONS = [
+  { q: 'What does it need?', a: 'git and Node 18 or newer to start; the installer brings everything else. On macOS and Linux, Homebrew. On Windows, PowerShell as Admin.' },
+  { q: 'Will it change my shell or dotfiles?', a: <>Only if you opt in. The shell and terminal look are off by default, even with <code className="font-mono text-foreground">--full</code>.</> },
+  { q: 'Can I run it again?', a: 'Yes. The installer is idempotent and never upgrades a pinned version on its own.' },
+  { q: 'Which systems are covered?', a: 'macOS is complete. Windows has the installer, skills, MCP, scheduled tasks and local backups. Linux has the installer, skills and MCP; scheduled jobs and backups are not there yet.' },
+]
+
+function InstallPanel({ os, lines }: { os: keyof typeof INSTALL; lines: string[] }) {
+  const command = useRef<HTMLDivElement>(null)
+  return (
+    <TabsContent value={os} className="mt-4 rounded-xl">
+      <div className="relative">
+        <pre
+          aria-label={`${OS_LABEL[os]} install commands`}
+          className="overflow-x-auto rounded-xl border border-border bg-card p-5 pr-16 font-mono text-[13px] leading-relaxed"
+          tabIndex={0}
+        >
+          {lines.map((l, i) => (
+            <div
+              key={i}
+              ref={l === COMMAND ? command : undefined}
+              className={l.startsWith('#') ? 'whitespace-pre-wrap text-muted-foreground' : l === COMMAND ? 'text-primary' : ''}
+            >
+              {l || ' '}
+            </div>
+          ))}
+        </pre>
+        <div className="absolute right-2 top-2">
+          <CopyIconButton selectRef={command} />
+        </div>
+      </div>
+    </TabsContent>
+  )
+}
 
 export function Install() {
   return (
-    <Section id="install" title="One command. Then verify." lead="Most of the 30 to 60 minutes of a first install is downloading packages. The installer lists everything and asks before touching anything.">
+    <Section id="install" title="One command. You choose the rest." lead="The installer lists every CLI, component and package, and installs nothing until you confirm the summary. A first run takes 30 to 60 minutes, mostly downloads.">
       <Tabs defaultValue="mac">
-        <TabsList>
-          <TabsTrigger value="mac">macOS</TabsTrigger>
-          <TabsTrigger value="windows">Windows</TabsTrigger>
-          <TabsTrigger value="linux">Linux</TabsTrigger>
+        <TabsList className="group-data-horizontal/tabs:h-fit">
+          {(Object.keys(INSTALL) as (keyof typeof INSTALL)[]).map((os) => (
+            <TabsTrigger key={os} value={os} className="h-11 px-4">{OS_LABEL[os]}</TabsTrigger>
+          ))}
         </TabsList>
-        {Object.entries(INSTALL).map(([os, lines]) => (
-          <TabsContent key={os} value={os}>
-            <pre className="mt-4 overflow-x-auto rounded-xl border border-border bg-card p-5 font-mono text-[13px] leading-relaxed" tabIndex={0}>
-              {lines.map((l, i) => (
-                <div key={i} className={l.startsWith('#') ? 'whitespace-pre-wrap text-muted-foreground' : l.startsWith('npx') ? 'text-primary' : ''}>
-                  {l || ' '}
-                </div>
-              ))}
-            </pre>
-          </TabsContent>
+        {(Object.entries(INSTALL) as [keyof typeof INSTALL, string[]][]).map(([os, lines]) => (
+          <InstallPanel key={os} os={os} lines={lines} />
         ))}
       </Tabs>
-      <ul className="mt-14 grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-5">
-        {MANIFEST.map((m) => (
-          <li key={m.l}>
-            <div className="text-4xl font-semibold tracking-tight">
-              <NumberTicker value={m.n} className="text-foreground" />
-            </div>
-            <div className="mt-2 text-sm">{m.l}</div>
-            <div className="text-xs text-muted-foreground">{m.s}</div>
-          </li>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Preview first: <code className="font-mono text-foreground">{COMMAND} --dry-run</code> shows what it would do without installing.
+      </p>
+
+      <div className="mt-12 grid gap-6 md:grid-cols-2">
+        {SHOTS.map(({ name, alt, caption }) => (
+          <Card key={name} className="p-0">
+            <figure className="m-0">
+              <picture>
+                <source srcSet={`/img/${name}.avif`} type="image/avif" />
+                <img src={`/img/${name}.webp`} alt={alt} width={1200} height={984} loading="lazy" decoding="async" className="h-auto w-full" />
+              </picture>
+              <figcaption className="p-4 text-sm text-muted-foreground">{caption}</figcaption>
+            </figure>
+          </Card>
         ))}
-      </ul>
+      </div>
+
+      <h3 className="mt-12 text-xl font-semibold tracking-tight">Before you run it</h3>
+      <dl className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
+        {QUESTIONS.map(({ q, a }) => (
+          <div key={q}>
+            <dt className="font-semibold">{q}</dt>
+            <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{a}</dd>
+          </div>
+        ))}
+      </dl>
     </Section>
   )
 }
@@ -337,22 +409,43 @@ export function Install() {
 
 export function Closing() {
   return (
-      <section className="mx-auto max-w-6xl border-t border-border px-5 py-24 text-center md:px-8 md:py-32">
+    <section className="border-t border-border">
+      <div className="mx-auto max-w-7xl px-5 py-24 text-center md:px-8 md:py-32">
         <h2 className="text-balance text-4xl font-semibold tracking-tight md:text-6xl">Reboot your workflow.</h2>
         <p className="mx-auto mt-5 max-w-[52ch] text-lg text-muted-foreground">
           Stop reconfiguring six CLIs by hand. Put the method, the skills and the environment in one repo.
         </p>
-        <Button size="lg" className="mt-9 h-12 px-6" nativeButton={false} render={<a href={REPO} />}>
-          <GitBranch className="size-4" aria-hidden="true" /> github.com/eddremonts86/ai-os
-        </Button>
-      </section>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <CopyCommand />
+          <Button variant="outline" size="lg" className="h-12 px-6" nativeButton={false} render={<a href={REPO} />}>
+            <GitBranch className="size-4" aria-hidden="true" /> View on GitHub
+          </Button>
+        </div>
+      </div>
+    </section>
   )
 }
 
+const FOOTER_LINKS = [
+  ['GitHub', REPO],
+  ['npm', 'https://www.npmjs.com/package/@edd_remonts/create-ai-os'],
+  ['Getting started', `${REPO}/blob/main/docs/getting-started.md`],
+  ['Platforms', `${REPO}/blob/main/docs/cross-platform.md`],
+]
+
 export function Footer() {
   return (
-    <footer className="mx-auto max-w-6xl border-t border-border px-5 py-8 text-sm text-muted-foreground md:px-8">
-      AI-OS. MIT licence.
+    <footer className="border-t border-border">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground md:px-8">
+        <span>AI-OS. MIT licence.</span>
+        <nav aria-label="Project links" className="flex flex-wrap gap-x-4">
+          {FOOTER_LINKS.map(([label, href]) => (
+            <a key={label} href={href} className="inline-flex min-h-11 items-center px-1.5 transition-colors duration-150 hover:text-foreground">
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
     </footer>
   )
 }

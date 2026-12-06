@@ -68,7 +68,7 @@ export function NumberTicker({
       ref={ref}
       aria-hidden="true"
       className={cn(
-        "inline-block tracking-wider text-black tabular-nums dark:text-white",
+        "inline-block text-black dark:text-white",
         className
       )}
       {...props}
