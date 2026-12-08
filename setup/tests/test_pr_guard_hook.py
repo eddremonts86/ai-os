@@ -73,11 +73,22 @@ class PrGuardTests(unittest.TestCase):
         self.assertDenied('gh pr create --base dev --title "x" --body-file thin.md', "problem statement")
         self.assertDenied('gh pr create --title "x" --body "Fixed it"', "not checkable")
         self.assertDenied('gh pr create --title "x" --body-file missing.md', "not found")
+        self.assertDenied('git push && GH_TOKEN=t gh pr create --title "x" --body-file thin.md', "problem statement")
 
     @unittest.skipUnless(os.name == "nt", "Git Bash paths only exist on Windows")
     def test_git_bash_paths_resolve_on_windows(self):
         drive, rest = str(self.dir / "good.md").replace("\\", "/").split(":", 1)
         self.assertIsNone(self.run_hook(f'gh pr create --title "x" --body-file /{drive.lower()}{rest}'))
+
+    def test_a_leading_cd_moves_where_relative_body_files_are_read(self):
+        sub = self.dir / "sub dir"
+        sub.mkdir()
+        (sub / "body.md").write_text(GOOD, encoding="utf-8")
+        (self.dir / "body.md").write_text(THIN, encoding="utf-8")  # what the session folder holds
+        self.assertIsNone(self.run_hook('cd "sub dir" && gh pr create --title "x" --body-file body.md'))
+        self.assertIsNone(self.run_hook(f'cd "{sub}" && gh pr create --title "x" --body-file body.md'))
+        self.assertIsNone(self.run_hook('Set-Location "sub dir"; gh pr create --title "x" --body-file body.md', tool="PowerShell"))
+        self.assertDenied('gh pr create --title "x" --body-file body.md && cd "sub dir"', "problem statement")
 
     def test_bitbucket_rest_create_and_update(self):
         url = "https://git.example.test/rest/api/1.0/projects/K/repos/r/pull-requests"
@@ -90,7 +101,9 @@ class PrGuardTests(unittest.TestCase):
         url = "https://git.example.test/rest/api/1.0/projects/K/repos/r/pull-requests"
         for cmd in (f'curl -s "{url}?state=OPEN"', f'curl -s -X POST --data @c.json "{url}/7/comments"',
                     "gh pr view 12", "gh pr edit 12 --add-reviewer someone", "gh api repos/o/r/pulls",
-                    "gh pr create --base main --head dev --title promote --body 'Promotes #1, #2'", "git push"):
+                    "gh pr create --base main --head dev --title promote --body 'Promotes #1, #2'", "git push",
+                    'grep -rn "gh pr create" docs', 'git commit -m "docs: say gh pr create --body-file"',
+                    f'echo "curl -X POST --data @x.json {url}"'):
             self.assertIsNone(self.run_hook(cmd), cmd)
 
     def test_wiring_registers_the_guard_on_shell_tools(self):
