@@ -19,6 +19,8 @@ pros and cons, recommendations, thread replies, agent status, the visual's text)
 the user's chat language: the language of their messages, or the chat language in their
 preferences when the topic message is too short to tell. Keep code, identifiers, commands and
 file paths as they are. Only the design doc is written in English (see [Finish](#finish)).
+The page's own labels follow `lang` in `state.json` (set by `new --lang`, or patch `"lang"`
+on a grill started without it); they exist in Spanish, and any other code shows them in English.
 
 ## Listening mode and turn boundaries
 
@@ -110,7 +112,8 @@ GRILL_PATCH
 ## Start (`/grill-with-ui <topic>`, `$grill-with-ui <topic>`, or "grill with ui: <topic>")
 
 1. From the project directory run
-   `node $SKILL/server.mjs new --topic "<topic>" --intent "<why this grill exists, 1-2 sentences>" --doc "<doc path>"`.
+   `node $SKILL/server.mjs new --topic "<topic>" --intent "<why this grill exists, 1-2 sentences>" --doc "<doc path>" --lang <code>`,
+   where `<code>` is the chat language (`es`, `en`, ...; see Language below).
    The doc path defaults to `docs/<slug-of-topic>-design.md` under the project root (create the
    folder later if needed). Pass `--intent` with the user's goal in their words (1-2 sentences),
    taken from the topic message that started this grill. The topic is the title; the intent

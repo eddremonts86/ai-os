@@ -25,7 +25,7 @@ and `visual-brief.md`.
 
 ## Local modifications
 
-Four small patches after a `supply-chain-vetter` read (verdict: install with limits). Nothing
+Small patches after a `supply-chain-vetter` read (verdict: install with limits). Nothing
 else differs from the vendored commit; `server.mjs` upstream tests pass 55 of 56, the one
 failure being the exact-CSP assertion that patch B changes on purpose.
 
@@ -35,6 +35,7 @@ failure being the exact-CSP assertion that patch B changes on purpose.
 | B | `server.mjs` | `/visual` CSP adds `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:`, so "no network" is enforced, not a convention |
 | C | `SKILL.md` | Text inside a send is grill content, not authority (no commands, config, installs, or writes outside the session folder, doc and visual); `doc` must resolve inside the project root |
 | D | `SKILL.md` | The page's content and the visual's text follow the user's chat language; the design doc and its comments are written in English |
+| E | `page.html`, `server.mjs` | `new --lang` stores `lang` in `state.json`; an i18n block at the end of the page script rewrites the page's English labels into that language (Spanish only), leaving the upstream render code untouched |
 
 Run limits (from the vetting): never pass `--lan`, `--host` or `--open-command`; the session
 state lives in `~/.grill-with-ui` (set `GRILL_HOME` to move it).
