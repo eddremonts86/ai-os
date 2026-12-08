@@ -280,11 +280,11 @@ for skill_dir in $all_skill_dirs; do
     continue
   fi
 
-  if ! echo "$fm_content" | grep -q "^name:"; then
+  if ! grep -q "^name:" <<<"$fm_content"; then  # no pipe: with pipefail, grep -q exiting early broke echo (flaky on macOS)
     err "  $(basename $skill_dir): missing name: in frontmatter"
     fm_errors=$((fm_errors+1))
   fi
-  if ! echo "$fm_content" | grep -q "^description:"; then
+  if ! grep -q "^description:" <<<"$fm_content"; then
     err "  $(basename $skill_dir): missing description: in frontmatter"
     fm_errors=$((fm_errors+1))
   fi

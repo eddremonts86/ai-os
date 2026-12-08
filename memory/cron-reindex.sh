@@ -21,6 +21,11 @@ AI_OS_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # Was hard-coded to $HOME/Projects, which is empty on this Mac (projects live on
 # /Volumes/Works/...), so every run indexed nothing.
 PROJECTS_DIR="${AI_OS_PROJECTS_DIR:-$(dirname "$AI_OS_ROOT")}"
+# ai-os cloned straight into $HOME makes $HOME the "projects folder": that is .nvm, tool caches, Documents and every
+# nested clone, not your repos. Use ~/Projects then, when it exists (or set AI_OS_PROJECTS_DIR).
+if [ -z "${AI_OS_PROJECTS_DIR:-}" ] && [ "$PROJECTS_DIR" = "$HOME" ] && [ -d "$HOME/Projects" ]; then
+  PROJECTS_DIR="$HOME/Projects"
+fi
 SKIP_RE="${AI_OS_REINDEX_SKIP:-/inHold/}"
 # launchd starts jobs with a bare PATH; codebase-memory-mcp and grepai live here.
 export PATH="$HOME/.local/bin:$HOME/go/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -48,7 +53,7 @@ LOG_FILE="$LOG_DIR/cron-reindex-$(date +%Y-%m-%d-%H%M%S).log"
     d="${gitdir%/.git}/"
     [[ "$d" =~ $SKIP_RE ]] && continue
     projects+=("$d")
-  done < <(find "$PROJECTS_DIR" -mindepth 2 -maxdepth 4 -name .git -type d -not -path '*/node_modules/*' 2>/dev/null | sort)
+  done < <(find "$PROJECTS_DIR" -mindepth 2 -maxdepth 4 -name .git -type d -not -path '*/node_modules/*' -not -path '*/.*/*' 2>/dev/null | sort)  # also not inside dot folders (.nvm, .codex...)
   # ai-os itself, also when it does not live inside the projects folder.
   [[ " ${projects[*]} " == *" $AI_OS_ROOT/ "* ]] || projects+=("$AI_OS_ROOT/")
 
