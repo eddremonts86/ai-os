@@ -76,6 +76,8 @@ def check(cmd, cwd):
         return (f"PR body not checkable: write the description to a file and send it with --body-file / "
                 f"-F body=@file / --data @payload.json, after following {SKILL}.")
     for f in files:
+        if os.name == "nt":  # Git Bash hands over /c/Users/...; Windows Python needs C:/Users/...
+            f = re.sub(r"^/([a-zA-Z])/", r"\1:/", f)
         p = Path(f) if Path(f).is_absolute() else Path(cwd or ".") / f
         if not p.is_file():
             return f"PR body file not found: {p}. Write it first, following {SKILL}."

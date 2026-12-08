@@ -1,6 +1,7 @@
 """setup/hooks/claude-pr-guard.py refuses a PR whose body misses the aios-pr-create standard, and nothing else."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -72,6 +73,11 @@ class PrGuardTests(unittest.TestCase):
         self.assertDenied('gh pr create --base dev --title "x" --body-file thin.md', "problem statement")
         self.assertDenied('gh pr create --title "x" --body "Fixed it"', "not checkable")
         self.assertDenied('gh pr create --title "x" --body-file missing.md', "not found")
+
+    @unittest.skipUnless(os.name == "nt", "Git Bash paths only exist on Windows")
+    def test_git_bash_paths_resolve_on_windows(self):
+        drive, rest = str(self.dir / "good.md").replace("\\", "/").split(":", 1)
+        self.assertIsNone(self.run_hook(f'gh pr create --title "x" --body-file /{drive.lower()}{rest}'))
 
     def test_bitbucket_rest_create_and_update(self):
         url = "https://git.example.test/rest/api/1.0/projects/K/repos/r/pull-requests"
