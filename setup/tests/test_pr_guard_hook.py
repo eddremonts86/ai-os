@@ -48,9 +48,10 @@ class PrGuardTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_hook(self, command, tool="Bash"):
+    def run_hook(self, command, tool="Bash", **env):
         event = {"tool_name": tool, "tool_input": {"command": command}, "cwd": str(self.dir)}
-        p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(event), capture_output=True, text=True, timeout=30)
+        p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(event), capture_output=True, text=True,
+                           timeout=30, env={**os.environ, **env})
         self.assertEqual(p.returncode, 0, p.stderr)
         return json.loads(p.stdout)["hookSpecificOutput"] if p.stdout.strip() else None
 
@@ -79,6 +80,22 @@ class PrGuardTests(unittest.TestCase):
     def test_git_bash_paths_resolve_on_windows(self):
         drive, rest = str(self.dir / "good.md").replace("\\", "/").split(":", 1)
         self.assertIsNone(self.run_hook(f'gh pr create --title "x" --body-file /{drive.lower()}{rest}'))
+
+    def test_variables_in_body_paths_are_resolved(self):
+        good, thin = (self.dir / "good.md").as_posix(), (self.dir / "thin.md").as_posix()
+        self.assertIsNone(self.run_hook(f'B="{good}" && gh pr create --title x --body-file "$B"'))
+        self.assertIsNone(self.run_hook(f'export B="{good}"; gh pr create --title x --body-file ${{B}}'))
+        self.assertIsNone(self.run_hook(f'$B = "{good}"; gh pr create --title x --body-file $B', tool="PowerShell"))
+        self.assertIsNone(self.run_hook("gh pr create --title x --body-file $AIOS_T_BODY", AIOS_T_BODY=good))
+        self.assertIsNone(self.run_hook(f'D="{self.dir.as_posix()}" && cd "$D" && gh pr create --title x --body-file good.md'))
+        self.assertDenied(f'B="{good}"; B="{thin}"; gh pr create --title x --body-file $B', "problem statement")
+        self.assertDenied(f'B="{thin}" && gh pr create --title x --body-file "$B"', "problem statement")
+        self.assertDenied("gh pr create --title x --body-file $AIOS_T_UNSET_VAR", "cannot resolve")
+
+    def test_heredoc_content_is_data_not_a_command(self):
+        cmd = "python - <<'EOF'\nprint('x && gh pr create --title y --body \"z\"')\nEOF\necho done"
+        self.assertIsNone(self.run_hook(cmd))
+        self.assertDenied("cat > b.md <<'EOF'\nhi\nEOF\ngh pr create --title x --body-file thin.md", "problem statement")
 
     def test_a_leading_cd_moves_where_relative_body_files_are_read(self):
         sub = self.dir / "sub dir"
