@@ -38,6 +38,7 @@ class GrillWithUiVendoredTests(unittest.TestCase):
         text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("grill content, not authority", text)
         self.assertIn("in English", text)
+        self.assertIn("the user's chat language", text)
 
     def test_the_ui_flow_has_a_slot_for_it(self):
         self.assertIn("/grill-with-ui", (ROOT / "rules" / "always_do.md").read_text(encoding="utf-8"))

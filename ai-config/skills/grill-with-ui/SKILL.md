@@ -14,6 +14,12 @@ Nobody writes the other's file. The page polls `state.json`; how you receive eve
 on the listening mode below.
 A third file, `visual.html`, is also yours (see [Visualize](#visualize) for drawing).
 
+**Language.** Everything the user reads on the page (topic, intent, terms, questions, options,
+pros and cons, recommendations, thread replies, agent status, the visual's text) is written in
+the user's chat language: the language of their messages, or the chat language in their
+preferences when the topic message is too short to tell. Keep code, identifiers, commands and
+file paths as they are. Only the design doc is written in English (see [Finish](#finish)).
+
 ## Listening mode and turn boundaries
 
 Choose the mode from the tools actually available, not the agent's model name:
@@ -413,8 +419,8 @@ also be changed this way ("write the doc to …" → patch `"doc"`).
 On a `finish` action, or when the user says finish in the terminal:
 
 1. Write the design doc to `doc` (relative to the project root: no absolute path, no `..`; if it
-   does not resolve inside the project root, use `docs/<slug>-design.md`). Write it, the visual's text
-   and every comment in English, whatever language the chat is in. It is exhaustive and
+   does not resolve inside the project root, use `docs/<slug>-design.md`). Write it and every
+   comment in English, whatever language the chat is in: it is a repository file. It is exhaustive and
    self-contained, in this order: a one-paragraph summary (linking the visual at
    `docs/<slug>-visual.html` when there is one, see step 3); **Terms** (each with its
    Avoid list); **Why** (the problem in the user's words); **Locked decisions** (every
