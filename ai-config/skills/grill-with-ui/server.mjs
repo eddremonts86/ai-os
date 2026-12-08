@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // grill-with-ui server. Plain Node, no dependencies, no build step.
 //
-//   new      --topic T [--intent I] [--doc P]         create a session folder under GRILL_HOME, print {session,key,project,id,doc,intent}
+//   new      --topic T [--intent I] [--doc P] [--lang L] create a session folder under GRILL_HOME, print {session,key,project,id,doc,intent}
 //   serve    --session DIR [--port N] [--host ADDR | --lan] [--open | --open-command P] [--detach]
 //                                                   serve the page; append each Send to events.jsonl AND print the same
 //                                                   line to stdout (this process is the agent's Monitor command).
@@ -97,6 +97,7 @@ function cmdNew(o) {
     topic: typeof o.topic === "string" ? o.topic : "",
     intent: typeof o.intent === "string" ? o.intent : "",
     doc: typeof o.doc === "string" ? o.doc : "",
+    lang: typeof o.lang === "string" ? o.lang : "",
     project, created: now, agent: { status: "working", since: now }, terms: [], questions: [],
   });
   fs.writeFileSync(path.join(session, "events.jsonl"), "");
@@ -664,7 +665,7 @@ function validateState(s) {
     list.forEach((m, i) => need(isObj(m) && (m.who === "user" || m.who === "agent") && str(m.text) && (m.at === undefined || str(m.at)),
       `${where}[${i}] must be {"who":"user"|"agent","text":"…","at":"ISO"}`));
   };
-  for (const k of ["topic", "intent", "doc", "project", "created", "note"]) check(s, k, str, `${k} must be a string`);
+  for (const k of ["topic", "intent", "doc", "lang", "project", "created", "note"]) check(s, k, str, `${k} must be a string`);
   if ("finished" in s) {
     need(isObj(s.finished), 'finished must be an object ({"doc","visual","at"})');
     texts(s.finished, ["doc", "visual", "at"], "finished");

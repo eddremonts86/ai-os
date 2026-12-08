@@ -876,6 +876,133 @@ document.addEventListener("keydown", (e) => {
   }
   send();
 });
+// ---- i18n (AI-OS local patch E): the page chrome follows state.lang ----
+// The render code above stays upstream's English; this rewrites its text nodes and
+// placeholder/title/aria-label/data-tip attributes after every render. User and agent
+// content (thread texts, textareas, the topic, the intent, the visual) is never touched.
+// ponytail: only Spanish ships; add another language as one more table under I18N.
+const RATING_ES = { good: "buena", mixed: "mixta", poor: "mala", na: "n/a" };
+const I18N = { es: { exact: {
+  "Levels": "Niveles", "Importance levels": "Niveles de importancia",
+  "Decide carefully": "Decide con cuidado", "Your call": "Tú decides", "Check": "Revisa", "Skim": "Échale un vistazo",
+  "High stakes and a close call: your judgement changes the outcome.": "Mucho en juego y decisión ajustada: tu criterio cambia el resultado.",
+  "Taste or preference; the agent only has a lean.": "Gusto o preferencia; el agente solo tiene una inclinación.",
+  "Stakes are real but the answer is clear: read the why and confirm.": "Hay algo en juego pero la respuesta es clara: lee el porqué y confirma.",
+  "Low stakes: accept unless something jumps out.": "Poco en juego: acepta salvo que algo te llame la atención.",
+  "Terms": "Términos", "Visualize": "Visualizar", "Use subagent": "Usar subagente",
+  "Using subagents frees up your main context for grilling. You can switch this off once you are done grilling to make the visualization build faster.":
+    "Los subagentes dejan libre tu contexto principal para el grill. Desactívalo cuando termines de responder para que la visualización se genere más rápido.",
+  "connecting…": "conectando…", "Connecting…": "Conectando…", "Drawing the first version…": "Dibujando la primera versión…",
+  "⌘↩ send": "⌘↩ enviar", "Send to Agent": "Enviar al agente",
+  "The draw has run over 10 minutes; regenerate to try again.": "El dibujo lleva más de 10 minutos; regenera para intentarlo de nuevo.",
+  "User experience": "Experiencia de usuario", "Technical correctness": "Corrección técnica", "Risk": "Riesgo", "Cost": "Coste",
+  "Server gone. Resume the grill from the terminal; this tab reconnects by itself.": "El servidor no responde. Reanuda el grill desde la terminal; esta pestaña se reconecta sola.",
+  "No terms yet. The agent adds vocabulary here as it settles.": "Aún no hay términos. El agente añade aquí el vocabulario a medida que se fija.",
+  "Questions": "Preguntas", "Visualizing…": "Visualizando…",
+  "Draw a prototype or diagram of the design so far": "Dibuja un prototipo o diagrama del diseño hasta ahora",
+  "Diagram": "Diagrama", "Prototype": "Prototipo", "first version on its way": "primera versión en camino",
+  "Out of date · regenerate to include the latest decisions": "Desactualizado · regenera para incluir las últimas decisiones",
+  "regenerating…": "regenerando…", "Regenerate": "Regenerar", "the agent is busy": "el agente está ocupado", "server gone": "el servidor no responde",
+  "No agent is listening · sends will queue until it resumes": "Ningún agente escucha · los envíos quedan en cola hasta que vuelva",
+  "Waiting for the first round…": "Esperando la primera ronda…",
+  "staged": "preparado", "sent": "enviado", "text": "texto", "open": "abierta", "deferred": "aplazada", "reopened": "reabierta",
+  "Pick a question on the left.": "Elige una pregunta a la izquierda.", "No questions yet.": "Aún no hay preguntas.",
+  "after": "después de", "root": "raíz", "recommendation updated": "recomendación actualizada",
+  "My lean": "Mi inclinación", "Recommended": "Recomendada", "Your answer": "Tu respuesta", "Your answer · sending": "Tu respuesta · enviando",
+  "This one is yours: the axes do not separate these options, so there are no ratings.": "Esta la decides tú: los ejes no distinguen estas opciones, así que no hay valoraciones.",
+  "Suggested.": "Sugerencia.",
+  "Staged: defer this question": "Preparado: aplazar esta pregunta", "Staged: reopen this question": "Preparado: reabrir esta pregunta",
+  "clear": "quitar",
+  "Change your answer, or add nuance…": "Cambia tu respuesta o añade matices…",
+  "Free-text answer, if none of the options fit…": "Respuesta libre, si ninguna opción encaja…", "Your answer…": "Tu respuesta…",
+  "Stage text (⌘↩)": "Preparar texto (⌘↩)", "Stage text": "Preparar texto",
+  "Defer this question": "Aplazar esta pregunta", "Reopen this question": "Reabrir esta pregunta",
+  "Exploring…": "Explorando…", "Explore again": "Explorar de nuevo", "Explore deeper": "Explorar más a fondo",
+  "Pick one or more": "Elige una o más",
+  "you · sending": "tú · enviando", "you · staged": "tú · preparado", "Remove": "Quitar", "Pros": "Pros", "Cons": "Contras",
+  "Exploring: the agent is writing a pros and cons table for this question.": "Explorando: el agente está escribiendo una tabla de pros y contras para esta pregunta.",
+  "Discussion": "Discusión",
+  "Nothing yet. Ask anything about this question; the agent answers here on the next send.": "Nada todavía. Pregunta lo que quieras sobre esta pregunta; el agente responde aquí en el próximo envío.",
+  "Stage message (⌘↩)": "Preparar mensaje (⌘↩)", "Add to discussion": "Añadir a la discusión",
+  "Visual feedback": "Comentarios sobre el visual",
+  "Nothing yet. Say what is wrong or missing in the visual; the agent redraws it on the next send. If a note contradicts an answered question, that question is reopened for you.":
+    "Nada todavía. Di qué falta o qué está mal en el visual; el agente lo redibuja en el próximo envío. Si una nota contradice una pregunta respondida, esa pregunta se reabre.",
+  "Feedback on the visual…": "Comentarios sobre el visual…", "Stage feedback (⌘↩)": "Preparar comentario (⌘↩)", "Add feedback": "Añadir comentario",
+  "This grill is finished.": "Este grill ha terminado.",
+  "Nothing staged. Pick an option or write in the discussion.": "Nada preparado. Elige una opción o escribe en la discusión.",
+  "Finishing…": "Terminando…", "Finish grill": "Terminar grill", "Cancel": "Cancelar",
+  "Finish this grill? Everything staged goes with it; the agent writes the design doc and stops.":
+    "¿Terminar este grill? Todo lo preparado se envía con él; el agente escribe el design doc y se detiene.",
+  "Every question is settled. Finish writes the design doc.": "Todas las preguntas están resueltas. Terminar escribe el design doc.",
+}, rules: [
+  [/^Terms · (\d+)$/, "Términos · $1"],
+  [/^Send (\d+) to Agent$/, "Enviar $1 al agente"],
+  [/^(.+): (good|mixed|poor|na)$/, (_, a, r) => `${localizeText(a)}: ${RATING_ES[r]}`],
+  [/^The agent has been working for (.+); it may not be listening\.$/, "El agente lleva $1 trabajando; puede que no esté escuchando."],
+  [/^Send #(\d+) has waited (.+) for the agent; it may not be listening\.$/, "El envío n.º $1 lleva $2 esperando al agente; puede que no esté escuchando."],
+  [/^Send failed: /, "Error al enviar: "],
+  [/^Finished · the design doc was written to (.+?)(, the visual to (.+?))?( at (\d\d:\d\d))?\.$/,
+    (_, doc, v, vis, at, time) => `Terminado · el design doc se escribió en ${doc === "the doc path" ? "la ruta del doc" : doc}${v ? ", el visual en " + vis : ""}${at ? " a las " + time : ""}.`],
+  [/^Agent working · (.+)$/, "Agente trabajando · $1"],
+  [/^Agent waiting for you( · since (.+?))?( · handled #(\d+))?$/,
+    (_, s, since, h, n) => `El agente te espera${s ? " · desde " + since : ""}${h ? " · atendido n.º " + n : ""}`],
+  [/^Round (\d+)( · current)?$/, (_, r, c) => `Ronda ${r}${c ? " · actual" : ""}`],
+  [/^(\S+) · round (\S+)$/, "$1 · ronda $2"],
+  [/^Leaning (.+)\.$/, "Me inclino por $1."],
+  [/^Why (.+)\.$/, "Por qué $1."],
+  [/^Staged: accept (.+)$/, "Preparado: aceptar $1"],
+  [/^Staged: options (.+)$/, "Preparado: opciones $1"],
+  [/^Staged: option (.+)$/, "Preparado: opción $1"],
+  [/^Staged text: “([\s\S]*)”$/, "Texto preparado: “$1”"],
+  [/^Sent: (.+) this question · waiting for the agent$/,
+    (_, b) => `Enviado: ${b.replace("defer", "aplazar").replace("reopen", "reabrir")} esta pregunta · esperando al agente`],
+  [/^Accept the recommended (.+)$/, "Aceptar la recomendada: $1"],
+  [/^Dig deeper on (.+)…$/, "Profundiza en $1…"],
+  [/^Sent #(\d+) · queued until an agent listens$/, "Enviado n.º $1 · en cola hasta que escuche un agente"],
+  [/^Sent #(\d+) · waiting for the agent$/, "Enviado n.º $1 · esperando al agente"],
+  [/^Typed answers? on (.+?) (?:is|are) not staged and will not be sent; press Stage text to include (it|them)\.$/,
+    (_, ids, n) => n === "it" ? `La respuesta escrita en ${ids} no está preparada y no se enviará; pulsa Preparar texto para incluirla.`
+      : `Las respuestas escritas en ${ids.replace(/, /g, ", ")} no están preparadas y no se enviarán; pulsa Preparar texto para incluirlas.`],
+  [/^(\d+) staged$/, (_, n) => `${n} ${n === "1" ? "preparado" : "preparados"}`],
+  [/^(agent|user)( · .+)?$/, (_, w, at) => (w === "agent" ? "agente" : "tú") + (at || "")],
+  [/^(\d+) messages?$/, (_, n) => `${n} ${n === "1" ? "mensaje" : "mensajes"}`],
+  [/^Avoid: /, "Evitar: "],
+  [/^(Decide carefully|Your call|Check|Skim)( · [\s\S]*)$/, (_, lv, rest) => localizeText(lv) + rest],
+  [/^Theme: (system|light|dark) — click to change$/,
+    (_, m) => `Tema: ${{ system: "sistema", light: "claro", dark: "oscuro" }[m]} — clic para cambiar`],
+], staged: [ // footer summary only ("Q1 reopen → text +1 msg · visual +1 msg typed"): too generic for other text
+  [/\bmsg typed\b/g, "msg escrito"], [/(^|\s)reopen(?=\s|$)/g, "$1reabrir"], [/(^|\s)defer(?=\s|$)/g, "$1aplazar"], [/→ text\b/g, "→ texto"],
+] } };
+let LANG = "";
+function localizeText(s, staged) {
+  const T = I18N[LANG]; if (!T) return s;
+  const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
+  if (!core) return s;
+  if (Object.hasOwn(T.exact, core)) return lead + T.exact[core] + trail;
+  let out = core;
+  for (const [re, to] of T.rules) { const next = out.replace(re, to); if (next !== out) { out = next; break; } }
+  if (staged) for (const [re, to] of T.staged) out = out.replace(re, to);
+  return lead + out + trail;
+}
+// these hold user or agent text verbatim (already in the user's language): never rewrite them
+const SKIP = "textarea, .msg .text, #topic, #intent";
+function localize(root) {
+  if (!I18N[LANG] || !root) return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = root.nodeType === 3 ? root : walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement; if (!el || el.closest(SKIP)) continue;
+    const v = localizeText(n.nodeValue, !!el.closest("#staged-list")); if (v !== n.nodeValue) n.nodeValue = v;
+  }
+  const els = root.nodeType === 1 ? [root, ...root.querySelectorAll("[placeholder],[title],[aria-label],[data-tip]")] : [];
+  for (const el of els) for (const a of ["placeholder", "title", "aria-label", "data-tip"]) {
+    const v = el.getAttribute && el.getAttribute(a); if (v) { const w = localizeText(v); if (w !== v) el.setAttribute(a, w); }
+  }
+}
+new MutationObserver((muts) => {
+  const lang = (S && typeof S.lang === "string" ? S.lang : "").toLowerCase().split(/[-_]/)[0];
+  if (lang !== LANG) { LANG = lang; document.documentElement.lang = I18N[lang] ? lang : "en"; return localize(document.body); }
+  for (const m of muts) localize(m.target);
+}).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "data-tip"] });
 poll();
 </script>
 </body>

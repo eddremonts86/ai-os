@@ -186,6 +186,11 @@ into `dev`); `main` changes only through a `dev` → `main` PR (`gh pr create --
 pre-push hook (`setup/hooks/pre-push`) blocks direct pushes to `main` — hotfix only with
 `AIOS_ALLOW_MAIN_PUSH=1`. Pushing still needs the user's OK (`ask_before_doing.md`).
 
+**Every PR follows `aios-pr-create`.** Load the skill before opening a pull request or rewriting its
+description, in any repo and on any host, whether the user asked or a workflow got there; a repo's own PR
+template adds sections, it does not replace the standard. `setup/hooks/claude-pr-guard.py` denies a
+`gh`/Bitbucket API call whose body fails `check_pr_body.py`.
+
 **Clean before `dev` or `main`.** Nothing lands on `dev` or `main` with a known error of any kind: type, lint,
 test, build, format or security. Before asking to push to `dev` (a feature branch merged into it included), run
 steps 12-16 and `aios-security-review`: read `ai-config/skills/aios-security-review/SKILL.md` and follow it, base

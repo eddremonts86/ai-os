@@ -1162,6 +1162,23 @@ if (-not $env:SKIP_COMPACT_HOOK) {
 else { Log "7e. SKIP_COMPACT_HOOK=1, skipping strategic-compact hook" }
 Write-Host ""
 
+# ─── 7j. AI-OS hooks: session memory, prompt code hints, PR guard ───
+# Mirrors setup/install-mac.sh section 9f (setup/wire-memory-hook.py does the
+# settings.json merge on both platforms).
+if (-not $env:SKIP_MEMORY_HOOK) {
+    Log "7j. AI-OS hooks (Claude Code SessionStart + UserPromptSubmit + PR guard)..."
+    if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+        Warn "  python not installed — skipping (the hooks are python scripts)"
+    }
+    else {
+        & python (Join-Path $AIOSRoot "setup\wire-memory-hook.py")
+        if ($LASTEXITCODE -eq 0) { Ok "  AI-OS hooks wired" }
+        else { Warn "  AI-OS hooks not wired — see the message above (never blocks the install)" }
+    }
+}
+else { Log "7j. SKIP_MEMORY_HOOK=1, skipping AI-OS hooks" }
+Write-Host ""
+
 # ─── 7h. Local OCR (LiteParse `lit` + OCRia-nano-1) ───
 # Mirrors the liteparse entry of dev-env/packages/pip-packages.txt, which install-mac.sh step 3 installs into
 # ~/.ai-os/venv. This installer has no shared-venv step, so the same pin goes in as a uv tool. Scans and
