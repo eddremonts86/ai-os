@@ -70,18 +70,44 @@ def native(f):
     return re.sub(r"^/([a-zA-Z])/", r"\1:/", f) if os.name == "nt" else f
 
 
+# Shell variables set earlier in the same command: B=/x, export B="/x" (bash), $B = "/x", $env:B = "/x" (PowerShell).
+ASSIGN = re.compile(r"(?:^|[;&|\n(]|\s)\s*(?:export\s+)?(?:\$(?:env:)?)?([A-Za-z_]\w*)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s;&|]+)")
+REF = re.compile(r"\$\{(\w+)\}|\$env:(\w+)|\$(\w+)")
+
+
+def expand(text, cmd, upto, depth=0):
+    """Replace $VAR, ${VAR} and $env:VAR with the last value the command gave it before `upto`, else the
+    environment's. An unknown variable stays as written."""
+    def value(m):
+        name = next(g for g in m.groups() if g)
+        found = [a for a in ASSIGN.finditer(cmd[:upto]) if a.group(1) == name]
+        if found:
+            raw = found[-1].group(2)
+            if raw.startswith("'"):
+                return raw[1:-1]  # single quotes: literal
+            return expand(raw.strip('"'), cmd, found[-1].start(), depth + 1) if depth < 5 else raw.strip('"')
+        return os.environ.get(name, m.group(0))
+    return REF.sub(value, text)
+
+
 def workdir(cmd, cwd, upto):
     """The folder the PR command runs in: the session cwd, moved by each cd before it."""
     d = Path(cwd or ".")
     for m in CD.finditer(cmd[:upto]):
-        target = Path(native(m.group(1).strip("\"'")))
+        target = Path(native(expand(m.group(1).strip("\"'"), cmd, m.start())))
         d = target if target.is_absolute() else d / target
     return d
+
+
+# Heredoc and here-string bodies are data (a script, a file being written), not commands to inspect.
+HEREDOC = re.compile(r"(<<-?\s*(['\"]?)([A-Za-z_]\w*)\2[^\n]*\n).*?^[ \t]*\3[ \t]*$", re.S | re.M)
+HERESTRING = re.compile(r"@(['\"])\r?\n.*?\r?\n\1@", re.S)
 
 
 def check(cmd, cwd):
     if os.environ.get("AIOS_PR_GUARD", "").lower() == "off":
         return None
+    cmd = HERESTRING.sub("@''@", HEREDOC.sub(r"\1\3", cmd))
     gh = GH_PR.search(cmd)
     api = GH_API.search(cmd) and re.search(r"\s(-[fFX]|--method|--field|--raw-field|--input)\s", cmd)
     is_pr = gh or api or (BB_PR.search(cmd) and WRITES.search(cmd))
@@ -97,13 +123,16 @@ def check(cmd, cwd):
             return None  # Bitbucket PUT without a body change
         return (f"PR body not checkable: write the description to a file and send it with --body-file / "
                 f"-F body=@file / --data @payload.json, after following {SKILL}.")
-    pos = 0
+    pos = (gh or api or BB_PR.search(cmd)).start()  # body files are arguments of the PR command, not earlier text
     for f in files:
         # Each file is read from the folder its own command runs in: the cds before it, not before the first PR.
         pos = max(cmd.find(f, pos), pos)
         base = workdir(cmd, cwd, pos)
         pos += len(f)
-        f = native(f)
+        f = native(expand(f, cmd, pos))
+        if REF.search(f):
+            return (f"PR body path {f} uses a variable the guard cannot resolve: set it in the same command "
+                    f"or write the literal path.")
         p = Path(f) if Path(f).is_absolute() else base / f
         if not p.is_file():
             return f"PR body file not found: {p}. Write it first, following {SKILL}."
