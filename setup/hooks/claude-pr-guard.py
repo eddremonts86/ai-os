@@ -97,8 +97,12 @@ def check(cmd, cwd):
             return None  # Bitbucket PUT without a body change
         return (f"PR body not checkable: write the description to a file and send it with --body-file / "
                 f"-F body=@file / --data @payload.json, after following {SKILL}.")
-    base = workdir(cmd, cwd, (gh or api or BB_PR.search(cmd)).end())
+    pos = 0
     for f in files:
+        # Each file is read from the folder its own command runs in: the cds before it, not before the first PR.
+        pos = max(cmd.find(f, pos), pos)
+        base = workdir(cmd, cwd, pos)
+        pos += len(f)
         f = native(f)
         p = Path(f) if Path(f).is_absolute() else base / f
         if not p.is_file():
