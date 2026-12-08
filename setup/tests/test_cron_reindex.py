@@ -37,6 +37,7 @@ class ReindexDiscoveryTests(unittest.TestCase):
         stub.mkdir(parents=True)
         fake = '#!/usr/bin/env bash\necho \'{"status":"indexed","nodes":1}\'\n'
         (stub / "codebase-memory-mcp").write_text(fake, encoding="utf-8", newline="\n")
+        (stub / "codebase-memory-mcp").chmod(0o755)  # POSIX `command -v` skips a file without the execute bit
         env = {k: v for k, v in os.environ.items() if k != "AI_OS_PROJECTS_DIR"}
         subprocess.run([BASH, (home / "ai-os/memory/cron-reindex.sh").as_posix()], env={**env, "HOME": home.as_posix()},
                        timeout=120, check=True, capture_output=True)
