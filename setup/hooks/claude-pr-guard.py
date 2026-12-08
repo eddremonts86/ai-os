@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Claude Code PreToolUse hook (Bash, PowerShell): no PR is filed without the aios-pr-create standard.
+
+The file-pr skill existed for months and was skipped: nothing made an agent load it, and repo
+templates or a one-paragraph body won. This hook sees the command that opens or rewrites a PR
+(gh pr create/edit, gh api .../pulls, a POST/PUT to Bitbucket's .../pull-requests) and runs
+ai-config/skills/aios-pr-create/scripts/check_pr_body.py on the body file the command sends.
+A body that fails, or one passed inline where it cannot be checked, is denied with the reason.
+
+Not covered: PRs opened through a browser or from inside another script. Promotion PRs
+(--base main --head dev) and updates that do not touch the description pass.
+Off switch for an emergency: AIOS_PR_GUARD=off in Claude Code's environment.
+Never breaks a session: bad input or an internal error exits 0 with no output.
+"""
+
+import json
+import os
+import re
+import shlex
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "ai-config" / "skills" / "aios-pr-create" / "scripts"))
+from check_pr_body import body_of, problems  # noqa: E402
+
+GH_PR = re.compile(r"\bgh\s+pr\s+(create|edit)\b")
+GH_API = re.compile(r"\bgh\s+api\b[^\n]*\brepos/[^\s]+/pulls(/\d+)?(?=[\s\"']|$)")
+BB_PR = re.compile(r"/pull-requests(/\d+)?(?=[?\s\"']|$)")
+WRITES = re.compile(r"(-X|--request|-Method)\s*['\"]?(POST|PUT|PATCH)\b|--data\b|\s-d\s|--data-binary\b|-Body\b", re.I)
+SKILL = "ai-config/skills/aios-pr-create/SKILL.md"
+
+
+def deny(reason):
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                             "permissionDecisionReason": reason}}))
+    return 0
+
+
+def body_files(cmd):
+    """Files the command sends as body: --body-file X, -F body=@X, --data @X, --input X, -InFile X."""
+    try:
+        tokens = shlex.split(cmd, posix=True)
+    except ValueError:
+        tokens = cmd.split()
+    out = []
+    for i, t in enumerate(tokens):
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+        if t in ("--body-file", "-InFile", "--input") and nxt:
+            out.append(nxt)
+        elif t.startswith("--body-file="):
+            out.append(t.split("=", 1)[1])
+        elif "@" in t and re.match(r"^(body=)?@|^--data(-binary)?=@", t):
+            out.append(t.split("@", 1)[1])
+        elif t in ("--data", "-d", "--data-binary") and nxt.startswith("@"):
+            out.append(nxt[1:])
+    return out
+
+
+def check(cmd, cwd):
+    if os.environ.get("AIOS_PR_GUARD", "").lower() == "off":
+        return None
+    gh = GH_PR.search(cmd)
+    api = GH_API.search(cmd) and re.search(r"\s(-[fFX]|--method|--field|--raw-field|--input)\s", cmd)
+    is_pr = gh or api or (BB_PR.search(cmd) and WRITES.search(cmd))
+    if not is_pr:
+        return None
+    if re.search(r"--base\s+main\b", cmd) and re.search(r"--head\s+dev\b", cmd):
+        return None  # promotion PR: lists the PRs it promotes
+    if gh and gh.group(1) == "edit" and not re.search(r"--body(-file)?\b|-F\s+body=", cmd):
+        return None  # reviewers, labels, base: no description change
+    files = body_files(cmd)
+    if not files:
+        if not gh and not re.search(r"\b(description|body)\b", cmd) and "-X" in cmd and "PUT" in cmd.upper():
+            return None  # Bitbucket PUT without a body change
+        return (f"PR body not checkable: write the description to a file and send it with --body-file / "
+                f"-F body=@file / --data @payload.json, after following {SKILL}.")
+    for f in files:
+        if os.name == "nt":  # Git Bash hands over /c/Users/...; Windows Python needs C:/Users/...
+            f = re.sub(r"^/([a-zA-Z])/", r"\1:/", f)
+        p = Path(f) if Path(f).is_absolute() else Path(cwd or ".") / f
+        if not p.is_file():
+            return f"PR body file not found: {p}. Write it first, following {SKILL}."
+        try:
+            body = body_of(str(p))
+        except (ValueError, OSError) as e:
+            return f"PR body file {p} could not be read ({e})."
+        if p.suffix.lower() == ".json" and not body and "PUT" in cmd.upper():
+            continue  # update payload without a description: reviewers, target, title
+        found = problems(body)
+        if found:
+            return (f"PR description does not meet {SKILL} (run scripts/check_pr_body.py on it):\n"
+                    + "\n".join(f"- {x}" for x in found))
+    return None
+
+
+def main():
+    try:
+        event = json.loads(sys.stdin.read() or "{}")
+        cmd = (event.get("tool_input") or {}).get("command") or ""
+        reason = check(cmd, event.get("cwd"))
+    except Exception:  # never break a session over the guard itself
+        return 0
+    return deny(reason) if reason else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -209,7 +209,7 @@
   {
     "prompt": "open a pull request for this branch",
     "expect": [
-      "file-pr"
+      "aios-pr-create"
     ]
   },
   {

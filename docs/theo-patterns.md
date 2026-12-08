@@ -68,7 +68,7 @@ reconstruction above:
   newer base commits touching the PR's files), the `> [!NOTE] 🤖` comment callout with a
   secrets scan (absorbs `leaving-pr-comments`), and the "keep the PR at the size the goal
   needs" rule. Its 24 KB `pr-wait` script was not vendored — the harness covers it.
-- ✅ `file-pr` adopted: problem-first title and description with BAD/GOOD pairs, existing-PR
+- ✅ `file-pr` adopted (since renamed `aios-pr-create` and extended; see its SKILL.md): problem-first title and description with BAD/GOOD pairs, existing-PR
   check, base per the feature → dev → main flow, secrets scan, REST fallback.
 - ✅ `full-stop` adopted, with the useful parts of `full-send` folded in: the testing grant,
   the Proof definition, the gate, and "ask only in five cases". It never merges.

@@ -8,7 +8,7 @@ platforms: [linux, macos]
 metadata:
   hermes:
     tags: [github, pr, review, ci]
-    related_skills: [file-pr, full-stop, requesting-code-review, receiving-code-review]
+    related_skills: [aios-pr-create, full-stop, requesting-code-review, receiving-code-review]
   scope: universal
   requires: "gh CLI authenticated"
 ---
