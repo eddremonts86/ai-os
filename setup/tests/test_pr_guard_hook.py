@@ -89,6 +89,11 @@ class PrGuardTests(unittest.TestCase):
         self.assertIsNone(self.run_hook(f'cd "{sub}" && gh pr create --title "x" --body-file body.md'))
         self.assertIsNone(self.run_hook('Set-Location "sub dir"; gh pr create --title "x" --body-file body.md', tool="PowerShell"))
         self.assertDenied('gh pr create --title "x" --body-file body.md && cd "sub dir"', "problem statement")
+        # Two PRs in one line: each body file is read from its own command's folder.
+        self.assertIsNone(self.run_hook('gh pr create --title a --body-file good.md && cd "sub dir" && '
+                                        'gh pr create --title b --body-file body.md'))
+        self.assertDenied('cd "sub dir" && gh pr create --title a --body-file body.md && cd .. && '
+                          'gh pr create --title b --body-file body.md', "problem statement")
 
     def test_bitbucket_rest_create_and_update(self):
         url = "https://git.example.test/rest/api/1.0/projects/K/repos/r/pull-requests"
