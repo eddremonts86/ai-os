@@ -302,6 +302,11 @@ else {
     $hookStatus = $hookStatus -replace '^\[compact-hook\] (OK )?', ''
     if ($LASTEXITCODE -eq 0) { OptOk $hookStatus } else { OptMiss $hookStatus }
 }
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    $memHook = (& python (Join-Path $AIOSRoot "setup\wire-memory-hook.py") --check 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -eq 0) { OptOk $memHook } else { OptMiss $memHook }
+}
+else { OptMiss "python not in PATH — cannot check the AI-OS hooks" }
 # Dangling skill links are invisible to the loops that create them (the source
 # dir is gone, so the name is never revisited) — count them explicitly.
 $brokenLinks = 0

@@ -186,7 +186,7 @@ flowchart TD
 |---|---|
 | `/full` (`/action`) | Spec, plan, build, review, simplify, ship in one run (`/action` stops at reviewed code) |
 | `/full-stop` | Take a change to a ready PR unattended; never merges |
-| `/file-pr` | A PR description that leads with the problem |
+| `/aios-pr-create` | Open a PR whose description a reviewer can act on (enforced by a hook) |
 | `/babysit-pr` | Watch a PR through CI and review bots until green |
 | `/build-fix` | Fix a failing build or typecheck with the smallest diff |
 | `/improve-codebase-architecture` | Find deepening opportunities, as a visual report |
@@ -342,7 +342,7 @@ It installs Homebrew packages from `dev-env/packages/Brewfile` (20 packages, plu
 - **Global skills** live in `ai-config/skills/<name>/` and are symlinked into every CLI. They include **14 required [superpowers](https://github.com/obra/superpowers)**, **+14 curated ECC skills** (`vendor/ecc/`) and a few vendored ones (claude.tools, gstack, diagram-design, archify, hallmark). Inventory: [`docs/skills-catalog.md`](docs/skills-catalog.md).
 - **Project skills** live in `<project>/.agents/skills/` and are not propagated.
 - **Budget:** every skill's description is loaded into every session. `ai-os skills lint` keeps the always-loaded text near 10K tokens (hard cap 500 characters per description, target 350) and flags near-duplicates. `ai-os skills bank` routes typical requests as a regression alarm. Both run in the pre-push hook.
-- **PR workflow:** `file-pr` (problem-first PR descriptions), `babysit-pr` (watch CI and review bots without polling) and `full-stop` (take a change to a ready PR unattended, never merge), adapted from [`t3dotgg/tstack`](https://github.com/t3dotgg/tstack). Notes: [`docs/theo-patterns.md`](docs/theo-patterns.md).
+- **PR workflow:** `aios-pr-create` (problem, fix and evidence per point; a PreToolUse hook refuses a PR body below it), `babysit-pr` (watch CI and review bots without polling) and `full-stop` (take a change to a ready PR unattended, never merge), adapted from [`t3dotgg/tstack`](https://github.com/t3dotgg/tstack). Notes: [`docs/theo-patterns.md`](docs/theo-patterns.md).
 - **Documents:** `two-layer-doc`: anything others will read gets a plain front layer, a divider, then the technical layer (this README).
 - **Slash commands:** the full list is in [Commands](#slash-commands) above.
 

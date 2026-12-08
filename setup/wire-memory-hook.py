@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Wire the AI-OS memory hooks into Claude Code.
+"""Wire the AI-OS hooks into Claude Code.
 
   SessionStart     setup/hooks/claude-session-memory.py   graphiti facts for the repo
   UserPromptSubmit setup/hooks/claude-prompt-code-hints.py  likeliest code locations (grepai)
+  PreToolUse       setup/hooks/claude-pr-guard.py          no PR body below the aios-pr-create standard
 
   python3 setup/wire-memory-hook.py           # install/repair (idempotent)
   python3 setup/wire-memory-hook.py --check   # report only, never writes
@@ -13,19 +14,22 @@ timestamped backup is written next to it before any change. Exit 0 = wired
 """
 
 import json
+import os
 import shutil
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HOOKS = [("SessionStart", ROOT / "setup" / "hooks" / "claude-session-memory.py", 15),
-         ("UserPromptSubmit", ROOT / "setup" / "hooks" / "claude-prompt-code-hints.py", 10)]
+HOOKS = [("SessionStart", ROOT / "setup" / "hooks" / "claude-session-memory.py", 15, None),
+         ("UserPromptSubmit", ROOT / "setup" / "hooks" / "claude-prompt-code-hints.py", 10, None),
+         ("PreToolUse", ROOT / "setup" / "hooks" / "claude-pr-guard.py", 10, "Bash|PowerShell")]
 SETTINGS = Path.home() / ".claude" / "settings.json"
 
 
 def command(script):
-    return f'python3 "{script}"'
+    python = "python" if os.name == "nt" else "python3"  # Windows has no python3 on PATH
+    return f'{python} "{script.as_posix()}"'
 
 
 def wired(settings, event, script):
@@ -42,22 +46,23 @@ def main():
         print(f"{SETTINGS} is not valid JSON — not touching it")
         return 2
 
-    missing = [(e, s, t) for e, s, t in HOOKS if not wired(settings, e, s)]
+    missing = [h for h in HOOKS if not wired(settings, h[0], h[1])]
     if not missing:
-        print("memory hooks: wired (session facts + prompt code hints)")
+        print("memory hooks: wired (session facts + prompt code hints + PR guard)")
         return 0
     if check:
-        names = ", ".join(e for e, _, _ in missing)
+        names = ", ".join(h[0] for h in missing)
         print(f"memory hooks: NOT wired ({names}) (run: python3 setup/wire-memory-hook.py)")
         return 1
 
-    for event, script, timeout in missing:
+    for event, script, timeout, matcher in missing:
         groups = settings.setdefault("hooks", {}).setdefault(event, [])
         # Drop stale copies (e.g. an old repo path), then add ours once.
         for g in groups:
             g["hooks"] = [h for h in g.get("hooks", []) if script.name not in h.get("command", "")]
         groups[:] = [g for g in groups if g.get("hooks")]
-        groups.append({"hooks": [{"type": "command", "command": command(script), "timeout": timeout}]})
+        hook = {"hooks": [{"type": "command", "command": command(script), "timeout": timeout}]}
+        groups.append({"matcher": matcher, **hook} if matcher else hook)
 
     if SETTINGS.exists():
         shutil.copy2(SETTINGS, SETTINGS.with_name(f"settings.json.bak-{time.strftime('%Y%m%d-%H%M%S')}"))
