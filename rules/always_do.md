@@ -186,6 +186,11 @@ into `dev`); `main` changes only through a `dev` → `main` PR (`gh pr create --
 pre-push hook (`setup/hooks/pre-push`) blocks direct pushes to `main` — hotfix only with
 `AIOS_ALLOW_MAIN_PUSH=1`. Pushing still needs the user's OK (`ask_before_doing.md`).
 
+**Every PR follows `aios-pr-create`.** Load the skill before opening a pull request or rewriting its
+description, in any repo and on any host, whether the user asked or a workflow got there; a repo's own PR
+template adds sections, it does not replace the standard. `setup/hooks/claude-pr-guard.py` denies a
+`gh`/Bitbucket API call whose body fails `check_pr_body.py`.
+
 **Clean before `dev` or `main`.** Nothing lands on `dev` or `main` with a known error of any kind: type, lint,
 test, build, format or security. Before asking to push to `dev` (a feature branch merged into it included), run
 steps 12-16 and `aios-security-review`: read `ai-config/skills/aios-security-review/SKILL.md` and follow it, base
@@ -276,8 +281,21 @@ and send the text:
     | Share a design system with another project through a shadcn registry (publish, install, update) | `/aios-ui-system-share` |
     | Build a form on the design system (zod schema, shadcn Field, one set of layout and error rules) | `/aios-ui-form-create` |
     | Openly licensed photos for a page, credited | `/aios-ui-photos` |
+    | Settle the open product decisions of a new surface in a browser interview before designing it | `/grill-with-ui <topic>` (also the brief step of `/aios-ui-design`) |
 
     UI work is not done until `/aios-ui-verify` passes, or its gaps are stated, and the screenshots were looked at.
+    Vendored stress and dimension skills (by name, MIT, `docs/skills-catalog.md`) sit at these steps; they add checks, they never replace the library-first and token rules below:
+
+    | Step | Skill |
+    |---|---|
+    | A new or changed component, before `/aios-ui-verify` | `break-ui` (worst-case data), `jk-state-machine` (every state on a scratch page); `jk-break` when props, container or environment vary widely. The scratch route or toggle they add is never committed |
+    | Motion written, after `micro-interactions` / `better-motion` | `animation-performance` (frame budget), then `review-animations` (cold review) |
+    | Dimension checks inside `/aios-ui-review` and `/aios-ui-improve` (report only there) | `better-interface` (all of them, one ranked report), or one of `better-accessibility`, `better-colors`, `better-typography`, `better-layout`, `better-writing`, `better-ui`, `better-motion` |
+    | A diff-level pass before a UI PR | `interface-review` (needs `better-interface`) |
+    | Anything touched by finger: drag, swipe, sheet, or a web UI reviewed on a phone | `gestures`, `mobile-native` |
+    | A landing page | `landing-page-design` Part A (intake, copy, SEO) next to `saas-landing-continuity` and `/aios-ui-page`; the project's tokens win over its Part B |
+    | The user corrected the design during the session | `learn-taste` at the end (manual; proposes rules with their why, writes only on approval) |
+
     Work that iterates for hours toward a bar uses `aios-loop` long-run mode. Whole app, every route: `saas-review`. Outside those commands, route by what the request asks for to ONE skill:
 
     | Request | Use |
@@ -288,6 +306,7 @@ and send the text:
     | Audit an existing app's UI/UX across every route, prioritised findings | `saas-review` |
     | A product demo or faux app UI for a landing page (hero, feature card, bento), still or animated with a cursor | `stageshow` |
     | Polish details: component feel, animation decisions | `emil-design-eng` |
+    | Stress a component with worst-case data or every state; animation frame budget; touch gestures and mobile feel; per-dimension review (a11y, color, type, layout, copy, polish, motion); landing-page strategy and copy | the vendored skills in the table above |
     | Hover/press/focus states, transitions, loading and scroll motion | `micro-interactions` |
     | Check UI code against interface guidelines (focus, forms, a11y, perf) | `web-design-guidelines` |
     | Which library for a frontend task (toasts, charts, drag and drop, animated numbers…) | `pick-ui-library` (explicit invocation only) |

@@ -8,7 +8,7 @@ platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [github, pr, autonomy, verification]
-    related_skills: [file-pr, babysit-pr, verification-before-completion]
+    related_skills: [aios-pr-create, babysit-pr, verification-before-completion]
   scope: universal
   requires: "gh CLI authenticated"
 ---
@@ -41,7 +41,7 @@ it before starting and say so.
 2. **Prove it** (see Proof).
 3. **Get a second look** when the change is non-trivial: `requesting-code-review`, or
    `verifiers/critic_prompt.md` in AI-OS. Keep its findings in scope (see `babysit-pr`).
-4. **File the PR** with `file-pr`, rebased on the latest base, with one line on how it was proven.
+4. **File the PR** with `aios-pr-create`, rebased on the latest base, with the evidence it asks for.
 5. **Babysit it** with `babysit-pr`. Prove each fix before pushing it.
 6. **Stop at the gate** and report.
 

@@ -1756,12 +1756,13 @@ else
   log "9e. SKIP_COMPACT_HOOK=1, skipping strategic-compact hook"
 fi
 
-# 9f. Memory hooks: every Claude Code session starts with what graphiti remembers
+# 9f. AI-OS hooks: every Claude Code session starts with what graphiti remembers
 # about its repo, and every prompt gets up to three grepai code locations
-# (setup/hooks/claude-session-memory.py, claude-prompt-code-hints.py).
+# (setup/hooks/claude-session-memory.py, claude-prompt-code-hints.py), and no PR is filed
+# below the aios-pr-create standard (claude-pr-guard.py).
 if [ "${SKIP_MEMORY_HOOK:-0}" != "1" ]; then
   if python3 "$SCRIPT_DIR/wire-memory-hook.py"; then
-    ok "  memory hooks wired (Claude Code SessionStart + UserPromptSubmit)"
+    ok "  AI-OS hooks wired (SessionStart + UserPromptSubmit + PR guard)"
   else
     warn "  memory hooks not wired — see the message above (never blocks the install)"
   fi

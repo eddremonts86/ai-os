@@ -87,6 +87,31 @@ globally: iaWorkSpace, plansmith and other project-specific skills.
 - **stageshow (third-party MIT, Benji Taylor)**: faux product UI for marketing pages, a still or a short cursor
   demo of one app screen, built from its React kit and ~40 gold examples and filmed frame by frame before hand-over
   (`npm run dev` in the skill folder serves the playground). See `ai-config/skills/stageshow/VENDORED_FROM.md`.
+- **grill-with-ui (third-party MIT, Jason Ku, built on Matt Pocock's `grill-me`; vendored 2026-12-06)**: a grilling
+  interview on a local browser page (127.0.0.1, plain Node 20+, no install step): up to three questions a round,
+  each with a recommendation, an importance level and UX / correctness / risk / cost ratings, a discussion thread,
+  a derived prototype or diagram (Visualize) and a design document at Finish. It is the optional brief step of
+  `/aios-ui-design` for a surface with open product decisions (`rules/always_do.md` rule 26). Provenance and
+  limits: `ai-config/skills/grill-with-ui/VENDORED_FROM.md`. Restore point before it: git tag `pre-grill-with-ui`.
+- **UI stress, review and craft set (third-party MIT, vendored 2026-11-30; 18 skills)**: each folder has its own
+  `VENDORED_FROM.md` (pinned commit) and `LICENSE-UPSTREAM.md`. Read by `supply-chain-vetter` before copying: no
+  injection, no remote code, no install hooks. Where each sits in the flow: `rules/always_do.md` rule 26.
+  - Stress with worst-case data and every state: `break-ui` (Emil Kowalski: real component behind a "Worst case"
+    toggle), `jk-break` (Jakub Krehel: isolated harness page, scenario axes incl. container and environment) and
+    `jk-state-machine` (every product state on a scratch page). Kept as three because they do different jobs;
+    the two Jakub skills were renamed from `break` / `state-machine` to avoid generic names.
+  - Motion: `animation-performance` (frame budget), `review-animations` (high-bar cold review, with `STANDARDS.md`).
+  - `learn-taste`: turns a session's design corrections into rules with their why (DESIGN.md, a project skill or a
+    lint check). Manual; AI-OS limits added (writes only on approval, `CLAUDE.md` pointer needs a separate yes).
+  - Touch: `gestures` (drag, swipe, sheets; Base UI Drawer by default), `mobile-native` (web app feels native on a phone).
+  - Jakub's review set: `better-accessibility`, `better-colors`, `better-typography`, `better-layout`,
+    `better-writing`, `better-ui`, `better-motion`, `better-interface` (all of them, one ranked report) and
+    `interface-review` (a branch, PR or uncommitted diff; needs `better-interface`). Skipped upstream: `afk`,
+    `variant`, `upskill`, `build-design`, `explain-interface`.
+  - `landing-page-design` (elayadesign): intake, structure, conversion copy, SEO and strict visual rules, with an
+    AI-OS limit that the project's design system wins over its Part B. Skipped upstream: `figma-designer`.
+  - Several of Emil's skills name siblings that are not vendored (`animate`, `animate-expo`, `prototype`); those
+    mentions point at nothing here.
 - **custom (Edd)**: tanstack-*, vue-*, react-*, and more.
 
 ### UI skills evaluated and not adopted (2026-11-06)

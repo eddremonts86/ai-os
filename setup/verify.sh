@@ -59,19 +59,22 @@ done
 # instead; this catches a regression that starts committing machine paths again.
 section "2b. Per-machine env isolation"
 TRACKED_ZSHRC="$AI_OS_ROOT/dev-env/dotfiles/zsh/.zshrc"
+AIOS_ZSH="$AI_OS_ROOT/dev-env/dotfiles/zsh/aios.zsh"
 if [ -f "$TRACKED_ZSHRC" ]; then
-  if grep -qF '$HOME/.ai-os/env.sh' "$TRACKED_ZSHRC"; then
-    req_ok "  tracked .zshrc sources ~/.ai-os/env.sh"
+  # The essentials live in aios.zsh (sourced by the themed .zshrc and by a user's own one),
+  # the same rule install-mac.dry-run.sh step 4b enforces in CI.
+  if grep -qF '$HOME/.ai-os/env.sh' "$AIOS_ZSH" 2>/dev/null && grep -qF 'aios.zsh' "$TRACKED_ZSHRC"; then
+    req_ok "  tracked .zshrc sources aios.zsh, which sources ~/.ai-os/env.sh"
   else
-    req_fail "  tracked .zshrc is missing the ~/.ai-os/env.sh source guard"
+    req_fail "  aios.zsh must source ~/.ai-os/env.sh and the tracked .zshrc must source aios.zsh"
   fi
   # AI_OS_ROOT is the value the installer used to leak. Any absolute /Users/<name>
   # or /home/<name> path in the tracked dotfile is a machine path in a shared file.
-  LEAKED=$(grep -nE '^[^#]*(/Users/|/home/)[a-zA-Z0-9._-]+/' "$TRACKED_ZSHRC" || true)
+  LEAKED=$(grep -nE '^[^#]*(/Users/|/home/)[a-zA-Z0-9._-]+/' "$TRACKED_ZSHRC" "$AIOS_ZSH" 2>/dev/null || true)
   if [ -z "$LEAKED" ]; then
-    req_ok "  no hardcoded home paths in the tracked .zshrc"
+    req_ok "  no hardcoded home paths in the tracked .zshrc and aios.zsh"
   else
-    warn "  tracked .zshrc has hardcoded home paths (third-party installers append through the symlink):"
+    warn "  tracked .zshrc / aios.zsh have hardcoded home paths (third-party installers append through the symlink):"
     echo "$LEAKED" | while IFS= read -r l; do warn "    $l"; done
     opt_miss "hardcoded home paths in dev-env/dotfiles/zsh/.zshrc"
   fi
@@ -744,10 +747,11 @@ fi
 section "9. Global Node packages (pnpm, matches dev-env/packages/npm-globals.txt)"
 if command -v pnpm >/dev/null 2>&1 && [ -f "$AI_OS_ROOT/dev-env/packages/npm-globals.txt" ]; then
   NPM_LIST_FILE="$AI_OS_ROOT/dev-env/packages/npm-globals.txt"
-  EXPECTED_NPM=$(grep -vE '^\s*#|^\s*$' "$NPM_LIST_FILE" | wc -l | tr -d ' ')
+  # grep exits 1 on no match; under pipefail that would end the script before its summary
+  EXPECTED_NPM=$({ grep -vE '^\s*#|^\s*$' "$NPM_LIST_FILE" || true; } | wc -l | tr -d ' ')
   # snapshot the global list once (name @ version → bare name)
   INSTALLED_GLOBALS="$(pnpm ls -g --depth=0 --parseable 2>/dev/null | xargs -I{} basename {} | sort -u)"
-  INSTALLED_NPM=$(printf '%s\n' "$INSTALLED_GLOBALS" | grep -c . | tr -d ' ')
+  INSTALLED_NPM=$({ printf '%s\n' "$INSTALLED_GLOBALS" | grep . || true; } | wc -l | tr -d ' ')
   MISSING_NPM=0
   missing_pkgs=""
   while IFS= read -r raw_pkg || [ -n "$raw_pkg" ]; do
