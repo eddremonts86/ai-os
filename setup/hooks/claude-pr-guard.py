@@ -24,9 +24,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ai-config" / "skills" / "aios-pr-create" / "scripts"))
 from check_pr_body import body_of, problems  # noqa: E402
 
-GH_PR = re.compile(r"\bgh\s+pr\s+(create|edit)\b")
-GH_API = re.compile(r"\bgh\s+api\b[^\n]*\brepos/[^\s]+/pulls(/\d+)?(?=[\s\"']|$)")
-BB_PR = re.compile(r"/pull-requests(/\d+)?(?=[?\s\"']|$)")
+# Only a command at the start of a shell segment counts: `grep "gh pr create"` or a commit message
+# that mentions it is not a PR being filed.
+SEG = r"(?:^|&&|\|\||[;\n|(])\s*(?:\S+=\S*\s+)*"
+GH_PR = re.compile(SEG + r"gh\s+pr\s+(create|edit)\b")
+GH_API = re.compile(SEG + r"gh\s+api\b[^\n;|]*\brepos/[^\s]+/pulls(/\d+)?(?=[\s\"']|$)")
+BB_PR = re.compile(SEG + r"(?:curl|wget|http|Invoke-RestMethod|Invoke-WebRequest|irm|iwr)\b[^\n;|]*?"
+                   r"/pull-requests(/\d+)?(?=[?\s\"']|$)", re.I)
 WRITES = re.compile(r"(-X|--request|-Method)\s*['\"]?(POST|PUT|PATCH)\b|--data\b|\s-d\s|--data-binary\b|-Body\b", re.I)
 SKILL = "ai-config/skills/aios-pr-create/SKILL.md"
 
@@ -57,6 +61,24 @@ def body_files(cmd):
     return out
 
 
+CD = re.compile(r"(?:^|&&|\|\||;|\n)\s*(?:cd|pushd|Set-Location|sl)\s+(?:-Path\s+)?(\"[^\"]+\"|'[^']+'|[^\s;&|]+)\s*(?=&&|\|\||;|\n)", re.I)
+
+
+def native(f):
+    """Git Bash hands over /c/Users/... and ~; Windows Python needs C:/Users/... and the home folder."""
+    f = os.path.expanduser(f)
+    return re.sub(r"^/([a-zA-Z])/", r"\1:/", f) if os.name == "nt" else f
+
+
+def workdir(cmd, cwd, upto):
+    """The folder the PR command runs in: the session cwd, moved by each cd before it."""
+    d = Path(cwd or ".")
+    for m in CD.finditer(cmd[:upto]):
+        target = Path(native(m.group(1).strip("\"'")))
+        d = target if target.is_absolute() else d / target
+    return d
+
+
 def check(cmd, cwd):
     if os.environ.get("AIOS_PR_GUARD", "").lower() == "off":
         return None
@@ -75,10 +97,10 @@ def check(cmd, cwd):
             return None  # Bitbucket PUT without a body change
         return (f"PR body not checkable: write the description to a file and send it with --body-file / "
                 f"-F body=@file / --data @payload.json, after following {SKILL}.")
+    base = workdir(cmd, cwd, (gh or api or BB_PR.search(cmd)).end())
     for f in files:
-        if os.name == "nt":  # Git Bash hands over /c/Users/...; Windows Python needs C:/Users/...
-            f = re.sub(r"^/([a-zA-Z])/", r"\1:/", f)
-        p = Path(f) if Path(f).is_absolute() else Path(cwd or ".") / f
+        f = native(f)
+        p = Path(f) if Path(f).is_absolute() else base / f
         if not p.is_file():
             return f"PR body file not found: {p}. Write it first, following {SKILL}."
         try:
