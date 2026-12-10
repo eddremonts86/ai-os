@@ -132,6 +132,8 @@ Rules for the content:
 
 ## 5. After
 
+- If the scope's notes (`context/personal/work/<scope>/README.md`) say how a ticket's status follows its PR, move
+  the ticket now and say so in the report.
 - No follow-up PR comment unless needed; if so, use the comment format in `babysit-pr`.
 - If the user asked to watch it, continue with `babysit-pr`.
 - A later push that changes what the PR does → update the description (same check) in the same turn.
