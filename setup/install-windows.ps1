@@ -84,6 +84,8 @@ if ($env:AIOS_FULL -ne "1" -and (Test-Path $InstallProfile) -and (Get-Command yq
         }
     }
     $ExcludedPackages = @(yq -r '.exclude // [] | .[]' $InstallProfile 2>$null)
+    # claude_skills_off: skill names NOT linked into ~\.claude\skills (other CLIs keep them). Mirrors install-mac.sh.
+    $ClaudeSkillsOff = @(yq -r '.claude_skills_off // [] | .[]' $InstallProfile 2>$null)
 }
 
 function Log($msg) { Write-Host "$LogPrefix $msg" }
@@ -481,6 +483,11 @@ foreach ($cliDir in $cliDirs) {
     }
     foreach ($skillDir in $skillDirs) {
         $linkPath = Join-Path $cliDir $skillDir.Name
+        if ((Split-Path (Split-Path $cliDir -Parent) -Leaf) -eq '.claude' -and @($ClaudeSkillsOff) -contains $skillDir.Name) {
+            $old = Get-Item -LiteralPath $linkPath -Force -ErrorAction SilentlyContinue
+            if ($old -and ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Remove-Item -LiteralPath $linkPath -Force }
+            continue
+        }
         if ((-not (Test-Path $linkPath)) -or (Preserve-OrReplace $linkPath)) {
             New-DirLink -LinkPath $linkPath -TargetPath $skillDir.FullName
         }

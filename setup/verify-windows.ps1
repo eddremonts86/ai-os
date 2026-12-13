@@ -116,6 +116,12 @@ foreach ($client in $clients) {
         Where-Object { $_.Name -ne "READMEDD.md" -and $_.Name -ne "taste-skill-llms.txt" -and $_.Name -ne ".system" } |
         ForEach-Object { $_.Name })
     $missingNames = @($expectedSkillNames | Where-Object { $deployedNames -notcontains $_ })
+    # install.yaml claude_skills_off: names deliberately not linked for Claude are not missing. Mirrors verify.sh.
+    $profilePath = if ($env:AIOS_INSTALL_PROFILE) { $env:AIOS_INSTALL_PROFILE } else { Join-Path $AIOSRoot "context\personal\machine\install.yaml" }
+    if ($client.Id -eq 'claude' -and (Test-Path $profilePath) -and (Get-Command yq -ErrorAction SilentlyContinue)) {
+        $off = @(yq -r '.claude_skills_off // [] | .[]' $profilePath 2>$null)
+        $missingNames = @($missingNames | Where-Object { $off -notcontains $_ })
+    }
     if ($missingNames.Count -eq 0) {
         if ($client.Required) {
             ReqOk "  [$($client.Id)] ${label}: $($deployedNames.Count)/$expectedSkillCount+ skills (all expected names present)"
@@ -336,7 +342,10 @@ $superpowersSkills = @(
     "verification-before-completion", "writing-plans", "writing-skills"
 )
 foreach ($skill in $superpowersSkills) {
-    if (Test-Path "$HomeDir\.claude\skills\$skill") {
+    # Also counts the copy a Claude plugin ships (install.yaml claude_skills_off: drops the link then).
+    $inPlugin = Get-ChildItem "$HomeDir\.claude\plugins" -Recurse -Depth 6 -Filter SKILL.md -ErrorAction SilentlyContinue |
+        Where-Object { $_.Directory.Name -eq $skill -and $_.Directory.Parent.Name -eq 'skills' } | Select-Object -First 1
+    if ((Test-Path "$HomeDir\.claude\skills\$skill") -or $inPlugin) {
         $actual++
     }
 }
