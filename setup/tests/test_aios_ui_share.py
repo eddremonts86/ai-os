@@ -446,6 +446,36 @@ class InitTests(unittest.TestCase):
             self.assertEqual(cmd[cmd.index("shadcn@" + registry.SHADCN_VERSION) + 1:][:5], ["init", str(base.resolve()), "-t", "vite", "-y"])
             self.assertEqual(cmd[cmd.index("--name") + 1], "fresh")
 
+    def created_by(self, d, *answers):
+        """A Calls whose first command creates the project, as the shadcn CLI does."""
+        calls = Calls([(0, "", ""), *answers])
+
+        def run(cmd, **kw):
+            if not calls.cmds:
+                Path(d, "fresh/src").mkdir(parents=True)
+                Path(d, "fresh/src/index.css").write_text(sheet(), encoding="utf-8")
+            return calls(cmd, **kw)
+        return calls, run
+
+    def test_init_moves_the_new_project_to_the_pinned_vite_plus(self):
+        with tempfile.TemporaryDirectory() as d:
+            calls, run = self.created_by(d)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(registry.init_project(self.base_item(d), "fresh", d, run=run, scopes=self.OK), 0)
+            cmd = calls.cmds[1]
+            at = cmd.index(f"--package=vite-plus@{registry.VITE_PLUS_VERSION}")
+            self.assertEqual(cmd[at + 1:], ["vp", "migrate", "--no-interactive", "--no-hooks", "--no-agent", "--no-editor"])
+
+    def test_a_failed_move_to_vite_plus_is_reported_and_is_not_a_success(self):
+        for answer, code in (((1, "", "migration broke"), 1), ((1, "", "npm error code ENOTFOUND"), 2)):
+            with tempfile.TemporaryDirectory() as d:
+                _, run = self.created_by(d, answer)
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(registry.init_project(self.base_item(d), "fresh", d, run=run, scopes=self.OK), code)
+                self.assertIn("still on plain Vite", err.getvalue())
+                self.assertTrue(Path(d, "fresh").is_dir())
+
     def test_init_with_a_relative_folder_passes_an_absolute_cwd(self):
         with tempfile.TemporaryDirectory() as d:
             base, calls, here = self.base_item(d), Calls(), os.getcwd()
@@ -502,6 +532,8 @@ class FakeShadcn:
         self.items, self.cmds, self.on_init = items, [], on_init
 
     def __call__(self, cmd, **kw):
+        if f"--package=vite-plus@{registry.VITE_PLUS_VERSION}" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, "", "")
         self.cmds.append(cmd)
         args = cmd[cmd.index("shadcn@" + registry.SHADCN_VERSION) + 1:]
         if args[0] == "view":
@@ -782,6 +814,11 @@ class SourceTests(unittest.TestCase):
 
     def test_the_pinned_version_is_a_plain_semver(self):
         self.assertRegex(registry.SHADCN_VERSION, r"^\d+\.\d+\.\d+$")
+        self.assertRegex(registry.VITE_PLUS_VERSION, r"^\d+\.\d+\.\d+$")
+
+    def test_the_documented_vite_plus_version_is_the_pinned_one(self):
+        text = (ROOT / "workflows/coding.md").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"vite-plus@(\S+)", text)), {registry.VITE_PLUS_VERSION})
 
 
 @unittest.skipUnless(os.environ.get("AIOS_SHADCN_TESTS") == "1", "set AIOS_SHADCN_TESTS=1 (needs network and node)")
@@ -833,7 +870,23 @@ class RealCliTests(unittest.TestCase):
         blocks = tk.parse_css((fresh / "src/index.css").read_text(encoding="utf-8"))
         self.assertEqual(blocks[":root"]["--primary"], COLORS["--primary"])
         self.assertTrue((fresh / "DESIGN.md").is_file())
-        self.assertEqual(json.loads((fresh / registry.LOCK).read_text(encoding="utf-8"))["name"], "acme-tokens")
+        lock = json.loads((fresh / registry.LOCK).read_text(encoding="utf-8"))
+        self.assertEqual(lock["name"], "acme-tokens")
+
+    def test_a_new_project_is_on_vite_plus_and_builds(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = registry.init_project(self.producer / "registry/dist/acme-base.json", "vplus", self.tmp,
+                                         scopes=lambda path: ({"personal"}, "personal"))
+        self.assertEqual(code, 0)
+        proj = self.tmp / "vplus"
+        package = json.loads((proj / "package.json").read_text(encoding="utf-8"))
+        deps = {**package["dependencies"], **package["devDependencies"]}
+        self.assertIn("vite-plus", deps)
+        self.assertEqual([n for n in deps if re.search(r"eslint|prettier|^vitest$", n)], [])
+        vp = registry._runner(str(proj / "node_modules/.bin/vp"), os.name == "nt")
+        for args in (["check", "--fix"], ["build"]):
+            done = subprocess.run([vp, *args], cwd=proj, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            self.assertEqual(done.returncode, 0, f"vp {args}: {done.stdout}\n{done.stderr}")
 
     def test_update_reports_then_overwrites_a_local_edit_and_keeps_designmd_lines(self):
         ok = lambda path: ({"personal"}, "personal")

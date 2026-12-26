@@ -310,5 +310,42 @@
     "expect": [
       "ui-sdk"
     ]
+  },
+  {
+    "prompt": "extract the tables from this pdf and fill in the form",
+    "expect": [
+      "aios-pdf"
+    ]
+  },
+  {
+    "prompt": "check our GitHub Actions workflows for pwn requests and expression injection",
+    "expect": [
+      "gha-security-review"
+    ]
+  },
+  {
+    "prompt": "add structured logging, metrics and tracing to this service and alert on errors",
+    "expect": [
+      "observability-and-instrumentation"
+    ]
+  },
+  {
+    "prompt": "grill me on this plan and stress-test my decision",
+    "expect": [
+      "grilling"
+    ]
+  },
+  {
+    "prompt": "define the domain terminology in a glossary",
+    "expect": [
+      "domain-modeling"
+    ]
+  },
+  {
+    "prompt": "drive a real browser with playwright, fill the form and take a screenshot",
+    "expect": [
+      "playwright-cli",
+      "webapp-testing"
+    ]
   }
 ]

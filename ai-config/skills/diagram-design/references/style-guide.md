@@ -1,19 +1,10 @@
 # Style Guide
 
-**The single source of truth for colors, typography, and tokens.** Every diagram draws from this — not from hex values inlined in other reference files. If you want to change the visual skin of Schematic, change this file.
+**The single source of truth for colors, typography, and tokens.** Every diagram draws from this — not from hex values inlined in other reference files. If you want to change the visual skin of Diagram Design, change this file.
 
-**AI-OS local skin (onboarded 2026-08-13).** This file is a deliberate local delta over
-upstream `diagram-design` — the shipped default skin (white-smoke / atomic-tangerine) has
-been replaced by the AI-OS brand palette extracted from `site/index.html`. See
-[`../VENDORED_FROM.md`](../VENDORED_FROM.md) before refreshing from upstream: a naive
-overwrite of this file silently reverts every diagram to the generic default skin.
+**This is the AI-OS skin** (see [`../VENDORED_FROM.md`](../VENDORED_FROM.md)): near-black paper, ink-white text, one acid accent, cyan links. It is **dark first**: use the dark column unless the diagram is for print or a light page. Never edit it for one project; the canonical source is `context/global/06_brand.md` in the AI-OS repo.
 
-The skin is **dark-first**, matching the AI-OS site. `template-dark.html` is the default
-variant for AI-OS diagrams; the light variant is the secondary register for print and
-light-background docs.
-
-Canonical brand source: [`context/global/06_brand.md`](../../../../context/global/06_brand.md) in the AI-OS
-repo. If the brand changes, change that file first, then propagate here.
+To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
 ---
 
@@ -21,69 +12,55 @@ repo. If the brand changes, change that file first, then propagate here.
 
 ### Semantic roles
 
-Every token is referred to by **semantic role**, not by its hex value. Type references (`type-*.md`) and SKILL.md say `accent`, not `#b3ee55`.
+Every token is referred to by **semantic role**, not by its hex value. Type references (`type-*.md`) and SKILL.md say `accent`, not `#4f7800`.
 
-**Dark is the default register.** Pick the dark column unless the diagram is bound for print
-or a light-background document.
-
-| Role | Purpose | AI-OS (dark, default) | AI-OS (light) |
+| Role | Purpose | Default (light) | Default (dark) |
 |---|---|---|---|
-| `paper` | Page background, default node fill | `#08090e` (void) | `#f4f5f9` (ink-white) |
-| `paper-2` | Diagram container bg, secondary fill | `#0f1119` (panel) | `#e9eaf1` |
-| `ink` | Primary text, primary stroke | `#f4f5f9` (ink-white) | `#08090e` (void) |
-| `muted` | Secondary text, default arrow stroke | `#a2a4ae` | `#53555d` |
-| `soft` | Sublabels, boundary labels | `#7d8089` | `#61636b` |
-| `rule` | Hairline borders | `rgba(244,245,249,0.12)` | `rgba(8,9,14,0.12)` |
-| `rule-solid` | Stronger borders, baselines | `#2b2d38` (line) | `#c9cbd6` |
-| `accent` | Focal / 1–2 max per diagram | `#b3ee55` (acid) | `#4f7800` (acid, darkened) |
-| `accent-tint` | Fill for accent-bordered boxes | `rgba(179,238,85,0.12)` | `rgba(179,238,85,0.22)` |
-| `link` | HTTP/API calls, external arrows | `#3bdfef` (cyan) | `#007583` (cyan, darkened) |
+| `paper` | Page background, default node fill | `#f4f5f9` (ink-white) | `#08090e` (void) |
+| `paper-2` | Diagram container bg, secondary fill | `#e9eaf1` | `#0f1119` |
+| `ink` | Primary text, primary stroke | `#08090e` (void) | `#f4f5f9` (ink-white) |
+| `ink-strong` | High-contrast text on warm accent fills | `#111111` | `#111111` |
+| `muted` | Secondary text, default arrow stroke | `#53555d` | `#a2a4ae` |
+| `soft` | Sublabels, boundary labels | `#61636b` | `#7d8089` |
+| `rule` | Hairline borders | `rgba(8,9,14,0.12)` | `rgba(244,245,249,0.12)` |
+| `rule-solid` | Stronger borders, baselines | `#c9cbd6` | `rgba(201,203,214,0.25)` |
+| `accent` | Focal / 1–2 max per diagram | `#4f7800` (acid, darkened) | `#b3ee55` |
+| `accent-tint` | Fill for accent-bordered boxes | `rgba(179,238,85,0.22)` | `rgba(179,238,85,0.12)` |
+| `link` | HTTP/API calls, external arrows | `#007583` | `#3bdfef` |
 
-> **Brand palette source:** extracted from the AI-OS site (`site/index.html`), whose palette is
-> authored in oklch. Brand colors: `void oklch(0.14 0.012 275)`, `panel oklch(0.18 0.016 275)`,
-> `ink oklch(0.97 0.006 275)`, `muted oklch(0.72 0.014 275)`, `faint oklch(0.56 0.014 275)`,
-> `line oklch(0.30 0.02 275)`, `acid oklch(0.88 0.19 128)`, `plasma oklch(0.70 0.24 349)`,
-> `cyan oklch(0.83 0.13 205)`, `amber oklch(0.83 0.16 78)`. Hex values above are the sRGB
-> conversions, so the tokens survive in SVG (which has no oklch support in older renderers).
+> **Brand palette source:** `context/global/06_brand.md`. The light `accent` and `link` are darker members of the acid and cyan families, because the bright values are unreadable on light paper; bright acid survives there only as `accent-tint`. `soft` and the light values are derived to pass the contrast contract below, and `series-4` is a derived violet because the brand names four non-accent hues and radar needs five.
 
-> **Two derived values, and why.** (1) `soft` in dark is `oklch(0.60 …)`, not the site's
-> `faint oklch(0.56 …)` — faint measures 4.27:1 on `paper`, which fails AA for the 9px
-> sublabel text this role carries. (2) The light-mode `accent` and `link` are darkened
-> members of the same hue families: acid at `L 0.88` measures 1.3:1 on light paper and is
-> unusable as a stroke or label there. Bright acid survives in light mode only as
-> `accent-tint` fill.
+### Contrast contract
 
-> **Contrast, verified.** Every role above was checked against its own `paper` with the WCAG 2.x
-> formula: dark — ink 18.26:1, muted 8.01:1, soft 5.04:1, accent 14.47:1, link 12.30:1;
-> light — ink 18.26:1, muted 6.82:1, soft 5.50:1, accent 4.80:1, link 4.98:1. All text roles
-> clear 4.5:1. Re-verify with the same method if you touch a value.
+Every token must clear the threshold for each role it plays, against the background it actually sits on, in both skins. `scripts/verify-contrast.py` computes the WCAG 2.x ratio for every row above against the `paper` of its skin (`ink-strong` against the 0.85 `accent` fill it labels) and fails CI when one falls short.
 
-> **Note:** The pre-baked example HTML files in `assets/` ship with upstream's skin, not this
-> one. They are reference geometry, not brand samples — do not copy their hex values. New
-> diagrams the skill produces use the tokens above.
+| Use | Minimum vs. its actual background |
+|---|---|
+| Regular text, including any `soft`, `link`, or `accent` used as text | 4.5:1 |
+| Large text (24px+, or 18.7px+ at weight 600+) | 3:1 |
+| Essential non-text marks: lines, arrows, borders, focus outlines, data points | 3:1 against the adjacent color |
+| Decorative rules and translucent tints (`rule`, `rule-solid`, `paper-2`, `accent-tint`, fills at opacity) | No minimum, but never the only carrier of meaning |
 
-### Inversion rule (dark → light)
+- **A token used in several roles must pass each one.** `accent` is a stroke in one place and a label in another, so it is held to 4.5:1, not the 3:1 its strokes alone would need. Don't assume a token is non-text because it usually is.
+- **Translucent colors are composited first.** An `rgba()` fill or stroke is blended over `paper` before its ratio is measured. A value that clears the bar at full strength can fail at 0.5 opacity.
+- **Surfaces other than `paper` cost contrast.** Inside an `accent-tint` box or on `paper-2` every ratio drops. Measure text placed there against that surface, not against `paper`.
+- **Current values:** dark `ink` 18.26:1, `muted` 8.01:1, `soft` 5.04:1, `accent` 14.47:1, `link` 12.30:1 on `#08090e`; light `ink` 18.26:1, `muted` 6.82:1, `soft` 5.50:1, `accent` 4.80:1, `link` 4.98:1 on `#f4f5f9`.
 
-Any `rgba(244,245,249, X)` in dark becomes `rgba(8,9,14, X)` in light. Same opacities, RGB
-flipped. `accent` and `link` do **not** invert by opacity — they swap to their darkened
-light-mode members named in the table above.
+### Inversion rule (light → dark)
+
+Any `rgba(8,9,14,X)` in light becomes `rgba(244,245,249,X)` in dark. Same opacities, RGB flipped. The accent gets a slight hue-shift brighter to read on dark paper.
 
 ### Series palette (multi-series chart types only)
 
 A small set of desaturated, editorial-tone colors for chart types that genuinely need to distinguish multiple overlapping entities (currently: **radar**). The "1-focal" rule still holds — `accent` is reserved for the focal series; the palette below covers the rest.
 
-| Token | Dark (default) | Light | Notes |
+| Token | Light | Dark | Notes |
 |---|---|---|---|
-| `series-1` | `#3bdfef` (cyan) | `#008493` | Non-focal series |
-| `series-2` | `#ff49b6` (plasma) | `#ad1275` | Non-focal series |
-| `series-3` | `#ffb831` (amber) | `#9d6400` | Non-focal series |
-| `series-4` | `#b093e5` (violet) | `#714ca6` | Non-focal series — derived, not a site color |
-| `series-5` | `#a2a4ae` (slate) | `#61636b` | Non-focal series |
-
-All ten values clear 3:1 against their own `paper` (dark 6.52–12.30:1, light 4.08–6.18:1).
-`series-1..3` and `series-5` come straight from the site palette; `series-4` is a derived
-violet at `oklch(0.72 0.12 300)` / `oklch(0.50 0.14 300)` because the brand names only four
-non-accent hues and radar needs five.
+| `series-1` | `#008493` | `#3bdfef` | Non-focal series |
+| `series-2` | `#ad1275` | `#ff49b6` | Non-focal series |
+| `series-3` | `#9d6400` | `#ffb831` | Non-focal series |
+| `series-4` | `#714ca6` | `#b093e5` | Non-focal series |
+| `series-5` | `#61636b` | `#a2a4ae` | Non-focal series |
 
 Fills sit at `0.18` opacity light, `0.22` dark; strokes use the full color. **Don't backfill these tokens to non-chart types** — architecture, swimlane, etc. continue to use muted-ink variants. The series palette is opt-in for diagrams where overlapping shapes demand distinguishable color, not a license to add color elsewhere.
 
@@ -97,7 +74,7 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 | `terminal-paper` | `#141414` | Window body, node fill |
 | `terminal-bar` | `#1b1b1b` | Titlebar strip |
 | `terminal-border` | `#2b2b2b` | Window border, hairlines |
-| `terminal-ink` | `#f5f5f5` | Primary text, primary stroke (same white-smoke as default `ink`) |
+| `terminal-ink` | `#f4f5f9` | Primary text, primary stroke (same white-smoke as default `ink`) |
 | `terminal-muted` | `#9a9a9a` | Secondary text, sublabels, ring stroke |
 | `terminal-soft` | `#5c5c5c` | Tertiary — inactive dots, spokes |
 | `terminal-accent` | `#ff5a36` | The one accent — focal station, prompt sign, active dot |
@@ -121,22 +98,87 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 ### Font stack
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
 ```
 
-Fallback stacks, matching the site: `"Space Grotesk", system-ui, sans-serif` and
-`"JetBrains Mono", ui-monospace, monospace`.
+### Font source
 
-**Load-bearing rule:** Mono is for *technical* content (ports, commands, URLs, field types).
-Names go in Space Grotesk. Page title is Instrument Serif. Italic Instrument Serif is
-reserved for annotation callouts (see [primitive-annotation.md](primitive-annotation.md)).
+The font source decides whether a diagram makes any network request. It is a skin setting, so a saved profile carries it too.
 
-> **Deliberate override of upstream's "never JetBrains Mono" rule.** Upstream bans JetBrains
-> Mono as a generic "dev font" reflex. Here it is the *brand* mono — the AI-OS site ships
-> Space Grotesk + JetBrains Mono and nothing else — so brand fidelity wins. The rule it was
-> protecting still holds: mono is scoped to technical content, never used as a blanket face.
-> The brand ships no serif, so Instrument Serif is retained for `title` and `callout` per the
-> three-family constraint below.
+Font source: `web`
+
+| Value | What ships | Network |
+|---|---|---|
+| `web` (default) | The Google Fonts `<link>` above; text renders in Instrument Serif, Space Grotesk, and JetBrains Mono | One stylesheet request to `fonts.googleapis.com`, plus the font files |
+| `system` | No font `<link>`; every family stack falls through to the platform's own serif, sans, and monospace faces | None |
+
+Use `system` when the user asks for offline output, system fonts, or no Google Fonts, or when this line says `system`. In `system` mode:
+
+- Omit the font `<link>` (and the export `@import`) entirely. Keep every `font-family` stack as written: each one already ends in a generic family (`serif`, `system-ui, sans-serif`, `ui-monospace, monospace`), so a viewer who has Space Grotesk installed still gets it and everyone else gets their system face.
+- Fallback faces have different metrics from Space Grotesk, so keep the 8px label padding intact rather than trimming boxes to the Space Grotesk measurement.
+- Export with `python3 scripts/export_svg.py <file> --system-fonts`, and verify with `python3 scripts/self_check.py --offline <file>`, which fails if the Google Fonts link is still present.
+
+The render linter's default run (`lint-render.py` with network blocked) measures exactly this fallback rendering, so every shipped template and example is already checked in system-font mode.
+
+To keep the editorial faces with no network at all, install Instrument Serif, Space Grotesk, and JetBrains Mono locally (all three are SIL Open Font License) and use `system`: the stacks resolve to the installed faces first.
+
+### Korean labels
+
+Space Grotesk and Instrument Serif carry no Hangul. A Korean `<text>` element extends its own family — never swap the skin:
+
+```svg
+<text font-family="'Space Grotesk', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결제 서비스</text>
+```
+
+Both Noto faces ship in the font link above, so the web font resolves before any locally installed one and the same file renders identically on macOS, Windows, and a reviewer's browser. The local families follow it for offline viewing. Page titles need the serif equivalent — `'Instrument Serif', 'Noto Serif KR', serif` — or a mixed Latin/Korean title resolves Hangul through the platform's generic serif and the two halves disagree. Google's `css2` endpoint slices Korean by unicode-range, so a diagram with a handful of Korean labels downloads only the slices it touches. The four templates carry both faces because a new diagram may contain Hangul; the shipped Latin-only examples keep the shorter link, since a file with no Hangul has nothing to resolve.
+
+**Width budget.** Measure per character, not per script: **every Unicode wide or full-width character costs 1em, every other character costs its face's Latin advance** (0.60em sans, 0.62em mono), and nonspacing/enclosing marks cost nothing. Sum over the string and multiply by the font size for the text width, then add padding and round the box up to the next multiple of 4. `verify-treemap.py` enforces exactly this text width for treemap cell labels. The skill's `scripts/self_check.py` applies the same width, plus any letter-spacing, to text inside a visible box of any type, and fails a label that runs more than 0.3em past the box edge. It also checks free-standing and paper-masked labels against node boxes and same-line siblings; padding and rounding stay yours to hold.
+
+Counting by script is the trap. `주문 v2.1` is two full-width syllables and five narrow characters; a formula that tallies Hangul, Latin letters, and spaces silently drops `2`, `.`, and `1` and sizes the box for four of its seven characters. Every rendered character costs something — measure per character, never per script.
+
+Three rules follow from Hangul metrics:
+
+- **Sublabels stay Latin.** Ports, protocols, field types, and URLs are Latin anyway — keep `JetBrains Mono` there and don't translate them. Hangul in a 9px mono sublabel is unreadable and has no mono face to fall back to.
+- **Floor of 12px.** Hangul goes muddy below 12px. If a Korean name doesn't fit at 12px, cut the name — don't shrink the type.
+- **Arrow labels, eyebrows, and legend text switch register.** Those slots are 7–8px JetBrains Mono, uppercase and tracked, which Hangul has neither a face nor legibility for. A Korean label in one of those slots becomes 12px sans at weight 500 with no tracking and no uppercase transform, and its mask rect grows to match (16px tall, width from the budget above, still rounded to a multiple of 4). Latin labels in the same diagram keep the mono treatment.
+
+**Load-bearing rule:** Mono is for *technical* content (ports, commands, URLs, field types). Names go in Space Grotesk sans. Page title is Instrument Serif (except for a user-requested all-sans brand match; see [§ Constraints](#constraints-dont-break-these)). Italic Instrument Serif is reserved for annotation callouts (see [primitive-annotation.md](primitive-annotation.md)); the same exception applies to both roles. Never use mono as a blanket "dev" font.
+
+### Traditional Chinese labels
+
+Space Grotesk and Instrument Serif carry no Han. A Traditional Chinese `<text>` element extends its own family — never swap the skin:
+
+```svg
+<text font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">請求項比對</text>
+```
+
+Both Noto TC faces ship in the font link above, so the web font resolves before any locally installed one and the same file renders identically on macOS, Windows, and a reviewer's browser. The local families follow it for offline viewing. Page titles need the serif equivalent — `'Instrument Serif', 'Noto Serif TC', serif` — or a mixed Latin/Han title resolves Han through the platform's generic serif and the two halves disagree. Google's `css2` endpoint slices Chinese by unicode-range, so a diagram with a handful of Chinese labels downloads only the slices it touches.
+
+**Width budget.** The per-character contract above is unchanged: every Unicode wide or full-width character costs 1em, every other character costs its face's Latin advance, and nonspacing marks cost nothing. Full-width punctuation — `（）「」，。：` — is wide and costs 1em as well, which is the part most often dropped.
+
+Counting by script is the trap. `請求項 v2.1` is three full-width characters and five narrow ones; a formula that tallies Han and Latin letters silently drops `2`, `.`, and `1` and sizes the box for six of its nine characters.
+
+Three rules follow from Han metrics, mirroring the Hangul ones:
+
+- **Sublabels stay Latin.** Ports, protocols, field types, and URLs are Latin anyway — keep `JetBrains Mono` there and don't translate them. Han in a 9px mono sublabel is unreadable and has no mono face to fall back to. A sublabel that is prose rather than a value may be Chinese, but it then switches register by the third rule below.
+- **Floor of 12px.** Han packs more strokes than Hangul into the same em box, so the 12px floor binds at least as hard here. If a Chinese name doesn't fit at 12px, cut the name — don't shrink the type.
+- **Arrow labels, eyebrows, and legend text switch register.** Those slots are 7–8px JetBrains Mono, uppercase and tracked, which Han has neither a face nor legibility for. A Chinese label in one of those slots becomes 12px sans at weight 500 with no tracking and no uppercase transform, and its mask rect grows to match (16px tall, width from the budget above, still rounded to a multiple of 4). Latin labels in the same diagram keep the mono treatment.
+
+Simplified Chinese takes the same three rules with the Simplified stack (`'Noto Sans SC'`, `'PingFang SC'`, `'Microsoft YaHei'`). That face does not ship in the link, so Simplified labels still resolve through whatever the viewer has locally.
+
+### Cyrillic labels
+
+JetBrains Mono ships Cyrillic and Space Grotesk does not, so names extend the family (`'Space Grotesk', 'Noto Sans', sans-serif`) while sublabels, arrow labels, eyebrows, and legend text in Bulgarian, Russian, Ukrainian, or Serbian keep the Latin treatment: same faces, sizes, tracking, and uppercase. There is no register switch: Hangul and Han switch register because JetBrains Mono has no face for them, and JetBrains Mono does cover Cyrillic.
+
+Instrument Serif carries no Cyrillic. A page title extends its family — `'Instrument Serif', 'Noto Serif', serif` — or a mixed Latin/Cyrillic title resolves Cyrillic through whatever face comes next and the two halves disagree. Noto Serif ships in the font link above, upright and italic, so an italic callout in Cyrillic takes the same stack.
+
+**Noto Serif goes ahead of the CJK serifs.** When a stack also lists `'Noto Serif KR'` or `'Noto Serif TC'`, put `'Noto Serif'` ahead of them. Google Fonts slices Cyrillic into those faces as well, so a stack that reaches a CJK face first draws its Cyrillic from it. That is why the templates put `'Noto Serif'` between `'Instrument Serif'` and `'Noto Serif KR'`; Noto Serif has no Hangul or Han, so Korean and Chinese titles pass straight through it.
+
+**Width budget.** The per-character contract above is unchanged: every character costs its face's Latin advance (0.60em sans, 0.62em mono). It fits JetBrains Mono exactly and Space Grotesk sans only on average. JetBrains Mono is monospaced: a Cyrillic glyph advances exactly as far as a Latin one, so sublabels, arrow labels, eyebrows, legend text, and their mask rects are sized as for Latin. Space Grotesk sans is not. Its wide Cyrillic letters, capitals and lowercase alike (such as `Ж Ш Щ Ю Ы`, `ж ш щ ы ю`), run well past the 0.60em average: `Шкаф ODF-2` at 12px is budgeted at 72px and draws at about 76. Rounding the box up to a multiple of 4 recovers at most 3px, so it is not the remedy. Leave the overshoot in the box padding and measure a Cyrillic sans name in the browser — `verify-treemap.py` holds the budget, not the drawn width, so it will not catch the overshoot.
+
+Counting by script is still the trap. `Шкаф ODF-2` is four Cyrillic letters, a space, three Latin letters, a hyphen, and a digit; a formula that tallies Cyrillic letters, Latin letters, and spaces silently drops `-` and `2` and sizes the box for eight of its ten characters.
+
+**Preserve printed labels.** A label the reader matches against a physical thing — a cabinet, a splice closure, a port map — carries the exact printed string. Don't transliterate it and don't re-case it; if one has to sit in an uppercase slot such as an eyebrow, drop the transform for that label rather than re-case the printed string. `Шкаф ODF-2` stays `Шкаф ODF-2`, not `Shkaf ODF-2`.
 
 ---
 
@@ -161,7 +203,7 @@ Semantic role combinations — reference these by name in type specs.
 | Type | Fill | Stroke |
 |---|---|---|
 | `focal` (1–2 max) | `accent-tint` | `accent` |
-| `backend` | `paper-2` | `ink` |
+| `backend` | `#ffffff` (white) | `ink` |
 | `store` | `ink @ 0.05` | `muted` |
 | `external` | `ink @ 0.03` | `ink @ 0.30` |
 | `input` | `muted @ 0.10` | `soft` |
@@ -172,32 +214,19 @@ Semantic role combinations — reference these by name in type specs.
 
 ## Customizing the skin
 
-**Inside AI-OS, do not run onboarding against this file for a one-off project.** This skill is
-a symlink into the AI-OS repo, shared by every project and every CLI — rewriting the tables
-above changes the skin globally and shows up as a dirty diff in the AI-OS repo. See
-[`SKILL.md` §0](../SKILL.md) for the AI-OS-specific gate.
+Four options:
 
-- **Changing the AI-OS brand** → edit [`context/global/06_brand.md`](../../../../context/global/06_brand.md)
-  first, then propagate the semantic roles here in the same commit.
-- **One project needs a different brand** (client work) → create
-  `.ai-os/brand-tokens.md` in that project's root, mapping the same semantic roles. The skill
-  reads it as an override for that project only and leaves this file untouched.
-- **Brand handoff / design-token JSON** → map it into `.ai-os/brand-tokens.md`, not here.
+1. **Run onboarding** — see [`onboarding.md`](onboarding.md). Drop a URL; the skill extracts the palette + fonts and rewrites this file.
+2. **Edit by hand** — change the hex values in the tables above. Run the pre-output taste gate afterward to verify the accent still reads as "focal" against the new paper color.
+3. **Brand handoff** — map your design-token JSON to the semantic roles and typography above. Follow the [manual onboarding flow](onboarding.md#the-flow-all-methods) to check the values, preview the diff, and apply the approved values to the existing rows.
+4. **Client profiles** — save and switch named skins, or bind one to a project, using [`profiles.md`](profiles.md). Shipped presets `blueprint`, `mono-print`, and `graphite` load the same way.
 
 ### Constraints (don't break these)
 
-- **Contrast**: `ink` must hit WCAG AA on `paper`. `muted` and `soft` must hit AA too — both
-  carry 9–11px text. Verify with the WCAG 2.x ratio, don't eyeball it.
-- **One accent**: `accent` is acid green and nothing else. `plasma`, `cyan`, and `amber` exist
-  in the brand but are **not** second accents — `cyan` is scoped to the `link` role, and
-  plasma/amber only appear in the multi-series chart palette.
-- **No rainbow palette**: the brand ships 10 colors; a diagram uses 3 (paper, ink, accent).
-  The rest become `muted`/`soft` variants.
-- **Serif + sans + mono**: three families, not more. The AI-OS brand ships no serif, so
-  Instrument Serif is retained for `title` and `callout` — the register contrast is
-  load-bearing.
-- **Paper is cool near-black, not pure black**: `#08090e` carries a hint of blue-violet
-  (hue 275) that the whole palette shares. Pure `#000` breaks the family and kills the acid.
-  In the light register, `#f4f5f9` for the same reason — never pure white.
+- **Contrast**: every text token (`ink`, `muted`, `soft`, `link`, and `accent`) must clear 4.5:1 on `paper`, in both skins. See the [contrast contract](#contrast-contract); `scripts/verify-contrast.py` checks it.
+- **One accent**: pick one color for `accent`. Two accents erases the focal signal.
+- **No rainbow palette**: if your brand ships 8 colors, pick 3 (paper, ink, accent). The rest become `muted` variants.
+- **Font families**: use at most three families. For an all-sans brand, retain Instrument Serif for `title` and `callout` unless the user requested a brand match. For a requested match, use the brand's heading family for both roles, its body family for body labels, and one mono family for technical labels.
+- **Paper is warm-neutral, not pure white**: pure white turns the design sterile. Pick a cream, bone, or light grey with a hint of warmth.
 - **Dot pattern is optional, not default**: the 22×22 dot pattern is an opt-in "dotted paper" variant (good for long-form editorial hero diagrams). The default background is a clean `paper` fill, no pattern. When the pattern is enabled, it should sit at ~10% opacity of `ink` on `paper` — visible but quiet.
 - **Container is clean by default**: the diagram sits directly on the page paper, no secondary container background or border. A framed variant (`paper-2` bg + `rule` border + 8px radius + padding) is available as an opt-in for card-heavy layouts, but don't reach for it by default — the extra chrome fights the figure.

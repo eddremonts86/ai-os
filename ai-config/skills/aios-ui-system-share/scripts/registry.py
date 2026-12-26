@@ -4,14 +4,15 @@
   registry.py publish [dir] --name N --scope S [--version V]     tokens.py check, build, validate, shadcn build
   registry.py install <address> [dir]                             guards, shadcn add, check, lock file
   registry.py update [dir] [--ref REF] [--yes]                    lists local edits and upstream changes first
-  registry.py init <address of the base item> <name> [dir]        a new Vite project with the system (shadcn init)
+  registry.py init <address of the base item> <name> [dir]        a new Vite+ project with the system (shadcn init, vp migrate)
 
 An address is the local path of a built `<name>-tokens.json` (`<name>-base.json` for init), or a GitHub registry item
 `owner/repo/<name>-tokens[#ref]` (`#ref` is a tag, branch or commit; none means the default branch). A private
 repository needs `gh auth login` or GH_TOKEN. `update --ref` moves a GitHub install to another ref.
 
 Standard library only, except that the scope guard reads AI-OS's scope config with PyYAML: run it with the AI-OS
-venv's python. The shadcn CLI is run at the pinned version SHADCN_VERSION (AIOS_SHADCN_VERSION overrides).
+venv's python. The shadcn CLI is run at the pinned version SHADCN_VERSION (AIOS_SHADCN_VERSION overrides),
+Vite+ at VITE_PLUS_VERSION (AIOS_VITE_PLUS_VERSION overrides).
 Exit codes: 0 done, 1 a check or the CLI failed, 2 the CLI cannot be reached, 3 stopped before changing anything
 (dirty tree, scope guard, or `update` waiting for --yes).
 """
@@ -27,6 +28,7 @@ import sys
 from pathlib import Path
 
 SHADCN_VERSION = "4.23.0"  # the version the placement rules below were measured on (2026-11-24)
+VITE_PLUS_VERSION = "1.12.0"  # the version `init` was measured on (2026-12-26)
 LOCK = "ds-registry.lock.json"
 BUILT = "registry/dist"  # not public/: a Vite app ships public/ in dist, and the registry is not part of the app
 # Each part starts with a letter or digit: an address never begins with `-` (the CLI would read it as an option) and
@@ -286,33 +288,46 @@ def cmd_unsafe(args, windows):
     return next((a for a in args if windows and CMD_META.search(str(a))), None)
 
 
-def run_shadcn(args, cwd, run=subprocess.run, env=None, check=True):
-    """Run `shadcn@<pinned> args` in cwd through pnpm dlx or npx. Exit 2 when the CLI cannot be reached or the version
-    does not exist, 1 when it fails (check=False returns that failed run instead, for probes)."""
+def _run_tool(tool, version, spec, args, cwd, run, check):
+    """Run a package's CLI in cwd through pnpm dlx or npx. Exit 2 when it cannot be reached or the version does not
+    exist, 1 when it fails (check=False returns that failed run instead, for probes)."""
     if bad := cmd_unsafe(args, os.name == "nt"):
-        _stop(f"refusing to pass {bad!r} to the shadcn CLI: it contains a character cmd.exe would interpret", 3)
-    lookup = os.environ if env is None else env
-    version = lookup.get("AIOS_SHADCN_VERSION") or SHADCN_VERSION
+        _stop(f"refusing to pass {bad!r} to the {tool} CLI: it contains a character cmd.exe would interpret", 3)
     pm = ["pnpm", "dlx"] if (Path(cwd) / "pnpm-lock.yaml").is_file() else ["npx", "--yes"]
     pm[0] = _runner(pm[0], os.name == "nt")
-    cmd = [*pm, f"shadcn@{version}", *args]
+    cmd = [*pm, *spec, *args]
     try:
         done = run(cmd, cwd=str(cwd), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     except (OSError, subprocess.TimeoutExpired) as e:
-        print(f"shadcn {version} not reachable: {e}", file=sys.stderr)
+        print(f"{tool} {version} not reachable: {e}", file=sys.stderr)
         raise SystemExit(2)
     if done.returncode:
         text = f"{done.stdout}\n{done.stderr}".strip()
         if UNREACHABLE.search(text):
             lines = [ln for ln in text.splitlines() if UNREACHABLE.search(ln)]
             kind = "does not exist" if "No matching version" in text or "ETARGET" in text else "not reachable"
-            print(f"shadcn {version} {kind}: {(lines or text.splitlines() or ['no output'])[0].strip()}", file=sys.stderr)
+            print(f"{tool} {version} {kind}: {(lines or text.splitlines() or ['no output'])[0].strip()}", file=sys.stderr)
             raise SystemExit(2)
         if not check:
             return done
         print(text, file=sys.stderr)
         raise SystemExit(1)
     return done
+
+
+def run_shadcn(args, cwd, run=subprocess.run, env=None, check=True):
+    """Run `shadcn@<pinned> args` in cwd (see `_run_tool` for the exit codes)."""
+    version = (os.environ if env is None else env).get("AIOS_SHADCN_VERSION") or SHADCN_VERSION
+    return _run_tool("shadcn", version, [f"shadcn@{version}"], args, cwd, run, check)
+
+
+def to_vite_plus(project, run=subprocess.run, env=None):
+    """Move a project the shadcn CLI just created from Vite + ESLint + Prettier to Vite+: one dependency and one
+    config file, with the template's lint and format rules kept. Git hooks, agent files and editor files are left out:
+    AI-OS has its own."""
+    version = (os.environ if env is None else env).get("AIOS_VITE_PLUS_VERSION") or VITE_PLUS_VERSION
+    return _run_tool("vite-plus", version, [f"--package=vite-plus@{version}", "vp"],
+                     ["migrate", "--no-interactive", "--no-hooks", "--no-agent", "--no-editor"], project, run, True)
 
 
 # --- commands ---------------------------------------------------------------------------------------------------
@@ -458,7 +473,7 @@ def install(address, project=".", run=subprocess.run, scopes=None):
 
 
 def init_project(address, name, cwd=".", run=subprocess.run, scopes=None):
-    """A new Vite + shadcn project called `name` in `cwd`, from the system's base item, with the lock file `update`
+    """A new Vite+ and shadcn project called `name` in `cwd`, from the system's base item, with the lock file `update`
     needs (it points at the `<name>-tokens` item beside the base item, at the same ref)."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
         _stop(f"project name must be a lowercase slug, got {name!r}", 1)
@@ -472,6 +487,14 @@ def init_project(address, name, cwd=".", run=subprocess.run, scopes=None):
     if problem := scope_problem(item.get("meta", {}).get("scope"), here, known):
         _stop(problem)
     run_shadcn(["init", base, "-t", "vite", "-y", "--name", name, "--cwd", str(cwd)], cwd, run=run)
+    code = 0
+    if dest.is_dir():
+        try:
+            to_vite_plus(dest, run)  # before the lock file: it formats the stylesheet the lock is read from
+        except SystemExit as e:
+            code = e.code
+            print(f"{name}: created, but still on plain Vite; in {dest} run "
+                  f"`npx --package=vite-plus@{VITE_PLUS_VERSION} vp migrate --no-interactive --no-hooks`", file=sys.stderr)
     tokens_addr = sibling(base, "-base", "-tokens")
     sheet = tokens.find_stylesheet(dest) if dest.is_dir() else None
     if sheet and tokens_addr and item_exists(tokens_addr, dest, run):
@@ -479,7 +502,7 @@ def init_project(address, name, cwd=".", run=subprocess.run, scopes=None):
         lock = make_lock(fetch_item(tokens_addr, dest, run), css, tokens_addr)
         (dest / LOCK).write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
         print(f"{name}: created, lock file written; commit everything (the CLI adds its own files) before the first update")
-    return 0
+    return code
 
 
 def stale_design_notes(design_text, upstream):

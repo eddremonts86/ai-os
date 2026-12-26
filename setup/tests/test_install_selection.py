@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "setup/install-mac.sh"
 ONE_LINERS = ("warn", "profile_flag")  # `name() { ...; }` on one line
-FUNCS = ("profile_get", "load_profile_flags", "without_excluded")
+FUNCS = ("profile_get", "load_profile_flags", "without_excluded", "claude_skill_off")
 
 
 @unittest.skipIf(os.name == "nt" or not shutil.which("yq"), "macOS/Linux shell script; needs yq")
@@ -98,6 +98,30 @@ class InstallSelectionTests(unittest.TestCase):
         out = self.sh(body, "extras: true\nui_indexer: true\nfloorplan: true\nshell_theme: true\nskip: [memory]\n")
         self.assertEqual(out.strip(), "C= O= M=1 P= Y= H= X=1 U=1 L=1 S=1 F=0 T=0")
 
+    def test_claude_skills_off_drops_the_link_for_claude_only_and_full_ignores_it(self):
+        link = self.dir / "pdf"
+        own = self.dir / "own"
+        own.mkdir()
+        body = ("load_profile_flags; for c in claude codex; do for s in pdf spec; do "
+                f"claude_skill_off $c $s '{link}' && echo $c-$s; done; done; claude_skill_off claude pdf '{own}'; true")
+        profile = "claude_skills_off: [pdf]\n"
+        link.symlink_to(own)
+        self.assertEqual(self.sh(body, profile, {"AIOS_FULL": "1"}), "")
+        self.assertEqual(self.sh(body, ""), "")
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(self.sh(body, profile), "claude-pdf\n")
+        self.assertFalse(link.is_symlink())
+        self.assertTrue(own.is_dir(), "a real folder is the user's: never removed")
+
+    def test_claude_skills_off_applies_on_the_second_read_once_yq_is_there(self):
+        body = "PATH=/nonexistent load_profile_flags; load_profile_flags; echo $CLAUDE_SKILLS_OFF"
+        self.assertEqual(self.sh(body, "claude_skills_off: [pdf]\n"), "pdf\n")
+
+    def test_every_skill_link_step_honours_claude_skills_off(self):
+        text = SCRIPT.read_text(encoding="utf-8")
+        self.assertEqual(text.count('ln -sfn "$skill_dir" "$cli_dir/$name"'),
+                         text.count('claude_skill_off "$client_id" "$name" "$cli_dir/$name" && continue'))
+
     def test_an_unknown_skip_entry_is_reported(self):
         out = self.sh(self.show + " 2>&1", "skip: [memroy]\n")
         self.assertIn("unknown entry 'memroy'", out)
@@ -120,6 +144,11 @@ class WindowsInstallerSelectionTests(unittest.TestCase):
                        "Where-Object { $ExcludedPackages -notcontains $_ }", 'memory = @("SKIP_MEMORY")'):
             self.assertIn(needle, text)
 
+    def test_both_skill_link_steps_honour_claude_skills_off(self):
+        text = (ROOT / "setup/install-windows.ps1").read_text(encoding="utf-8-sig")
+        self.assertIn(".claude_skills_off // [] | .[]", text)
+        self.assertEqual(text.count("if (Test-ClaudeSkillOff $cliDir $skillDir.Name) { continue }"), 2)
+
     def test_liteparse_exclude_matches_bare_name_and_pin_and_never_aborts(self):
         text = (ROOT / "setup/install-windows.ps1").read_text(encoding="utf-8-sig")
         self.assertIn('$LiteparseExcluded = ($ExcludedPackages -contains "liteparse") -or ($ExcludedPackages -contains $LiteparsePin)', text)
@@ -135,6 +164,56 @@ class WindowsInstallerSelectionTests(unittest.TestCase):
             self.assertIn(needle, text)
         # the MCP generators only register ui-indexador while its service answers, so it must be up first
         self.assertLess(text.index("6b. ui-indexador ("), text.index("Log \"7. Configuring MCP servers"))
+
+
+@unittest.skipIf(os.name == "nt" or not shutil.which("yq"), "macOS/Linux shell script; needs yq")
+class VerifyClaudeSkillsOffTests(unittest.TestCase):
+    """verify.sh in a throwaway HOME, up to and including section 4 (the later ones do not read this key)."""
+
+    def verify(self, profile=None, plugin=False):
+        home = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, home, True)
+        skills = home / ".claude/skills"
+        skills.mkdir(parents=True)
+        for src in (ROOT / "ai-config/skills").iterdir():
+            if (src / "SKILL.md").is_file() and src.name != "brainstorming":
+                (skills / src.name).symlink_to(src)
+        if plugin:
+            d = home / ".claude/plugins/cache/market/superpowers/5.0.0/skills/brainstorming"
+            d.mkdir(parents=True)
+            (d / "SKILL.md").write_text("x", encoding="utf-8")
+        # verify.sh asks each CLI for its plugins; the real Hermes installs 400 MB into a new HOME and outlives the cleanup
+        fake = home / "bin"
+        fake.mkdir()
+        for cli in ("claude", "codex", "gemini", "hermes"):
+            (fake / cli).write_text("#!/bin/sh\n", encoding="utf-8")
+            (fake / cli).chmod(0o755)
+        path = home / "install.yaml"
+        if profile is not None:
+            path.write_text(profile, encoding="utf-8")
+        text = (ROOT / "setup/verify.sh").read_text(encoding="utf-8")
+        here = '$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)'
+        self.assertIn(here, text)
+        part = text[:text.index("# ─── 5. MCP servers")].replace(here, str(ROOT / "setup"))
+        # failed checks go to stderr
+        out = subprocess.run(["bash", "-c", part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120,
+                             env={**os.environ, "HOME": str(home), "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}",
+                                  "AIOS_INSTALL_PROFILE": str(path)}).stdout
+        self.assertFalse((home / ".hermes").exists(), "a real CLI ran in the throwaway HOME")
+        return out
+
+    def claude_line(self, out):
+        return next(line for line in out.splitlines() if "[claude] ~/.claude/skills" in line)
+
+    def test_without_a_profile_the_run_reaches_the_end_and_reports_the_missing_skill(self):
+        out = self.verify()
+        self.assertIn(" brainstorming ", self.claude_line(out).replace(":", " ") + " ")
+        self.assertIn("Only 13/14 superpowers", out)
+
+    def test_an_off_skill_a_plugin_ships_is_neither_missing_nor_a_lost_superpower(self):
+        out = self.verify("claude_skills_off: [brainstorming]\n", plugin=True)
+        self.assertNotIn("brainstorming", self.claude_line(out))
+        self.assertIn("14/14 superpowers skills OK", out)
 
 
 if __name__ == "__main__":

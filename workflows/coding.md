@@ -107,7 +107,8 @@ Anti-patterns to avoid:
 
 Apply the loaded skill's instructions. Common patterns:
 
-- TypeScript / JavaScript: `tsc --noEmit` for type check, `vitest` for tests, `eslint` for linting.
+- TypeScript / JavaScript on Vite+ (`vite-plus` in `package.json`): `vp check` for format, lint and types, `vp test run` for tests.
+- Other TypeScript / JavaScript: `tsc --noEmit` for type check, `vitest` for tests, `eslint` for linting.
 - Python: `mypy` for types, `pytest` for tests, `ruff` for linting.
 - Bash: `shellcheck` for linting, `bats` for tests.
 - PowerShell: `PSScriptAnalyzer` for linting, `Pester` for tests.
@@ -192,6 +193,28 @@ At the end of this workflow, you should have:
 - Spec archived (if the task had one).
 - A clean commit history.
 
+## Start a new app
+
+New web apps and TypeScript libraries use [Vite+](https://viteplus.dev): one `vite-plus` dependency and one
+`vite.config.ts` for the dev server, build, tests (Vitest), lint (Oxlint), format (Oxfmt) and type checks. Do not install
+Vite, Vitest, ESLint, Oxlint, Prettier, Husky or lint-staged next to it (a `"vite": "catalog:"` entry is Vite+'s own
+alias: keep it). It needs Node 22.18+, 24.11+ or 26+.
+
+| New | Command |
+|---|---|
+| React app | `pnpm create vite-plus@1.12.0 vite:application --directory <name> --no-interactive --no-hooks --no-agent --no-editor -- --template react-ts` |
+| Library or CLI | `pnpm create vite-plus@1.12.0 vite:library --directory <name> --no-interactive --no-hooks --no-agent --no-editor` |
+| React + shadcn with one of your design systems | `/aios-ui-system-share init` (Vite+ included) |
+| TanStack Start | `npx @tanstack/cli@0.73.6 create <name> --framework React --package-manager pnpm --non-interactive -y --no-toolchain`, then in the project the `vp migrate` command below |
+| Any other Vite-based starter (shadcn) | the starter's own command, then in the project `npx --package=vite-plus@1.12.0 vp migrate --no-interactive --no-hooks --no-agent --no-editor` |
+
+Then `pnpm exec vp check --fix`, `pnpm exec vp test run` (once there is a test) and `pnpm exec vp build`
+(a library: `vp pack`). Tests import from `vite-plus/test`. A Dockerfile that copies `package.json` and the lockfile
+before installing must copy `pnpm-workspace.yaml` too: the Vite+ version lives there.
+
+Not on Vite+: Next.js and Expo (their own toolchains), and Nuxt (its own Vite). Existing projects, `apps/site`
+included, keep their tools unless the user asks to migrate.
+
 ## Anti-patterns
 
 - ❌ Skipping the type check (TypeScript, Python) → runtime errors.
@@ -204,7 +227,12 @@ At the end of this workflow, you should have:
 ## Quick reference
 
 ```bash
-# Type check (TypeScript)
+# Vite+ project: format, lint and types; tests; build
+pnpm exec vp check
+pnpm exec vp test run
+pnpm exec vp build
+
+# Other projects: type check (TypeScript)
 npx tsc --noEmit
 
 # Tests (Vitest)

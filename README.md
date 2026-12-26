@@ -104,6 +104,7 @@ flowchart TD
 | --- | --- |
 | `ai-os install [--full\|--yes]` | Choose the AI CLIs, components and every package, then run the installer (`--full`: all of it) |
 | `ai-os health [--json\|--notify]` | 15 functional checks: graph, MCP, memory, tokens, CI, secrets, backups. Runs at 09:30 and 15:30 |
+| `ai-os maintain [--dry-run\|--install\|--status\|--uninstall]` | Twice-weekly upkeep (Monday and Thursday, 10:15): repairs skill links, installs missing or broken packages, checks the whole system and containers, reviews the security of skills, MCP servers, commands and installers. `--install --days tue,fri --at 09:00` moves it; `--install --update` also upgrades packages |
 | `ai-os backup …` | See [Backups](#1-backups--ai-os-backup) |
 | `ai-os secrets [audit\|check-push]` | See [Recovery key and secrets](#2-recovery-key-and-secrets) |
 | `ai-os memory …` | Memory stack: start, status, browse, reindex |
@@ -174,6 +175,7 @@ flowchart TD
 | `/aios-content` | Docs, ADRs, tutorials, release notes |
 | `/aios-loop` | A reusable loop (TASK, INSTRUCTIONS, PROGRESS) with blast-radius levels, for recurring work |
 | `/aios-memory` | Inspect or repair the memory stack (graphiti, Ollama, code indexers) |
+| `/aios-pdf` | Read, combine, fill, stamp or create PDF files: text, tables, page images, forms |
 | `/aios-pr-learnings` | Learn a repo's unwritten review rules from its PR comments, pre-review a diff against them |
 | `/aios-quickstart`, `/aios-karpathy` | Bootstrap or load AI-OS in a CLI |
 
@@ -325,7 +327,8 @@ There are **12 MCP servers (8 enabled)**, declared as YAML in `ai-config/mcp/*.y
 | | macOS | Windows | Linux |
 | --- | --- | --- | --- |
 | Installer, skills, MCP, commands | ✅ | ✅ (symlink → junction/hard-link fallback without admin) | ✅ |
-| Scheduled jobs (reindex, backup; health on macOS only) | ✅ launchd | ✅ Scheduled Tasks (`memory/windows/ai-os-tasks.ps1`) | ❌ not yet |
+| Scheduled maintenance (`ai-os maintain`) | ✅ launchd | ✅ Scheduled Tasks (packages need an elevated run) | ✅ systemd user timer |
+| Other scheduled jobs (reindex, backup; health on macOS only) | ✅ launchd | ✅ Scheduled Tasks (`memory/windows/ai-os-tasks.ps1`) | ❌ not yet |
 | Backups (Keychain key, iCloud) | ✅ | ⚠️ local snapshots only | ❌ not yet |
 | Shell | zsh + Oh My Zsh + p10k, Warp | PowerShell, Windows Terminal | bash/zsh |
 

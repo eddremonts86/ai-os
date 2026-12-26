@@ -1,13 +1,15 @@
-"""End-to-end checks of the built landing page, in a real Chromium.
+"""End-to-end checks of the built landing page, in a real browser (Chromium unless E2E_BROWSER says otherwise).
 
 Serves dist/ on a free local port and drives it with Playwright. Build first (`pnpm build`);
 `pnpm test:e2e` does both. Needs `pip install playwright && playwright install chromium`.
+E2E_BROWSER=firefox or webkit runs the same checks there (install that browser the same way).
 """
 
 import functools
 import gzip
 import http.server
 import json
+import os
 import re
 import threading
 import unittest
@@ -27,6 +29,9 @@ COMMAND = f"npx {PACKAGE}"
 DESKTOP = {"width": 1280, "height": 800}
 PHONE = {"width": 375, "height": 812}
 FACT_KEYS = ("skills_linked", "agents", "mcp_enabled", "brew_total", "pip_packages")
+BROWSER = os.environ.get("E2E_BROWSER", "chromium")
+# Only Chromium lets a test grant clipboard access; elsewhere the "Copied" message is the evidence.
+CLIPBOARD = {"permissions": ["clipboard-read", "clipboard-write"]} if BROWSER == "chromium" else {}
 FIRST_LOAD_GZIP_BUDGET = 150_000  # bytes, entry JS + CSS from dist/index.html
 
 
@@ -45,7 +50,7 @@ class SiteE2E(unittest.TestCase):
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.url = f"http://127.0.0.1:{cls.server.server_address[1]}/"
         cls.pw = sync_playwright().start()
-        cls.browser = cls.pw.chromium.launch()
+        cls.browser = getattr(cls.pw, BROWSER).launch()
 
     @classmethod
     def tearDownClass(cls):
@@ -94,7 +99,8 @@ class SiteE2E(unittest.TestCase):
 
     def test_skip_link_moves_focus_to_main(self):
         with self.visit() as page:
-            page.keyboard.press("Tab")
+            # Safari reaches links with Option+Tab unless the user changes its settings.
+            page.keyboard.press("Alt+Tab" if BROWSER == "webkit" else "Tab")
             self.assertEqual(page.evaluate("document.activeElement.textContent"), "Skip to content")
             page.keyboard.press("Enter")
             self.assertEqual(page.evaluate("document.activeElement.id"), "main")
@@ -210,10 +216,11 @@ class SiteE2E(unittest.TestCase):
             self.assertEqual(shown, 0)
 
     def test_install_panel_copy_button_copies_the_command_and_the_installer_screens_load(self):
-        with self.visit(permissions=["clipboard-read", "clipboard-write"]) as page:
+        with self.visit(**CLIPBOARD) as page:
             page.get_by_role("button", name="Copy the install command").click()
             page.wait_for_function("document.querySelector('#install button[aria-label] [aria-live=polite]').textContent === 'Copied'")
-            self.assertEqual(page.evaluate("navigator.clipboard.readText()"), COMMAND)
+            if CLIPBOARD:
+                self.assertEqual(page.evaluate("navigator.clipboard.readText()"), COMMAND)
             page.evaluate("document.querySelector('#install figure').scrollIntoView()")
             page.wait_for_function("[...document.querySelectorAll('#install figure img')].every(i => i.complete && i.naturalWidth > 0)")
             self.assertEqual(page.eval_on_selector_all("#install figure img", "els => els.map(i => [i.naturalWidth, i.naturalHeight])"), [[1200, 984]] * 2)
@@ -297,12 +304,13 @@ class SiteE2E(unittest.TestCase):
             )
 
     def test_copy_button_puts_the_command_on_the_clipboard(self):
-        with self.visit(permissions=["clipboard-read", "clipboard-write"]) as page:
+        with self.visit(**CLIPBOARD) as page:
             # The closing section has a copy control too: this is the hero's
             button = page.locator("#top").get_by_role("button", name=COMMAND)
             button.click()
             page.wait_for_function("document.querySelector('[aria-live=polite]').textContent === 'Copied'")
-            self.assertEqual(page.evaluate("navigator.clipboard.readText()"), COMMAND)
+            if CLIPBOARD:
+                self.assertEqual(page.evaluate("navigator.clipboard.readText()"), COMMAND)
             page.wait_for_function("document.querySelector('[aria-live=polite]').textContent === ''", timeout=5000)
 
     @staticmethod

@@ -28,6 +28,25 @@ put it in `ai-config/skills/`. If workspace → put it in `<project>/.agents/ski
 These now live in their project repos' `.agents/skills/` and are no longer distributed
 globally: iaWorkSpace, plansmith and other project-specific skills.
 
+## Provenance
+
+A third-party skill carries a `VENDORED_FROM.md` with its upstream, pinned commit and local changes; the licence text is
+in the skill's folder or in `vendor/licenses/`. The rest are listed here, and `setup/tests/test_skill_provenance.py` fails when a skill is in neither place.
+
+- **Written for AI-OS**: every `aios-*` skill, `coolify-deploy`, `drizzle-prod-migrations`, `env-config-and-secrets`,
+  `fix-ui-ux`, `full`, `full-stop`, `gen-html`, `hetzner-cloud-cli`, `intent-to-spec`, `npm-package-publishing`,
+  `optimize-mobile`, `optimizing-forms`, `orchestrator-minion`, `pnpm-docker-deploy`, `shipping-and-launch`,
+  `two-layer-doc`, `web-design-guidelines` (see its `NOT_VENDORED.md`).
+- **Adapted, not a copy** (the source is named in the skill): `babysit-pr` (t3dotgg/tstack), `pick-ui-library`
+  (emilkowalski/skills), `service-layer` (michaelshimeles/skills), `build-fix` and `vue-review` (ECC commands, see
+  `vendor/ecc/VENDORED_FROM.md`).
+- **Origin unknown** (searched 2026-12-26, no upstream file matches): `app-route-inventory`, `ci-cd-pipeline`,
+  `code-review-and-quality`, `micro-interactions`, `owasp-security`, `quality-rubrics`, `react-patterns`,
+  `release-it-framework`, `saas-data-trust`, `saas-expensive-ui`, `saas-landing-continuity`,
+  `saas-onboarding-activation`, `saas-perceived-speed`, `saas-review`, `shadcn-patterns`, `tanstack-patterns`,
+  `typescript-advanced`, `vue-patterns`. `claude-design` is close to the one in NousResearch/hermes-agent
+  (99% the same lines as `d4c14011e`, 2026-06-29) but not identical to any version there.
+
 ## Categories
 
 - **superpowers (14 required, see below)**: using-superpowers, brainstorming, writing-plans,
@@ -55,8 +74,9 @@ globally: iaWorkSpace, plansmith and other project-specific skills.
   idioms. Vendored with a narrowed trigger (refactor, legacy, structural review) so it does not
   collide with ponytail on new code — see
   `ai-config/skills/patterns-and-refactoring/VENDORED_FROM.md`.
-- **diagram-design (third-party MIT)**: 27 editorial diagram types → self-contained HTML +
-  inline SVG, skinned with the AI-OS brand. Vendored, dark-first, brand already onboarded — see
+- **diagram-design (third-party MIT)**: 54 editorial diagram types → self-contained HTML +
+  inline SVG, skinned with the AI-OS brand. Vendored, dark-first, brand already onboarded by
+  `setup/refresh-diagram-design.py` — see
   `ai-config/skills/diagram-design/VENDORED_FROM.md`. Routing rule (by destination artifact) is
   in `rules/always_do.md` "When a task needs a diagram"; the gstack `diagram` skill (excalidraw
   triplet) was retired 2026-08-13 because it collided on every trigger with `diagram-design`.
@@ -112,6 +132,11 @@ globally: iaWorkSpace, plansmith and other project-specific skills.
     AI-OS limit that the project's design system wins over its Part B. Skipped upstream: `figma-designer`.
   - Several of Emil's skills name siblings that are not vendored (`animate`, `animate-expo`, `prototype`); those
     mentions point at nothing here.
+- **Market review set (third-party, vendored 2026-12-26; 5 skills)**: `domain-modeling` and `grilling` (Matt Pocock, MIT),
+  which `improve-codebase-architecture` already called by name; `gha-security-review` (Sentry, Apache-2.0), attack-path
+  review of GitHub Actions; `observability-and-instrumentation` (Addy Osmani, MIT), logs, metrics, traces and alerts;
+  `playwright-cli` (Microsoft, Apache-2.0), browser automation and Playwright tests by command, which replaced `playwright`.
+  Limits and local changes are in each `VENDORED_FROM.md`.
 - **custom (Edd)**: tanstack-*, vue-*, react-*, and more.
 
 ### UI skills evaluated and not adopted (2026-11-06)

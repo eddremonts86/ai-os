@@ -12,7 +12,7 @@ for what each kept path is used by and how to vendor more.
 | Upstream       | https://ecc.tools                                                      |
 | Plugin name    | `ecc`                                                                  |
 | Version        | `2.0.0`                                                                |
-| Upstream SHA   | **unknown** — the 2026-06-28 snapshot was copied without `.git` and no commit SHA was recorded (see ai-os commit `fe00d34bd`). `skills/contract-first/` was patched in later (2026-09-20, ai-os commit `7872bb788`) from a newer upstream, SHA also unrecorded. Record the SHA for any future vendoring. |
+| Upstream SHA   | `2bc924faf2f8e893bfe0af86b1931283693c30ae` (2026-06-25). Traced on 2026-12-26 by git blob hash: 3,233 of the 3,240 files first committed here match that tree. `skills/contract-first/` came later (2026-09-20) from `ad8db87780c393e6161dab8c40857496a0192842` (2026-07-26). |
 | License        | MIT (Copyright (c) 2026 Affaan Mustafa — see `./LICENSE`)              |
 | Date vendored  | 2026-06-28 (full snapshot); collapsed to the used subset 2026-11-05    |
 

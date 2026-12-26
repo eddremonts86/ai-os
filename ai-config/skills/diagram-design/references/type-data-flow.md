@@ -4,6 +4,8 @@
 
 Prefer standard **Swimlane** for cross-functional business processes (HR approvals, support tickets). Use **Data flow** when the subject is a data pipeline with typed payloads (raw files, tables, reports) and role-scoped access boundaries.
 
+**Drawing a real codebase?** Follow [Diagrams of a codebase](type-architecture.md#diagrams-of-a-codebase) first: every arrow needs evidence in the code.
+
 This type is **parametric** — the inputs schema in §1 drives every coordinate via the formulas in §2. Two generations from the same inputs must produce visually identical SVG.
 
 ---
@@ -310,10 +312,10 @@ Either chip may be omitted (e.g., a sink node has only an input chip; a source-o
 
 | Code | Color | Meaning |
 |------|-------|---------|
-| `WB` | `#6e6479` (mauve) | Web / Public data |
-| `DB` | `#5e7a9b` (steel-blue) | Dataset / Raw file |
-| `TB` | `#b8915a` (amber) | Table / Analysis-ready |
-| `FL` | `#9c6b50` (sienna) | File / Report / Export |
+| `WB` | `#61636b` (mauve) | Web / Public data |
+| `DB` | `#ad1275` (steel-blue) | Dataset / Raw file |
+| `TB` | `#9d6400` (amber) | Table / Analysis-ready |
+| `FL` | `#714ca6` (sienna) | File / Report / Export |
 | `LS` | `#4a7c59` (forest) | Live stream / Event |
 
 Text inside chip: white, `eyebrow` role at 5px, weight 700.
@@ -369,6 +371,3 @@ Above 4 lanes or 6 steps: split into two diagrams (e.g., ingestion pipeline / an
 - `assets/example-data-flow.html` — minimal light (the platform, 4-role × 5-step: Admin, Engineers, Scientists, Consumers). Gallery default.
 - `assets/example-data-flow-dark.html` — same, dark skin.
 - `assets/example-data-flow-full.html` — same, editorial-card frame.
-- `assets/example-data-flow-extended.html` — exercises §4 color override: Access Control node in rust-red (governance), Clean & Stage node in slate-blue (data quality). Focal accent on Analyze step + Explore & Model node + anon-data arrow unchanged.
-- `assets/example-data-flow-extended-dark.html` — extended pattern, dark skin.
-- `assets/example-data-flow-extended-full.html` — extended pattern, editorial-card frame.

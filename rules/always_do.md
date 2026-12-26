@@ -174,10 +174,14 @@ Report the tests and runtime checks run, failures, and any untested behavior or 
 checks with their reasons. Tests reduce risk; no coverage or mutation score guarantees
 error-free software. See `workflows/coding.md` for the coding workflow.
 
+**A new web app or TypeScript library starts on Vite+** (`vite-plus`, the `vp` command) instead of separate Vite,
+Vitest, ESLint or Oxlint, and Prettier installs, also when a skill's quick start lists those. Commands and exceptions:
+`workflows/coding.md` "Start a new app". Existing projects keep their tools unless the user asks to migrate.
+
 12. Run type check (TypeScript: `tsc --noEmit`, Python: `mypy`).
-13. Run tests (Vitest, pytest, bats, Pester).
-14. Run lint (ESLint, ruff, shellcheck, PSScriptAnalyzer).
-15. Run format (Prettier, black, shfmt).
+13. Run tests (Vitest or `vp test run`, pytest, bats, Pester).
+14. Run lint (the project's own: `vp check`, ESLint, ruff, shellcheck, PSScriptAnalyzer).
+15. Run format (`vp check --fix`, Prettier, black, shfmt).
 16. If a hook or build script exists, run it.
 
 **Git flow in ai-os: feature → `dev` → `main`.** Work on `dev` (or a feature branch merged
@@ -218,10 +222,10 @@ and send the text:
   `uv tool` on Windows, with the OCRia-nano-1 model). It reads `.pdf`, `.png`, `.jpg` and office files, not unknown
   extensions: copy an odd one to a known extension first. `--format json` adds per-word boxes and a `confidence`.
 - Fallback, in order: without the model `lit` uses its own Tesseract engine on its own; if `lit` is missing, use the
-  pdf MCP server's `ocr_pdf` or the `pdf` skill's pytesseract recipe. Look at the image itself only when the text
+  pdf MCP server's `ocr_pdf`. Look at the image itself only when the text
   comes back empty or garbled, or when the layout, a chart, a photo or handwriting is the point.
 - OCR drops bullet glyphs (•) and visual styling; keep the image when those matter.
-- Born-digital PDFs already carry text: extract it (`pdf` skill) instead of OCRing.
+- Born-digital PDFs already carry text: extract it (`aios-pdf` skill) instead of OCRing.
 - OCRia-nano-1 is under the OCRia-nano-1 Model License (RAIL-M based): free commercial use only for organisations
   under $2M revenue and $2M total funding, and never inside a product that competes with LlamaParse. Outside that,
   run `lit models rm ocria-nano` (Tesseract stays) or add `liteparse` to `exclude:` in `install.yaml`.

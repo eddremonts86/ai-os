@@ -55,9 +55,13 @@ stopped before changing anything (dirty tree, scope guard, or `update` waiting f
    `ds-registry.lock.json` the install added.
 
 A brand-new project starts from the base item: `~/.ai-os/venv/bin/python "$R" init <address of <name>-base> <project name> [dir]`
-creates a Vite project with the system's style, icons, tokens and `DESIGN.md` (same scope guard) and writes the lock
-file, so `update` works there too. Edit the `DESIGN.md` name and description, then commit everything (the lock
-file and the CLI's own files) before the first `update`: it refuses a dirty tree.
+creates a [Vite+](https://viteplus.dev) project with the system's style, icons, tokens and `DESIGN.md` (same scope
+guard) and writes the lock file, so `update` works there too. The shadcn CLI creates it and `vp migrate`, at the pinned
+`VITE_PLUS_VERSION` (`AIOS_VITE_PLUS_VERSION` overrides it), replaces the template's Vite, ESLint and Prettier with the
+one `vite-plus` dependency. If that second step fails the project stays on plain Vite, the script says which command
+finishes it, and the exit code is not 0. Run `pnpm exec vp check --fix` once (the first format runs before Tailwind is
+installed). Edit the `DESIGN.md` name and description, then commit everything (the lock file and the CLI's own files)
+before the first `update`: it refuses a dirty tree.
 
 ## Mode 3: update (the system changed upstream)
 
