@@ -158,7 +158,7 @@ while read -r app repo branch; do
   fi
 
   log "$app: $branch moved to ${remote:0:12}, deploying"
-  code="$(curl -sS -o /tmp/local-replica.json -w '%{http_code}' --max-time 60 \
+  code="$(curl -sS -X POST -o /tmp/local-replica.json -w '%{http_code}' --max-time 60 \
     -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' \
     "${URL%/}/api/v1/deploy?uuid=$uuid&force=false" || echo 000)"
 
