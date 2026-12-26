@@ -1,91 +1,130 @@
-"""setup/package-age.py: sets the 7-day wait once, and never changes a value or a line the user already has."""
+"""setup/package-age.py: sets the 7-day wait once, and never changes or breaks what the user already has."""
 
 import importlib.util
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "package-age.py"
 spec = importlib.util.spec_from_file_location("package_age", SCRIPT)
 age = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(age)
 
-ROOT = SCRIPT.parent.parent
 
-
-class TomlTests(unittest.TestCase):
+class Case(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.file = Path(tmp.name) / "conf" / "x.toml"
+        self.home = Path(tmp.name)
+        self.file = self.home / "conf" / "x.toml"
+        for p in (mock.patch.object(age, "HOME", self.home), mock.patch.dict(os.environ, {"APPDATA": str(self.home / ".config")})):
+            p.start()
+            self.addCleanup(p.stop)
+        for v in ("XDG_CONFIG_HOME", "UV_INDEX", "UV_DEFAULT_INDEX", "UV_INDEX_URL", "UV_EXTRA_INDEX_URL"):
+            os.environ.pop(v, None)
 
-    def put(self, check=False, probe=None):
-        return age.toml("uv", self.file, "pip", "exclude-newer", '"7 days"', probe, check)
+    def write(self, data, path=None):
+        path = path or self.file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
 
-    def text(self):
-        return self.file.read_text(encoding="utf-8")
+    def answers(self, table):
+        """Fake the tools: the first key found in the command line gives the (exit code, output)."""
+        def fake(*cmd):
+            line = " ".join(cmd)
+            return next((v for k, v in table.items() if k in line), (0, ""))
+        p = mock.patch.object(age, "run", fake)
+        p.start()
+        self.addCleanup(p.stop)
 
-    def write(self, text):
-        self.file.parent.mkdir(parents=True, exist_ok=True)
-        self.file.write_text(text, encoding="utf-8")
+
+class TomlTests(Case):
+    def put(self, check=False):
+        return age.toml(self.file, "install", "minimumReleaseAge", 604800, check)
 
     def test_creates_the_file_and_a_second_run_changes_nothing(self):
         self.assertTrue(self.put()[0])
-        first = self.text()
-        self.assertEqual(first, '[pip]\nexclude-newer = "7 days"\n')
+        first = self.file.read_bytes()
+        self.assertEqual(first, b"[install]\nminimumReleaseAge = 604800\n")
         self.assertTrue(self.put()[0])
-        self.assertEqual(self.text(), first)
+        self.assertEqual(self.file.read_bytes(), first)
 
     def test_check_never_writes(self):
         self.assertFalse(self.put(check=True)[0])
         self.assertFalse(self.file.exists())
 
-    def test_keeps_a_value_the_user_set(self):
-        self.write('[pip]\nexclude-newer = "1 day"\n')
-        self.assertTrue(self.put()[0])
-        self.assertEqual(self.text(), '[pip]\nexclude-newer = "1 day"\n')
+    def test_adds_one_line_and_keeps_every_other_byte(self):
+        line = b"minimumReleaseAge = 604800"
+        for before, after in [
+            (b"smol = true\r\n\r\n[install] # mine\r\nexact = true\r\n", b"smol = true\r\n\r\n[install] # mine\r\n" + line + b"\r\nexact = true\r\n"),
+            (b"[install]", b"[install]\n" + line),
+            (b"smol = true", b"smol = true\n\n[install]\n" + line + b"\n"),
+            (b'[install.scopes]\na = "b"\n', None),  # [install] after its own sub-table: left alone
+        ]:
+            with self.subTest(before):
+                self.write(before)
+                self.assertEqual(self.put()[0], after is not None)
+                self.assertEqual(self.file.read_bytes(), after or before)
 
-    def test_joins_an_existing_section_and_keeps_the_rest(self):
-        self.write('native-tls = true\n\n[pip]\nstrict = true\n\n[[index]]\nurl = "https://x"\n')
-        self.put()
-        self.assertEqual(self.text(), 'native-tls = true\n\n[pip]\nexclude-newer = "7 days"\nstrict = true\n\n[[index]]\nurl = "https://x"\n')
+    def test_a_users_value_in_either_form_is_kept(self):
+        for before in (b"[install]\nminimumReleaseAge = 100\n", b"install.minimumReleaseAge = 100\n"):
+            self.write(before)
+            self.assertEqual(self.put(), (True, "100"))
+            self.assertEqual(self.file.read_bytes(), before)
 
-    def test_a_new_section_goes_after_the_users_lines(self):
-        self.write("native-tls = true\n")
-        self.put()
-        self.assertEqual(self.text(), 'native-tls = true\n\n[pip]\nexclude-newer = "7 days"\n')
-
-    def test_a_rejected_setting_is_undone(self):
-        real, age.run = age.run, lambda *cmd: (2, "could not parse")
-        self.addCleanup(setattr, age, "run", real)
-        self.write("native-tls = true\n")
-        self.assertFalse(self.put(probe=["uv"])[0])
-        self.assertEqual(self.text(), "native-tls = true\n")
+    def test_a_file_it_cannot_extend_safely_is_left_alone_and_not_reported_as_set(self):
+        for before in (b"install = { exact = true }\n", b"install.exact = true\n", b"[ install ]\nexact = true\n",
+                       b"\xef\xbb\xbf[install]\nexact = true\n", "[install]\n".encode("utf-16"), b"# caf\xe9\n"):
+            with self.subTest(before):
+                self.write(before)
+                self.assertFalse(self.put()[0])
+                self.assertEqual(self.file.read_bytes(), before)
+                self.assertFalse(self.put(check=True)[0])
 
 
-class CliTests(unittest.TestCase):
-    def answer(self, *replies):
-        calls, replies = [], list(replies)
-        real, age.run = age.run, lambda *cmd: (calls.append(cmd), replies.pop(0))[1]
-        self.addCleanup(setattr, age, "run", real)
-        return calls
+class ToolTests(Case):
+    def test_npm_line_is_appended_so_comments_survive(self):
+        rc = self.home / ".npmrc"
+        self.write(b"# mine\n//r/:_authToken=${T}", rc)
+        self.answers({"--version": (0, "11.20.0"), "min-release-age": (0, "null"), "userconfig": (0, str(rc))})
+        self.assertTrue(age.npm(False)[0])
+        self.assertEqual(rc.read_bytes(), b"# mine\n//r/:_authToken=${T}\nmin-release-age=7\n")
 
-    def test_sets_only_what_is_unset(self):
-        calls = self.answer((0, "undefined"), (0, ""))
-        self.assertTrue(age.cli("pnpm", ["pnpm", "get"], ["pnpm", "set", "10080"], False)[0])
-        self.assertEqual(calls, [("pnpm", "get"), ("pnpm", "set", "10080")])
+    def test_versions_that_ignore_the_setting_are_not_reported_as_protected(self):
+        for job, version in ((age.npm, "11.9.0"), (age.pnpm, "10.15.0"), (age.bun, "1.2.0")):
+            self.answers({"--version": (0, version), "config get": (0, "7")})
+            self.assertFalse(job(False)[0], version)
+        self.assertEqual(list(self.home.iterdir()), [])
 
-    def test_keeps_the_users_value_and_skips_a_missing_tool(self):
-        calls = self.answer((0, "1440"), (None, ""))
-        self.assertEqual(age.cli("pnpm", ["get"], ["set"], False), (True, "pnpm: 1440"))
-        self.assertEqual(age.cli("npm", ["get"], ["set"], False), (True, "npm: not installed"))
-        self.assertEqual(calls, [("get",), ("get",)])
+    def test_pnpm_keeps_the_users_value_and_a_missing_tool_is_fine(self):
+        self.answers({"--version": (0, "12.21.0"), "config get": (0, "1440")})
+        self.assertEqual(age.pnpm(False), (True, "1440"))
+        self.answers({"": (None, "")})
+        self.assertEqual((age.npm(False), age.pnpm(False)), ((True, "not installed"),) * 2)
+
+    def test_uv_is_undone_byte_for_byte_when_it_rejects_the_setting(self):
+        self.answers({"uv": (2, "error\nunknown field")})
+        path = self.home / ".config" / "uv" / "uv.toml"
+        self.assertFalse(age.uv_pip(False)[0])
+        self.assertFalse(path.exists())
+        for before in (b"", b"native-tls = true\r\n"):
+            self.write(before, path)
+            self.assertFalse(age.uv_pip(False)[0])
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_uv_with_a_custom_index_is_skipped(self):
+        path = self.home / ".config" / "uv" / "uv.toml"
+        self.write(b'[[index]]\nurl = "https://x"\n', path)
+        self.assertIn("skipped", age.uv_pip(False)[1])
+        self.assertEqual(path.read_bytes(), b'[[index]]\nurl = "https://x"\n')
 
 
 class WiringTests(unittest.TestCase):
     def test_both_installers_and_both_verifiers_run_it(self):
         for name in ("install-mac.sh", "install-windows.ps1", "verify.sh", "verify-windows.ps1"):
-            self.assertIn("package-age.py", (ROOT / "setup" / name).read_text(encoding="utf-8-sig"), name)
+            self.assertIn("package-age.py", (SCRIPT.parent / name).read_text(encoding="utf-8-sig"), name)
 
 
 if __name__ == "__main__":
