@@ -309,7 +309,7 @@ export function RunsItself() {
 const INSTALL = {
   mac: ['# clones the repo and opens the selector', COMMAND, 'cd ai-os', '', '# verify', 'bash setup/verify.sh', 'ai-os health'],
   windows: ['# PowerShell as Admin', COMMAND, 'cd ai-os', '', 'powershell -ExecutionPolicy Bypass -File .\\setup\\verify-windows.ps1'],
-  linux: ['# needs Homebrew on Linux; no scheduled jobs or backups yet', COMMAND, 'cd ai-os', '', 'bash setup/verify.sh'],
+  linux: ['# needs Homebrew on Linux; no scheduled reindex or backups yet', COMMAND, 'cd ai-os', '', 'bash setup/verify.sh'],
 }
 const OS_LABEL: Record<keyof typeof INSTALL, string> = { mac: 'macOS', windows: 'Windows', linux: 'Linux' }
 
@@ -330,7 +330,7 @@ const QUESTIONS = [
   { q: 'What does it need?', a: 'git and Node 18 or newer to start; the installer brings everything else. On macOS and Linux, Homebrew. On Windows, PowerShell as Admin.' },
   { q: 'Will it change my shell or dotfiles?', a: <>Only if you opt in. The shell and terminal look are off by default, even with <code className="font-mono text-foreground">--full</code>.</> },
   { q: 'Can I run it again?', a: 'Yes. The installer is idempotent and never upgrades a pinned version on its own.' },
-  { q: 'Which systems are covered?', a: 'macOS is complete. Windows has the installer, skills, MCP, scheduled tasks and local backups. Linux has the installer, skills and MCP; scheduled jobs and backups are not there yet.' },
+  { q: 'Which systems are covered?', a: 'macOS is complete. Windows has the installer, skills, MCP, scheduled tasks and local backups. Linux has the installer, skills, MCP and scheduled maintenance; the scheduled reindex and backups are not there yet.' },
 ]
 
 function InstallPanel({ os, lines }: { os: keyof typeof INSTALL; lines: string[] }) {

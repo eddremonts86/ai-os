@@ -1,11 +1,12 @@
 # memory/windows/ai-os-tasks.ps1: the Windows stand-in for memory/launchd/. Registers the jobs AI-OS runs on a
 # schedule as per-user scheduled tasks (no admin) and runs them, leaving a log whose last line says how it ended.
 #
-#   ai-os-tasks.ps1 [install|uninstall|status] [-Only backup,reindex,ui-start,ui-refresh] [-DryRun]
+#   ai-os-tasks.ps1 [install|uninstall|status] [-Only backup,reindex,maintain,ui-start,ui-refresh] [-DryRun]
 #   ai-os-tasks.ps1 run <job>    what the tasks call: appends to ~/.ai-os/logs/<job>-<date>.log, last line "exit=N"
 #
 # Jobs: backup (daily 13:00), reindex (every 4 h and at logon: a PC that sleeps overnight misses the night runs and
-# StartWhenAvailable does not always catch up), and, only where ui-indexador is installed
+# StartWhenAvailable does not always catch up), maintain (`ai-os maintain`: Monday and Thursday 10:15, or the days and
+# time in ~/.ai-os/maintain.json), and, only where ui-indexador is installed
 # (~/.ai-os/apps/ui-indexador, as setup/install-mac.sh step 8b): ui-start (at logon) and ui-refresh (daily 11:30).
 # `conhost --headless` keeps a console window from flashing but drops the exit code, so the log is the record;
 # `ai-os health` reads it. Idempotent. Windows PowerShell 5.1 compatible: no &&, ?: or ??.
@@ -29,11 +30,26 @@ function Test-BackupOn {  # `ai-os backup --disable` must survive a re-install, 
     try { return ((Get-Content $cfg -Raw | ConvertFrom-Json).schedule -ne $false) } catch { return $true }
 }
 
+$Maintain = @{ schedule = $true; days = @('mon', 'thu'); at = '10:15' }  # same defaults as setup/ai-os-maintain.py
+$maintainCfg = Join-Path $HOME '.ai-os\maintain.json'
+if (Test-Path $maintainCfg) {
+    try {
+        $c = Get-Content $maintainCfg -Raw | ConvertFrom-Json
+        if ($c.schedule -eq $false) { $Maintain.schedule = $false }
+        if ($c.days) { $Maintain.days = @($c.days) }
+        if ($c.at) { $Maintain.at = [string]$c.at }
+    }
+    catch { }  # unreadable: the defaults
+}
+$DayName = @{ sun = 'Sunday'; mon = 'Monday'; tue = 'Tuesday'; wed = 'Wednesday'; thu = 'Thursday'; fri = 'Friday'; sat = 'Saturday' }
+
 $Jobs = [ordered]@{
     'backup'     = @{ Task = 'AI-OS backup'; Minutes = 30; At = @('13:00'); Ready = { Test-BackupOn }
                       Why = 'daily backups are off in backup.json (ai-os backup --enable)' }
     'reindex'    = @{ Task = 'AI-OS reindex'; Minutes = 180; Logon = $true; Delay = 'PT3M'; At = @('00:00', '04:00', '08:00', '12:00', '16:00', '20:00')
                       Ready = { $true }; Why = '' }
+    'maintain'   = @{ Task = 'AI-OS maintain'; Minutes = 180; At = @($Maintain.at); Days = @($Maintain.days | ForEach-Object { $DayName[$_] })
+                      Ready = { $Maintain.schedule }; Why = 'scheduled maintenance is off (ai-os-maintain.py --install)' }
     'ui-start'   = @{ Task = 'AI-OS ui-indexador'; Minutes = 5; Logon = $true; Ready = { Test-Ui }
                       Why = 'ui-indexador is not installed' }
     'ui-refresh' = @{ Task = 'AI-OS ui-indexador refresh'; Minutes = 60; At = @('11:30'); Ready = { Test-Ui }
@@ -78,6 +94,7 @@ function Invoke-Job([string]$name) {
         $rootFwd = $Root -replace '\\', '/'
         switch ($name) {
             'backup'  { $py = Find-Python; $code = Invoke-Logged $log { & $py (Join-Path $Root 'setup\ai-os-backup.py') } }
+            'maintain' { $py = Find-Python; $code = Invoke-Logged $log { & $py (Join-Path $Root 'setup\ai-os-maintain.py') --notify } }
             'reindex' { $bash = Find-GitBash; $code = Invoke-Logged $log { & $bash "$rootFwd/memory/cron-reindex.sh" } }
             'ui-start' {
                 $py = Join-Path $UiDir '.venv\Scripts\python.exe'
@@ -113,11 +130,12 @@ function New-Triggers($d) {
         if ($d.Delay) { $l.Delay = $d.Delay }  # let Docker and Ollama come up first
         $t += $l
     }
-    if ($d.At) { $t += @($d.At | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }) }
+    if ($d.Days) { $t += New-ScheduledTaskTrigger -Weekly -DaysOfWeek $d.Days -At $d.At[0] }
+    elseif ($d.At) { $t += @($d.At | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }) }
     $t
 }
 function Show-When($d) {
-    $w = if ($d.At) { 'daily at ' + ($d.At -join ', ') } else { '' }
+    $w = if ($d.Days) { ($d.Days -join ', ') + ' at ' + $d.At[0] } elseif ($d.At) { 'daily at ' + ($d.At -join ', ') } else { '' }
     if ($d.Logon) { $w = if ($w) { "$w and at logon" } else { 'at logon' } }
     $w
 }

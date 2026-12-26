@@ -1045,7 +1045,7 @@ if ($env:SKIP_MEMORY -ne "1") {
         Warn "  go not installed (grepai skipped; install: choco install golang)"
     }
 
-    # 7b.5 — Scheduled jobs (reindex every 4 h, daily backup, ui-indexador where installed): the Windows
+    # 7b.5 — Scheduled jobs (reindex every 4 h, daily backup, twice-weekly maintenance, ui-indexador where installed): the Windows
     # stand-in for memory/launchd/. Per-user tasks, no admin; logs in ~/.ai-os/logs with a final "exit=N".
     try {
         & (Join-Path $AIOSRoot "memory\windows\ai-os-tasks.ps1") install | ForEach-Object { Ok "  $_" }
@@ -1056,6 +1056,9 @@ if ($env:SKIP_MEMORY -ne "1") {
 }
 else {
     Log "7b. SKIP_MEMORY=1, skipping memory stack"
+    # `ai-os maintain` also covers skills, packages and security, so it is scheduled without the memory stack too.
+    try { & (Join-Path $AIOSRoot "memory\windows\ai-os-tasks.ps1") install -Only maintain | ForEach-Object { Ok "  $_" } }
+    catch { Warn "  maintenance not scheduled ($_)" }
 }
 Write-Host ""
 
