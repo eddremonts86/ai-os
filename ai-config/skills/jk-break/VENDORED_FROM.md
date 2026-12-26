@@ -8,9 +8,9 @@ Third-party skill, vendored into `ai-config/skills/` so the installers (`setup/i
 | Upstream path | `skills/break/` |
 | Author | Jakub Krehel |
 | License | MIT (see `LICENSE-UPSTREAM.md`) |
-| Commit | `672ae44ace6aaed65b86cbb1e2fd6fbea0e79578` |
-| Commit date | 2026-11-19 |
-| Vendored | 2026-11-30 |
+| Commit | `2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a` |
+| Commit date | 2026-12-19 |
+| Vendored | 2026-11-30, updated 2026-12-26 |
 
 ## Local modifications
 
@@ -29,3 +29,7 @@ diff -r /tmp/up/skills/break ai-config/skills/jk-break
 ```
 
 Port changes by hand; bump the commit above.
+
+## Update 2026-12-26
+
+Updated 2026-12-26 after a `supply-chain-vetter` read of the diff (nothing executed). Added with this update: the sentence about the unvendored `viewport-audit` skill is left out.

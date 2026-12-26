@@ -10,9 +10,9 @@ propagates it to every CLI with no install-script change (flat skill, `SKILL.md`
 | Author | Emil Kowalski (contributed to Expo's official skill set) |
 | License | MIT — this skill ships its own `LICENSE` in the upstream repo, separate from
   the repo-level one, both MIT (see `LICENSE-UPSTREAM.md`, taken from the skill's own file) |
-| Commit | `efa52f0a9d2176db75992736281c77da1b714fa3` |
-| Commit date | 2026-09-24 |
-| Vendored | 2026-09-26 |
+| Commit | `759923e0f388dbdab41d014a47fbf87a74bf6621` |
+| Commit date | 2026-12-17 |
+| Vendored | 2026-09-26, updated 2026-12-26 |
 
 ## What was NOT vendored
 
@@ -21,7 +21,7 @@ list of the 17 upstream skills skipped and why.
 
 ## Local modifications
 
-None. `SKILL.md` and `RECIPES.md` are byte-identical to the vendored commit.
+Edited here: `SKILL.md` (what and why: "Update 2026-12-26" below, plus the description trim where the description differs).
 
 ## Why this one
 
@@ -39,3 +39,7 @@ diff -r /tmp/expo/plugins/expo/skills/expo-animation \
 ```
 
 Port changes by hand; bump the commit table above.
+
+## Update 2026-12-26
+
+Updated 2026-12-26 after a `supply-chain-vetter` read of the diff (nothing executed). Added with this update: upstream switches commands to an unpinned `npx --yes @expo/agent-cli@latest` and pre-approves it; AI-OS keeps the project-locked `npx expo` commands, narrows `allowed-tools`, and removes the feedback footer (it sent reports to Expo). Trimmed descriptions in animation, design-system, overview and ui are local; overview also asks before `eas init/build/update/submit`.
