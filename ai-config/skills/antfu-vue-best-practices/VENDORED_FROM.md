@@ -5,7 +5,7 @@
 | Upstream | https://github.com/antfu/skills |
 | Upstream path | `skills/vue-best-practices/` |
 | Author | Anthony Fu |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/antfu__skills.txt`) |
 | Commit | `c35a5588a5158b5b404a14fb10469b2b6dc1952b` |
 | Commit date | 2026-03-16 |
 | Vendored | 2026-06-27 |

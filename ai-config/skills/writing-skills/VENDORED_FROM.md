@@ -5,7 +5,7 @@
 | Upstream | https://github.com/obra/superpowers |
 | Upstream path | `skills/writing-skills/` |
 | Author | Jesse Vincent (obra) |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/obra__superpowers.txt`) |
 | Commit | `1aa45d20d25a1db2cfa114a48c313c44839e875b` |
 | Commit date | 2026-06-16 |
 | Vendored | 2026-06-27 |

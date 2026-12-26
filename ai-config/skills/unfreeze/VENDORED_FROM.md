@@ -5,7 +5,7 @@
 | Upstream | https://github.com/garrytan/gstack |
 | Upstream path | `unfreeze/` |
 | Author | Garry Tan |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/garrytan__gstack.txt`) |
 | Commit | `22f8c7f4e1eda65680d4b87a2548429f44020277` |
 | Commit date | 2026-05-26 |
 | Vendored | 2026-06-28 |

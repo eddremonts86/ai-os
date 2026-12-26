@@ -5,7 +5,7 @@
 | Upstream | https://github.com/antfu/skills |
 | Upstream path | `skills/turborepo/` |
 | Author | Anthony Fu |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/antfu__skills.txt`) |
 | Commit | `2814e65fe3095742fd648aa4e09afa76daaa428e` |
 | Commit date | 2026-06-23 |
 | Vendored | 2026-06-27 |

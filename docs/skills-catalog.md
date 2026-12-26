@@ -30,8 +30,8 @@ globally: iaWorkSpace, plansmith and other project-specific skills.
 
 ## Provenance
 
-A third-party skill carries a `VENDORED_FROM.md` with its upstream, pinned commit and local changes. The rest are
-listed here, and `setup/tests/test_skill_provenance.py` fails when a skill is in neither place.
+A third-party skill carries a `VENDORED_FROM.md` with its upstream, pinned commit and local changes; the licence text is
+in the skill's folder or in `vendor/licenses/`. The rest are listed here, and `setup/tests/test_skill_provenance.py` fails when a skill is in neither place.
 
 - **Written for AI-OS**: every `aios-*` skill, `coolify-deploy`, `drizzle-prod-migrations`, `env-config-and-secrets`,
   `fix-ui-ux`, `full`, `full-stop`, `gen-html`, `hetzner-cloud-cli`, `intent-to-spec`, `npm-package-publishing`,

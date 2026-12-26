@@ -5,7 +5,7 @@
 | Upstream | https://github.com/shadcn/improve |
 | Upstream path | `skills/improve/` |
 | Author | shadcn |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/shadcn__improve.txt`) |
 | Commit | `bd0aff9ca6b5f195ad3dca54a96e3368c65dab67` |
 | Commit date | 2026-06-15 |
 | Vendored | 2026-07-14 |

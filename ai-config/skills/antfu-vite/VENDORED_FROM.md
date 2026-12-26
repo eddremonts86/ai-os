@@ -5,7 +5,7 @@
 | Upstream | https://github.com/antfu/skills |
 | Upstream path | `skills/vite/` |
 | Author | Anthony Fu |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/antfu__skills.txt`) |
 | Commit | `59953cce865040cf6b27c7e4c304323ddd9cf89d` |
 | Commit date | 2026-03-13 |
 | Vendored | 2026-06-27 |

@@ -5,7 +5,7 @@
 | Upstream | https://github.com/antfu/skills |
 | Upstream path | `skills/vue/` |
 | Author | Anthony Fu |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/antfu__skills.txt`) |
 | Commit | `e809d40b5c0e1a88a005bc6a0ec51ab1e6e26e1e` |
 | Commit date | 2026-01-31 |
 | Vendored | 2026-06-27 |

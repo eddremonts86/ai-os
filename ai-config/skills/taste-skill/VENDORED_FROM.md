@@ -5,7 +5,7 @@
 | Upstream | https://github.com/Leonxlnx/taste-skill |
 | Upstream path | `skills/taste-skill/` |
 | Author | Leonxlnx |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/Leonxlnx__taste-skill.txt`) |
 | Commit | `3c7017d636c3a4aad378433ea6d0cfa6c921da4a` |
 | Commit date | 2026-05-26 |
 | Vendored | 2026-06-27 |

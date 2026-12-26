@@ -5,7 +5,7 @@
 | Upstream | https://github.com/garrytan/gstack |
 | Upstream path | `careful/` |
 | Author | Garry Tan |
-| License | MIT |
+| License | MIT (text in `vendor/licenses/garrytan__gstack.txt`) |
 | Commit | `9cc41b7163685d748b8ba98d771ed7a48a7c23a4` |
 | Commit date | 2026-06-08 |
 | Vendored | 2026-06-28 |

@@ -5,7 +5,7 @@
 | Upstream | https://github.com/secondsky/claude-skills |
 | Upstream path | `plugins/fastmcp/` |
 | Author | secondsky |
-| License | MIT (upstream repository) |
+| License | MIT (text in `vendor/licenses/secondsky__claude-skills.txt`) |
 | Commit | `120edd6064e1d1790b307c9dfbf74146b9e57c71` |
 | Commit date | 2026-05-14 |
 | Vendored | 2026-06-27 |
