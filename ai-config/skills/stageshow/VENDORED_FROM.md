@@ -11,7 +11,7 @@ Third-party skill, vendored into `ai-config/skills/` so `setup/install-mac.sh` s
 | Commit | `299140fafd08df55a9c234e610c3f64af3f45531` (2026-11-04) |
 | Vendored | 2026-11-18 |
 | Vendored subtree | upstream `stageshow/` whole |
-| Upstream subtree hash | `79a9596bae5cf920edce397a13a822d3bd06b452f3cc2f4c0db2b4b2ccbf930b` (sha256 of the sorted per-file sha256 list, before the edit below) |
+| Upstream subtree hash | `79a9596bae5cf920edce397a13a822d3bd06b452f3cc2f4c0db2b4b2ccbf930b` (sha256 of the sorted per-file sha256 list, before the edits below) |
 
 Vetted 2026-11-18 by reading the source: no prompt injection, no network calls, no remote code. `scripts/dev.mjs`
 spawns the local Vite (through the optional `portless` package on macOS/Linux); `scripts/film.mjs` drives the
@@ -32,5 +32,7 @@ frame by frame (`--gate`) before hand-over. AI-OS routes it from `rules/always_d
 
 - `SKILL.md`: the frontmatter `description` trimmed from 612 to under 350 characters (AI-OS's cap,
   `setup/tests/test_ai_os_skills.py`); the upstream text is quoted under the title.
+- `package.json`, `package-lock.json`: `vite` 6.4.5 raised to 6.4.6 (CVE-2026-140097, dev-server remote code execution).
+  Drop this edit once upstream locks 6.4.6 or later.
 
-Refresh by re-copying upstream `stageshow/`, re-applying the edit, and updating the commit and hash above.
+Refresh by re-copying upstream `stageshow/`, re-applying the edits, and updating the commit and hash above.
