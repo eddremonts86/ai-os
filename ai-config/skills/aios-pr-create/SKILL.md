@@ -114,6 +114,15 @@ Rules for the content:
 2. Images:
    - **GitHub:** commit them under the repo's docs or evidence folder on the branch and link the raw URL,
      or attach through the web UI.
+   - **GitHub, Artifacts tab** (public preview, off until the user turns on Feature preview > Pull Request
+     Artifacts): `gh pr-artifact publish <pr-url> --name ui-evidence --body-file report.md --attach before.png
+     --attach after.png` puts a Markdown report with its screenshots on the PR, tied to the head commit, without
+     committing binaries. Use it only when `gh extension list` shows `github/gh-pr-artifact`; do not install it
+     yourself. Still link the key screenshot in the body, since reviewers without the preview do not see the tab.
+     On a public repo any signed-in GitHub user can read the artifacts.
+   - **Never** create a public repo, a gist or an image-host upload to make a screenshot render, on any host, and
+     check each image for customer data, names and tokens before it goes up. If an image has nowhere private to
+     go, describe the change in words and say the screenshot is left out.
    - **Bitbucket Data Center:** upload with the token from the scope's env config (never print it):
      `curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "X-Atlassian-Token: no-check" -F "files=@shot.png;type=image/png" https://<host>/projects/<KEY>/repos/<repo>/attachments`
      → use the returned `attachment:<repoId>/<id>` as `![caption](attachment:<repoId>/<id>)`. The
