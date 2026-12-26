@@ -8,10 +8,10 @@ propagates it to every CLI with no install-script change (flat skill, `SKILL.md`
 | Upstream | https://github.com/christianpasinrey/refactoring.guru-skill |
 | Author | Christian Pasín Rey |
 | License | MIT (see `LICENSE-UPSTREAM.md`) |
-| Plugin version | 1.1.0 |
-| Commit | `af45cd3028fa33bcc29bc9b701ef1899f0102b4e` |
-| Commit date | 2026-09-10 |
-| Vendored | 2026-09-12 |
+| Plugin version | 1.3.0 |
+| Commit | `806e1dc5c03b731db2768668baff48bdf5274eaa` |
+| Commit date | 2026-10-31 |
+| Vendored | 2026-09-12, updated 2026-12-26 |
 | Vendored subtree | upstream `skills/patterns-and-refactoring/` only |
 
 ## What was NOT vendored
@@ -45,3 +45,7 @@ diff -r /tmp/rg/skills/patterns-and-refactoring ai-config/skills/patterns-and-re
 ```
 
 Port changes by hand; re-apply the `description` edit and bump the table above.
+
+## Update 2026-12-26
+
+Updated 2026-12-26 after a `supply-chain-vetter` read of the diff (nothing executed). Added with this update: 5 new references and 12 idiom files; the narrowed description is kept, the body now adds a mandatory placement step.

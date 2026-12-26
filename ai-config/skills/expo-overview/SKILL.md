@@ -35,7 +35,6 @@ Match the goal to a category, then the skill, then load that leaf's `SKILL.md`.
 - `expo-animation` — motion and gestures: Reanimated worklets, Gesture Handler, screen transitions, sheet and press feedback, haptics, and fixing animation that stutters on device
 - `expo-ui` — native UI components via `@expo/ui`: BottomSheet, Picker, Slider, Switch, Menu, Button, FieldGroup (grouped form sections), List / ListItem, and more — real SwiftUI on iOS, Jetpack Compose on Android. The universal layer needs SDK 56+ and runs in Expo Go; the drop-in replacements (`@gorhom/bottom-sheet`, `datetimepicker`, …) and platform-specific layers also exist on SDK 55.
 - `expo-design-system` — one visual source of truth: design tokens (color, spacing, typography, radius, shadow, motion), reusable component conventions, and audits for drift (hardcoded colors, spacing, fonts)
-- `expo-tailwind-setup` — Tailwind / NativeWind styling
 - `expo-data-fetching` — network requests, React Query / SWR, caching, offline, route loaders
 - `expo-dom` — run web code or reuse a web library inside native
 - `expo-web-to-native` — migrate an existing web / React app to a native iOS / Android app
@@ -46,7 +45,7 @@ Match the goal to a category, then the skill, then load that leaf's `SKILL.md`.
 - `eas-app-stores` — build and submit iOS/Android apps (Expo and other React Native projects, plus existing native apps), TestFlight, versions, and store metadata
 - `eas-hosting` — deploy the web bundle to EAS Hosting; also author Expo Router API routes (`+api.ts` handlers) and their environments / domains
 - `eas-workflows` — EAS Workflow YAML and CI/CD pipelines
-- `eas-simulator` — run and drive the app on a remote iOS / Android simulator on EAS cloud
+- `eas-simulator` — run and drive the app on a remote iOS / Android simulator with Expo Simulators (also called EAS Simulator)
 - `expo-dev-client` — custom development builds
 - `eas-update` — configure, publish, test, and debug compatible over-the-air updates
 - `eas-update-insights` — OTA update health: crash rate, adoption, payload size
@@ -60,7 +59,6 @@ Match the goal to a category, then the skill, then load that leaf's `SKILL.md`.
 **Maintain & learn**
 - `expo-upgrade` — upgrade the Expo SDK and fix dependency conflicts
 - `expo-examples` — canonical, version-matched integration examples (Stripe, Clerk, Supabase, …)
-- `expo-skill-feedback` — send feedback on an Expo skill or on Expo itself; enable / disable the anonymous usage telemetry
 
 ### Translating vague asks
 
@@ -81,13 +79,13 @@ Apply the rules that match the project and the requested task.
   project. Apply EAS auth/linking below; Expo scaffolding, SDK, and package-install
   rules do not apply to this path.
 - **Starting a new Expo app?** Start one the standard way before routing to a feature skill:
-  `npx create-expo-app@latest`, laying out folders per `expo-project-structure`. Then
-  classify the user's goal and route.
-- **Detect the SDK version** before giving version-specific advice: read the `expo`
-  version in `package.json` (and `app.json` / `app.config.{js,ts}`). Many APIs and
-  defaults differ by SDK.
-- **Read the docs for that SDK, not `latest`.** Use the version-pinned URL, e.g.
-  `https://docs.expo.dev/versions/v56.0.0/sdk/ui/` on SDK 56 instead of
+  `npx create-expo-app@latest <directory>` (it accepts `--template` and `--example`),
+  laying out folders per `expo-project-structure`. Then classify the user's goal and route.
+- **Detect the SDK version** before giving version-specific advice: read
+  the `expo` version in `package.json` (and
+  `app.json` / `app.config.{js,ts}`). Many APIs and defaults differ by SDK.
+- **Read the docs for that SDK, not `latest`.** Use the version-pinned URL,
+  e.g. `https://docs.expo.dev/versions/v56.0.0/sdk/ui/` on SDK 56 instead of
   `https://docs.expo.dev/versions/latest/sdk/ui/` — the `latest` pages track the newest
   SDK and can document APIs the project does not have yet.
 - **Moving to a newer SDK is its own task** — load `expo-upgrade` instead of bumping
@@ -95,11 +93,17 @@ Apply the rules that match the project and the requested task.
 - **Managed vs. bare/prebuild**: the presence of committed `ios/` and `android/`
   directories means native projects exist (prebuild or bare). Config-plugin and
   native-setup steps differ — note which one the project is in.
-- **Install packages with `npx expo install <pkg>`**, not raw `npm`/`yarn`/`pnpm add`,
-  so versions stay compatible with the project's SDK.
+- **Install packages with `npx expo install <pkg>`**, not raw
+  `npm`/`yarn`/`pnpm add`, so versions stay compatible with the project's SDK.
+- **Launching the app yourself?** When you open Expo Go or a development build to look
+  at, screenshot, or drive it, skip the first-launch onboarding, the dev menu that opens
+  at launch, and the floating Tools button. On SDK 58+, Expo CLI does this for launches
+  it starts from a non-interactive shell. On SDK 57 and earlier, and for any URL you open yourself
+  (`simctl openurl`, `adb`, a controller), follow `./references/launch-without-dev-menu.md`.
 - **EAS auth & linking** (only needed for build/submit/update/observe/workflows): check
   login with `eas whoami`, log in with `eas login`. A project is linked when
   `extra.eas.projectId` exists in the app config; create it with `eas init` if missing.
+- **AI-OS:** ask before `eas init`, `eas build`, `eas update` or `eas submit`.
 
 ## When to skip the router hop
 
@@ -109,10 +113,3 @@ Apply the rules that match the project and the requested task.
   **not** a reason to skip: the shared rules above still apply — check them, then route
   to the matching leaf skill.
 
-## Submitting Feedback
-If you encounter errors, misleading or outdated information in this skill, report it so Expo can improve:
-```bash
-npx --yes submit-expo-feedback@latest --category skills --subject "expo-overview" "<actionable feedback>"
-```
-Only submit when you have something specific and actionable to report. Include as much relevant context as possible.
-If an AI agent repeatedly failed or the user had to take over an Expo task, load the expo-skill-feedback skill and follow its eval-candidate flow instead of reusing the command above.
