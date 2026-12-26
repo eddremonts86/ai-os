@@ -4,7 +4,7 @@
 |---|---|
 | Upstream | https://github.com/anthropics/claude-plugins-official, `plugins/frontend-design/skills/frontend-design/` |
 | License | Apache-2.0 (`LICENSE.txt`, identical to upstream's) |
-| Synced revision | `44490cc` (2026-09-01). Before that it matched `d029127` (2026-06-15) |
+| Synced revision | `44490cccaf6d9f82fdeec9416fbf7c9bd72575dc` (2026-09-01). Before that it matched `d029127` (2026-06-15) |
 | Local change | The final "token-locked aesthetic anchors" section, which points at `references/aesthetic-anchors.md` (AI-OS's own file) |
 
 Update by diffing upstream's `SKILL.md` against this one and keeping the local section:
