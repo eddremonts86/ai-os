@@ -2,7 +2,7 @@
 
 **Best for:** sequential business processes with multiple actors/divisions where the reader needs to see *who* does *what*, *what data* enters and leaves each step, and *which tools* are used — not just the step order. Covers responsibility audits, data-quality gate reviews, cross-divisional handoff maps, and end-to-end workflow documentation.
 
-Prefer swimlane (simpler) when the data types and tools don't matter. Prefer process when each step's input/output payload and responsible team must be legible at a glance.
+Prefer swimlane (simpler) when the data types and tools don't matter. Prefer process when each step's input/output payload and responsible team must be legible at a glance. Prefer **Service blueprint** (`type-service-blueprint.md`) when the claim is onstage vs offstage across stages — a line of visibility, not sequential handoffs.
 
 This type is **parametric** — the inputs schema in §1 drives every coordinate via the formulas in §2. Two generations from the same inputs must produce visually identical SVG. The rule shapes mirror `type-data-flow.md` so color override, IN/OUT chip semantic, and reproducibility checklist read identically across types.
 
@@ -104,10 +104,10 @@ legend_row_y     = [legend_y_top + 16, legend_y_top + 37,
 ### 2.1 Background structure
 
 - Paper fill across full viewBox.
-- Dot pattern: 22×22 grid, `circle r=0.8`, `fill rgba(244,245,249,0.10)`. Opacity 0.55.
-- Alternating lane tints: odd-indexed lanes (0, 2, …) receive `rgba(244,245,249,0.018)` fill from `x=140` to `viewBox_w`.
-- Lane dividers: horizontal hairlines at every `lane_y_top(k)` and at `legend_y_top`; stroke `rgba(244,245,249,0.12)` width 0.8.
-- Label column right border: vertical hairline at `x = label_col_w`, stroke `rgba(244,245,249,0.20)` width 1, from `y = header_h` to `y = legend_y_top`.
+- Dot pattern: 22×22 grid, `circle r=0.8`, `fill ink @ 0.10`. Opacity 0.55.
+- Alternating lane tints: odd-indexed lanes (0, 2, …) receive `ink @ 0.018` fill from `x=140` to `viewBox_w`.
+- Lane dividers: horizontal hairlines at every `lane_y_top(k)` and at `legend_y_top`; stroke `ink @ 0.12` width 0.8.
+- Label column right border: vertical hairline at `x = label_col_w`, stroke `ink @ 0.20` width 1, from `y = header_h` to `y = legend_y_top`.
 
 ### 2.2 Step header chip + label
 
@@ -121,15 +121,15 @@ label_anchor     = (step_cx(j), 32)              # 8-px gap below chip
 ```
 
 **Chip** (the numbered pill at the top of each column):
-- Default fill: `rgba(244,245,249,0.12)`, number text ink.
-- Focal fill: `rgba(179,238,85,0.20)`, number text accent (§5).
+- Default fill: `ink @ 0.12`, number text ink.
+- Focal fill: `accent @ 0.20`, number text accent (§5).
 - Per-step `color` override (§4): replaces the fill with `rgba(C, 0.20)` and the number fill with `C`.
 
 **Label** (the uppercase mono text below the chip):
 - Renders `steps[j].label` (uppercased), anchored at `label_anchor`.
-- Font: JetBrains Mono 6 px, weight 500, `letter-spacing="0.12em"`, `text-anchor="middle"`.
-- Default fill: muted (`#a2a4ae` light / `#2b2d38` dark).
-- Focal fill: accent (`#b3ee55` light / `#b3ee55` dark).
+- Font: the `eyebrow` role's mono family at 6 px, weight 500, `letter-spacing="0.12em"`, `text-anchor="middle"`.
+- Default fill: `muted`.
+- Focal fill: `accent`.
 - Per-step `color` override: fill = `C` (matches the chip number color).
 - Keep labels short (≤ 9 chars). Long labels truncate; if you need more, abbreviate.
 
@@ -168,22 +168,24 @@ Three styles, bound to topology. Connectors drawn **before** all node rects (z-o
 
 | `style` | Stroke | Width | Dash | Marker | When required |
 |---|---|---|---|---|---|
-| `normal` | `#a2a4ae` (muted) | 1.0 | — | `arrow` | Standard data hand-off between steps or actors. Unlabelled. |
-| `focal-in` / `focal-out` | `#b3ee55` (accent) | 1.2 | — | `arrow-accent` | Every edge whose endpoint is the focal node (`focal-in`) or origin is the focal node (`focal-out`). |
-| `trigger` | `#a2a4ae` (muted) | 1.0 | `4,3` | `arrow-sm` | Orchestration trigger (scheduler → tool, manual override → upstream step). Unlabelled. |
+| `normal` | `muted` | 1.0 | — | `arrow` | Standard data hand-off between steps or actors. Unlabelled. |
+| `focal-in` / `focal-out` | `accent` | 1.2 | — | `arrow-accent` | Every edge whose endpoint is the focal node (`focal-in`) or origin is the focal node (`focal-out`). |
+| `trigger` | `muted` | 1.0 | `4,3` | `arrow-sm` | Orchestration trigger (scheduler → tool, manual override → upstream step). Unlabelled. |
 
 **Defs block** (required, three markers):
 
 ```svg
 <defs>
   <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-    <circle cx="11" cy="11" r="0.8" fill="rgba(244,245,249,0.10)"/>
+    <circle cx="11" cy="11" r="0.8" fill="{ink @ 0.10}"/>
   </pattern>
-  <marker id="arrow"        markerWidth="8" markerHeight="6" refX="7" refY="3"   orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2a4ae"/></marker>
-  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3"   orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b3ee55"/></marker>
-  <marker id="arrow-sm"     markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto"><polygon points="0 0, 6 2.5, 0 5" fill="#a2a4ae"/></marker>
+  <marker id="arrow"        markerWidth="8" markerHeight="6" refX="7" refY="3"   orient="auto"><polygon points="0 0, 8 3, 0 6" fill="{muted}"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3"   orient="auto"><polygon points="0 0, 8 3, 0 6" fill="{accent}"/></marker>
+  <marker id="arrow-sm"     markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto"><polygon points="0 0, 6 2.5, 0 5" fill="{muted}"/></marker>
 </defs>
 ```
+
+Resolve `{ink @ 0.10}`, `{muted}`, and `{accent}` against the active skin in [`style-guide.md`](style-guide.md) before emitting.
 
 ### 3.1 Routing rules (non-negotiable)
 
@@ -281,24 +283,20 @@ If zero or >1 of any focal slot are declared, halt and ask the user.
 
 ## 6. Dark mode
 
-| Token | Light | Dark |
-|---|---|---|
-| Paper | `#08090e` | `#f4f5f9` |
-| Ink | `#f4f5f9` | `#08090e` |
-| Muted | `#a2a4ae` | `#2b2d38` |
-| Soft | `#7d8089` | `#7d8089` |
-| Accent | `#b3ee55` | `#b3ee55` |
-| Dot pattern | `rgba(244,245,249,0.10)` | `rgba(8,9,14,0.10)` |
-| Lane tint | `rgba(244,245,249,0.018)` | `rgba(8,9,14,0.025)` |
-| Dividers | `rgba(244,245,249,0.12)` | `rgba(8,9,14,0.12)` |
-| Label col divider | `rgba(244,245,249,0.20)` | `rgba(8,9,14,0.22)` |
-| Default chip fill | `rgba(244,245,249,0.12)` | `rgba(8,9,14,0.12)` |
-| Focal chip fill | `rgba(179,238,85,0.20)` | `rgba(179,238,85,0.22)` |
-| Default node fill | white | `rgba(8,9,14,0.04)` |
-| Default node stroke | `rgba(244,245,249,0.25)` | `rgba(8,9,14,0.20)` |
-| Focal node fill | `rgba(179,238,85,0.08)` | `rgba(179,238,85,0.12)` |
-| Focal node stroke | `#b3ee55` | `#b3ee55` |
-| Custom component colors | `C` | `C_light` (lighten ~15%) |
+`paper`, `ink`, `muted`, `soft`, and `accent` invert with the skin: take their values from the dark column in [`style-guide.md`](style-guide.md). Every derived value in this reference is a **role at an opacity**, so most need no dark-mode handling: `ink @ 0.12` resolves to dark ink on light paper and light ink on dark paper.
+
+Only these differ between modes, and only in opacity:
+
+| Element | Light | Dark | Why it differs |
+|---|---|---|---|
+| Lane tint | `ink @ 0.018` | `ink @ 0.025` | A wash needs slightly more presence on dark paper |
+| Label col divider | `ink @ 0.20` | `ink @ 0.22` | ditto |
+| Focal chip fill | `accent @ 0.20` | `accent @ 0.22` | ditto |
+| Focal node fill | `accent @ 0.08` | `accent @ 0.12` | ditto |
+| Default node fill | `#ffffff` (white) | `ink @ 0.04` | White is opaque; on dark paper the node lifts off the ground instead |
+| Default node stroke | `ink @ 0.25` | `ink @ 0.20` | Light ink on dark paper reads stronger at equal opacity |
+
+Unchanged across modes: dot pattern `ink @ 0.10`, dividers `ink @ 0.12`, default chip fill `ink @ 0.12`, focal node stroke `accent`, and custom component colors (`C` light → `C_light`, lightened ~15%).
 
 ---
 
@@ -333,11 +331,11 @@ Same catalog as `type-data-flow.md` §8.
 
 | Code | Color (light) | Color (dark) | Meaning |
 |------|---------------|--------------|---------|
-| `LS` | `#7c8f6f` sage | `#9caf8f` | List / assignment / task |
-| `DB` | `#5e7a9b` dusty-blue | `#82a0c0` | Dataset / tabular records |
-| `TB` | `#b8915a` mustard | `#d3ad7a` | Table (analysis-ready) |
-| `FL` | `#9c6b50` rust-brown | `#b88670` | File / document / report |
-| `WB` | `#6e6479` slate | `#8d8298` | Web / press / public release |
+| `LS` | `#008493` sage | `#3bdfef` | List / assignment / task |
+| `DB` | `#ad1275` dusty-blue | `#ff49b6` | Dataset / tabular records |
+| `TB` | `#9d6400` mustard | `#ffb831` | Table (analysis-ready) |
+| `FL` | `#714ca6` rust-brown | `#b093e5` | File / document / report |
+| `WB` | `#61636b` slate | `#a2a4ae` | Web / press / public release |
 | N/A | omit chip entirely | — | Unknown or not applicable |
 
 Text inside chip: white, font-size 5, weight 700, mono.
@@ -388,9 +386,9 @@ Above 6 lanes or 12 steps: split into two diagrams (overview + detail).
 
 ---
 
-## 12. Worked example — full YAML for `example-process-extended.html`
+## 12. Worked example — full YAML for an extended process variant
 
-The extended example diagram is fully described by the following inputs. Every coordinate in the rendered SVG is derivable from this block via §2 + §3 + §4. This is the canonical proof that the parametric contract works end-to-end.
+The following input block describes an extended process workflow with custom colors and lanes. Every coordinate in the rendered SVG is derivable from this block via §2 + §3 + §4, demonstrating the parametric layout contract end-to-end.
 
 ```yaml
 # Quarterly survey — end-to-end workflow (extended variant)
@@ -461,15 +459,15 @@ dark: false
 Run §2 of this reference with these inputs:
 
 - `n_lanes = 6`, `n_steps = 11`, `has_color_row = true` (3 nodes carry `color`).
-- `viewBox_w = 140 + 11 * 112 + 28 = 1400`. ✓ matches rendered SVG.
+- `viewBox_w = 140 + 11 * 112 + 28 = 1400`. ✓
 - `legend_h = 100`, `viewBox_h = 36 + 6 * 80 + 100 = 616`. ✓
 - Lane y_top = [36, 116, 196, 276, 356, 436]; lane mid = [76, 156, 236, 316, 396, 476]. ✓
 - Step cx = [198, 310, 422, 534, 646, 758, 870, 982, 1094, 1208, 1320] (the 8-px content-area gutter shifts every value by 8 from `140 + j*112 + 50`). ✓
 - Node 4 (HQ Review): step=3, lane="SVY" (k=3) → x = 534-50 = 484, y = 276+8 = 284. ✓
 - Node 5 (Error Checks): step=4, lane="IT" (k=1) → x = 646-50 = 596, y = 116+8 = 124. ✓
-- Node 10 (Public Release): step=9, lane="CMM" (k=5) → x = 1208-50 = 1158, y = 436+8 = 444. ✓ *(Rendered uses x=1156 — 2-px tolerance from chip-width rounding on the step "10" label.)*
+- Node 10 (Public Release): step=9, lane="CMM" (k=5) → x = 1208-50 = 1158, y = 436+8 = 444. ✓
 
-The two coord drifts on the rightmost two nodes (chip width=20 for two-digit step numbers shifts the chip but not the node center math) are an artifact of the existing hand-tuned example, not a formula failure — a fresh generation from this YAML would produce x=1158 and the diagram would be visually indistinguishable from the shipped version.
+A fresh generation from this YAML produces deterministic coordinates directly from the formula without manual tweaking.
 
 ### 12.2 Adapting this YAML to a different process
 
@@ -490,6 +488,3 @@ Everything else — viewBox sizing, chip positions, legend layout, dark-mode tok
 - `assets/example-process.html` — minimal light (quarterly survey: 11 steps, 6 divisions, data-type chips). Gallery default.
 - `assets/example-process-dark.html` — same, dark skin.
 - `assets/example-process-full.html` — same, editorial-card frame.
-- `assets/example-process-extended.html` — exercises §4 color override: Build app in slate-blue (data quality), Train enumerators in rust-red (governance), Publish results in olive-green (data products). Focal accent on Pilot test step + node unchanged.
-- `assets/example-process-extended-dark.html` — extended pattern, dark skin.
-- `assets/example-process-extended-full.html` — extended pattern, editorial-card frame.

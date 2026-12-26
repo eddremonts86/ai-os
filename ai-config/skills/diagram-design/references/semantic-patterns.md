@@ -1,6 +1,6 @@
 # Semantic patterns
 
-Semantic patterns describe **what a system does**; the 27 visual types describe **how information is arranged**. Choose a pattern first when behavior, state, enforcement, or risk is load-bearing, then use its nearest visual type as the layout grammar. If no pattern matches, choose a visual type directly.
+Semantic patterns describe **what a system does**; the 54 visual types describe **how information is arranged**. Choose a pattern first when behavior, state, enforcement, or risk is load-bearing, then use its nearest visual type as the layout grammar. If no pattern matches, choose a visual type directly.
 
 Use one primary pattern per figure. A second pattern may supply at most one supporting primitive; if both need full treatment, split overview and detail. Labels and outcomes must remain complete in a static frame.
 
@@ -15,6 +15,10 @@ Use one primary pattern per figure. A second pattern may supply at most one supp
 | Which routes cross a trust boundary and which routes are blocked | **Secure paved road** | Architecture |
 | Which controls apply at each enforcement surface | **Governance / control catalog** | Layer stack |
 | How defenses reduce risk and what risk remains | **Compensating security layers** | Layer stack |
+| Which sub-elements a system decomposes into, each independently citable and traced to its implementation | **Traceable block decomposition** | Tree |
+| How one subject progresses through phases, waits, retries, cancellation, and terminal outcomes | **Lifecycle phase map** | State Machine |
+| An agreed problem needs investigation questions, shared information dependencies and one integration decision | **Problem-investigation decomposition** | Dependency graph |
+| Where things sit along a linear asset, and how long each stretch is | **Route strip** | Timeline |
 
 ## 1. Fan-in queue / bottleneck
 
@@ -113,6 +117,71 @@ Use one primary pattern per figure. A second pattern may supply at most one supp
 **Static fallback:** Show the complete propagation chain: initial risk → mitigation → escaped risk at every layer → final residual risk and response.
 
 **Nearest visual type:** **Layer stack**; use **Nested** when containment boundaries, rather than ordered compensation, carry the meaning.
+
+## 8. Traceable block decomposition
+
+**Selection triggers:** A system or product must decompose into addressable, individually citable sub-elements — each with a stable identifier a reader (or a compliance, audit, or IP record) can point at directly, not a name alone. The reader needs to trace a specific block to its parent, to what it consumes and produces, and to the code that implements it. This describes *structure* (what the system is made of), not a process — for a sequence of actions, choose a pattern that routes to Flowchart or Swimlane instead.
+
+**Required primitives:** A stable dotted ID per block (e.g. `PAY-001-02`), shown as a compact badge using the existing node-box type-tag chip (SKILL.md §6; markup in [primitives-core.md](primitives-core.md#node-box--full-pattern)) — never as a separate connector-adjacent label. A noun-phrase block name — the structural element itself ("Fraud Screening"), not an action performed on it — in the node's existing name slot. Parent-child structure is Tree's own elbow connector; this pattern adds no new connector semantics or connector labels. At most one short inbound and one short outbound flow-port label per block, in the existing `sublabel` slot, shown only when both fit without crowding the name — omit by default. Every block's full record — inputs, outputs, constraints, assumptions, and an implementation path — lives in `data-block-*` attributes on the node (`data-block-id`, `data-block-parent`, `data-block-name`, and terse `data-block-input` / `-output` / `-constraint` / `-assumption` / `-impl` values) and, for anything longer than a short phrase, in the sidecar registry (see `export-registry.md`) — never as additional visible diagram text.
+
+**Complexity budget:** Tree's own root+3-tier / 5-per-level caps and the global 9-node ceiling apply as-is — this pattern does not raise them. A hierarchy that needs more splits into a linked set of diagrams, one per subsystem, each independently traceable; the sidecar registry is the layer that reassembles the full graph across files. At most one in/out port-label pair per block when shown at all; constraints and assumptions are never rendered as visible text, only carried in metadata.
+
+**Anti-patterns:** Four-sided ICOM boxes with Input/Control/Output/Mechanism arrows on every side — that is IDEF0's grammar, not this pattern's, and it does not fit Tree's connector rules. Drawing input/output arrows between siblings or cousins — that is a dependency graph's job; route to that type instead if cross-block flow must be drawn. Verb-phrase block names — name the structural element, not an action; if a block is genuinely an activity, it likely belongs in a companion Flowchart or Swimlane diagram, not this tree. An ID badge with no matching `data-block-id`, or a rename not mirrored in the registry. Treating the visible diagram as the complete record — it is a bounded view; the registry is the source of truth for anything not drawn. Labeling the tree connector itself with an ID or name — Tree has no connector-label convention today and this pattern must not invent one.
+
+**Static fallback:** This pattern has no animated form — it is always static; bespoke interaction (click-to-expand, filter-by-ID) is out of this skill's scope entirely (see ADR 0001). Every ID badge, block name, and any shown port label must be legible in the single rendered frame.
+
+**Nearest visual type:** **Tree** — Nested's single-chain containment cannot show two children of one parent; Dependency graph permits multi-parent nodes and cycles this pattern must forbid; Architecture's zones are flat, capped at 3, and explicitly route overflow to Swimlane, not to nested grouping.
+
+**A note on provenance, not a claim of compliance:** "block," noun-phrase naming, and "flow port" are SysML Block Definition Diagram vocabulary, used because this pattern documents structure, the thing SysML's naming convention is for (IDEF0's verb-phrase convention documents *functions* instead — the wrong fit here). This is SysML-*informed* vocabulary applied to Tree's existing layout grammar, not a claim of SysML compliance: no OCL constraints, no XMI interchange, no tool-certified conformance, and no IDEF0 compliance either.
+
+## 9. Lifecycle phase map
+
+**Selection triggers:** One subject advances through a small set of named phases, while waits, retries, cancellation, recovery, and terminal outcomes are as important as the happy path. Use this for the subject's lifecycle, not for messages exchanged between actors.
+
+**Required primitives:** A left-to-right primary phase rail; 4–5 ordered phase states; a separate interruption/recovery band for waits or retries; a separate terminal-outcome band; labeled transitions; distinct terminal state boxes for cancellation and failure when both can occur. Those labeled boxes are sufficient terminal outcomes; optional start/end pseudo-state markers follow the State Machine reference and count toward the transition budget.
+
+**Complexity budget:** 4–5 primary phases, ≤2 supporting wait/recovery states, ≤2 terminal states, ≤9 states, and ≤10 transitions. Split lifecycle overview from dense guard logic once either ceiling is reached.
+
+**Anti-patterns:** Actor lifelines or message arrows disguised as phases; a request/response exchange that belongs in Sequence; every guard and event from the underlying implementation; interruption states placed on the primary rail; cancellation and failure collapsed into one color-only state; a retry loop with no labeled re-entry point.
+
+**Static fallback:** Show the complete primary rail, every supporting state, both terminal outcomes, and all labeled transitions in one frame. Position and band labels must distinguish progress, interruption/recovery, and termination without relying on color.
+
+**Nearest visual type:** **State Machine**. Use **Sequence** when actor messages or request timing carry the story; use ordinary **State Machine** without this pattern when dense transition logic and guards matter more than one subject's progress.
+
+## 10. Problem-investigation decomposition
+
+**Selection triggers:** A problem statement has been agreed at a high level but is not yet researchable. The reader needs several investigation questions, at least one shared or converging information dependency, and one integration question that decides what evidence or test comes next. Use this when the dominant relationship is investigation dependency, not structure. If every question has exactly one informational parent and no findings converge, use [Tree](type-tree.md) directly.
+
+**Required primitives:** One visible normalized problem statement inside the SVG; 3-6 investigation questions with stable IDs; typed dependency arrows whose visible meaning is "findings needed by"; at least one question that consumes findings from more than one predecessor; one focal integration question; and visible known and unknown information in a `data-problem-annotations` strip, with separate `data-problem-information="known"` and `data-problem-information="unknown"` text bindings. Each connector must physically join its declared source and target boxes, with one arrowhead at the target. The shared dependency is what distinguishes this pattern from an issue tree. Keep proposed solutions outside the decomposition. Keeping the normalized problem inside the SVG preserves it in SVG, PNG and PDF exports.
+
+**Complexity budget:** At most 6 investigation questions plus one integration question, at most 9 dependency edges, at most 4 rank layers, no cycles, and one focal integration question. Apply Dependency graph's node, edge, connector and fan-in rules as well. Every investigation question must feed the integration question, directly or transitively. In this acyclic variant, the single focal integration node takes the accent role otherwise reserved for the cycle; all other nodes and edges remain neutral.
+
+**Anti-patterns:** A one-parent hierarchy with no shared or converging dependency; claiming MECE or exhaustive coverage without supplied evidence; solution options disguised as investigation questions; unlabelled links whose relationship is ambiguous; a cycle presented as investigation order; multiple integration questions competing for focus; inventing targets, baselines or findings to complete the frame.
+
+**Static fallback:** Show the normalized problem, every investigation question and dependency, the known and unknown annotations, and the integration question in one static frame. The arrow meaning remains visible without motion or colour alone.
+
+**Nearest visual type:** **Dependency graph**. It already owns ranked acyclic layers, directed edges and fan-in. This pattern specializes the semantics: findings travel from prerequisite questions to dependent questions, and investigation ends at one focal integration question. Use Tree directly for strict one-parent decomposition.
+
+The pattern can be produced by the calling agent from supplied problem material without an external APASES service. Bind each question and dependency with the `data-problem-*` contract checked by the installed `scripts/verify_problem_investigation.py`, and mark illustrative input explicitly.
+
+## 11. Route strip
+
+**Selection triggers:** A reader needs to locate sites and intermediate drops along one linear asset, compare span lengths or see exactly how much distance a break omits.
+
+**Required primitives:** Use one `data-grammar="route-strip"` root with a nonempty `data-route-strip` name, positive `data-total-m` and `data-scale-px-per-m`, a single `data-unit="m"` and `data-grid-tolerance="4"`.
+
+- Give each site an `id`. Draw each span as one 16px-high `<rect>` from the centre of `data-a` to the centre of `data-z` (site IDs). Record its full `data-length-m`, `data-install` and `data-basis`, even across a break. Print that length in a `<text data-span="A Z">` (the two site IDs) under the band. Installation is one of `buried`, `duct`, `aerial`, `surface`, `indoor`, `subsea`.
+- Record cumulative `data-pos-m` and snapped `data-cx` on sites, drops and ticks. Markers also carry `data-kind` and `data-basis`. Choose `measured`, `surveyed` or `estimated` for the basis. Draw estimated marks hollow.
+- Centre each end marker on `data-cx` in a 16×16 box. The six kinds are `terminal` (square), `station` (circle), `junction` (diamond), `enclosure` (vertical rectangle), `chamber` (hexagon) and `support` (triangle). The only additional kind is `drop`, a circle of `r=4` with a vertical hairline leader to the band. Ticks have no kind. Keep all bands and site markers on one row, and use only `g`, `rect`, `circle`, `polygon`, `line`, `text`, `title` and `desc` with plain coordinates and paint attributes (no `dx`, `transform`, `style` or `tspan`). Centre span labels and the omitted number with `text-anchor="middle"`. Draw the axis on the tick row, open only under a break. Every marker, drop and tick needs `data-pos-m`, and page CSS must not transform, resize or hide anything that could match content inside the strip.
+- Declare the omitted length in `data-axis-break`, its bounds in `data-from-m` and `data-to-m`, and its snapped centre in `data-cx`. Subtract omitted metres before scaling. Inside the break group, print the omitted length and draw an 8px paper mask with two slashes over both band and axis, after the bands in source order. Keep breaks strictly inside the route and apart from each other. Leave at least 16px to a site, 8px to a drop and 4px to a tick.
+
+**Complexity budget:** Up to 9 sites, 8 spans, 6 drops, 2 breaks and 1 accent element. Include a legend above two marker kinds. Split excess detail into an overview and individual spans.
+
+**Anti-patterns:** Equal spacing for unequal distances, silent compression, events at or inside a break, or estimates drawn as measured sites.
+
+**Static fallback:** Keep site IDs, span lengths, omission amounts and the hollow estimate key visible in print. In a repository checkout, `scripts/verify-route-strip.py` checks the contract.
+
+**Nearest visual type:** [Timeline](type-timeline.md).
 
 ## Composition rules
 
