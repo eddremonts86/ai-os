@@ -51,13 +51,14 @@ class GenHtmlTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "a.svg").write_text('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" '
-                                        'width="960" height="480" viewBox="0 0 960 480"><rect width="8"/></svg>')
+                                        'width="960" height="480" viewBox="0 0 960 480"><rect width="8"/></svg>', encoding="utf-8")
             page = root / "page.html"
-            page.write_text(filled_template().replace("</main>", "<!-- figure: a.svg | A < B --></main>"))
+            page.write_text(filled_template().replace("</main>", "<!-- figure: a.svg | A < B --></main>"),
+                            encoding="utf-8")
             r = subprocess.run([sys.executable, str(SKILL / "scripts" / "embed.py"), str(page)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout)
-            out = page.read_text()
+            out = page.read_text(encoding="utf-8")
             self.assertIn('viewBox="0 0 960 480"><rect width="8"/>', out)
             self.assertNotIn('width="960"', out)
             self.assertIn("A &lt; B</figcaption>", out)
