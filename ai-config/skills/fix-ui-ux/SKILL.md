@@ -1,6 +1,6 @@
 ---
 name: fix-ui-ux
-description: Combo workflow that drives Impeccable end to end to find and fix every UI/UX defect in an existing product — context + audit + critique, then targeted repairs (harden, layout, typeset, clarify, adapt, onboard, optimize), then polish and document. Use when asked to "/fix-ui-ux", "fix all the UI/UX problems", "review and repair the interface", "arregla la UI", or when an app needs a full interface remediation pass rather than a single design task. For shipped products, not greenfield design.
+description: 'Drives Impeccable end to end to find and fix every UI/UX defect in an existing product: context, audit, critique, targeted repairs, then polish. Use when asked to "/fix-ui-ux", "fix all the UI/UX problems", "review and repair the interface", "arregla la UI", or when a shipped app needs full interface remediation. Not for greenfield design.'
 argument-hint: 'Optional: a path, route, or component to scope the pass (defaults to the whole app)'
 user-invocable: true
 ---

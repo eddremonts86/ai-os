@@ -1,6 +1,6 @@
 ---
 name: aios-pr-learnings
-description: Learn a repo's unwritten review rules from its PR comments, generate a local conventions skill, pre-review a diff against it, and draft written conventions area by area. Use when asked to "learn from PRs", "what do reviewers keep asking", "generate a conventions skill for <repo>", "pre-review my diff", or "write down our conventions". Bitbucket Data Center.
+description: 'Learn a repo''s unwritten review rules from its PR comments, generate a local conventions skill, pre-review a diff against it, and draft written conventions. Use when asked to "learn from PRs", "what do reviewers keep asking", "generate a conventions skill for a repo", "pre-review my diff", "write down our conventions". Bitbucket Data Center.'
 license: MIT
 ---
 
