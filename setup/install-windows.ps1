@@ -12,6 +12,7 @@
 #   $env:SKIP_CHOCO = "1"       → skip chocolatey packages
 #   $env:SKIP_NPM = "1"        → skip npm packages
 #   $env:SKIP_PIP = "1"        → skip Python tools (local OCR: liteparse + OCRia-nano-1, step 7h)
+#   $env:SKIP_PACKAGE_AGE = "1" → do not make npm, pnpm, Bun and `uv pip` wait 7 days for new releases
 #   $env:SKIP_DOTFILES = "1"   → skip dotfile symlinks
 #   $env:SKIP_MCP = "1"        → skip MCP config regeneration
 #   $env:SKIP_MEMORY = "1"     → skip memory stack (FalkorDB, Ollama, code indexers)
@@ -294,6 +295,22 @@ if (-not $env:SKIP_CHOCO -and (Get-Command choco -ErrorAction SilentlyContinue))
 else {
     Log "1. SKIP_CHOCO=1, skipping chocolatey"
 }
+Write-Host ""
+
+# ─── 1b. Package age gate ───
+# Mirrors setup/install-mac.sh section 1b (setup/package-age.py does the work on both platforms).
+if (-not $env:SKIP_PACKAGE_AGE) {
+    Log "1b. Package age gate (new releases wait 7 days)..."
+    if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+        Warn "  python not installed — skipping (setup\package-age.py is a python script)"
+    }
+    else {
+        & python (Join-Path $AIOSRoot "setup\package-age.py")
+        if ($LASTEXITCODE -eq 0) { Ok "  package age gate set (your own values are kept)" }
+        else { Warn "  package age gate incomplete — see the message above (never blocks the install)" }
+    }
+}
+else { Log "1b. SKIP_PACKAGE_AGE=1, skipping the package age gate" }
 Write-Host ""
 
 # ─── 2. Fonts ───

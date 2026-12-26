@@ -430,6 +430,11 @@ if mem_hook=$(python3 "$AI_OS_ROOT/setup/wire-memory-hook.py" --check 2>&1); the
 else
   opt_miss "$mem_hook"
 fi
+if age_gate=$(python3 "$AI_OS_ROOT/setup/package-age.py" --check 2>&1); then
+  opt_ok "$age_gate"
+else
+  opt_miss "$age_gate (run: python3 setup/package-age.py)"
+fi
 # A dangling skill symlink is invisible to the loops that create them (the
 # source dir is gone, so the name is never revisited) — count them explicitly.
 broken_links=0

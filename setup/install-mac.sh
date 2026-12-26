@@ -17,6 +17,7 @@
 #   SKIP_BREW=1      → skip brew packages
 #   SKIP_NPM=1       → skip npm packages
 #   SKIP_PIP=1       → skip Python user packages
+#   SKIP_PACKAGE_AGE=1 → do not make npm, pnpm, Bun and `uv pip` wait 7 days for new releases
 #   SKIP_DOTFILES=1  → skip dotfile symlinks
 #   SKIP_MCP=1       → skip MCP config regeneration
 #   SKIP_VERIFY=1    → skip verification at the end
@@ -402,6 +403,20 @@ if [ "${SKIP_BREW:-0}" != "1" ]; then
   fi
 else
   log "1. SKIP_BREW=1, skipping brew"
+fi
+echo ""
+
+# ─── 1b. Package age gate ───
+# npm, pnpm, Bun and `uv pip` wait 7 days before installing a new release. Before step 2, so it covers it.
+if [ "${SKIP_PACKAGE_AGE:-0}" != "1" ]; then
+  log "1b. Package age gate (new releases wait 7 days)..."
+  if python3 "$SCRIPT_DIR/package-age.py"; then
+    ok "  package age gate set (your own values are kept)"
+  else
+    warn "  package age gate incomplete — see the message above (never blocks the install)"
+  fi
+else
+  log "1b. SKIP_PACKAGE_AGE=1, skipping the package age gate"
 fi
 echo ""
 

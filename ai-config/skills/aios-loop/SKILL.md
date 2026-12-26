@@ -1,6 +1,6 @@
 ---
 name: aios-loop
-description: implement and run reusable Claude loops — 4-file system (TASK/INSTRUCTIONS/PROGRESS/outputs) with 6 blast-radius safety levels. invoke when user asks "create a loop", "automate this daily", "schedule this review", "make a recurring workflow", "loop the daily review", "set up a cron loop", or mentions "my-loop" / "PROGRESS.md" / "LOOP_INSTRUCTIONS.md". load on AI-OS projects for the loop convention; pairs with aios-memory skill when the loop needs persistent state.
+description: 'Implement and run reusable Claude loops: a 4-file system (TASK/INSTRUCTIONS/PROGRESS/outputs) with 6 blast-radius safety levels. Use for "create a loop", "automate this daily", "schedule this review", "make a recurring workflow", "set up a cron loop", or a mention of PROGRESS.md / LOOP_INSTRUCTIONS.md.'
 ---
 
 # AI-OS Loop Skill

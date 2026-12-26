@@ -23,6 +23,13 @@ class UpdateTests(unittest.TestCase):
             if comp["pins"]:
                 self.assertFalse(str(update.current(comp)).startswith("DRIFT"), comp["id"])
 
+    def test_aged_offers_the_newest_stable_version_that_is_a_week_old(self):
+        import datetime as dt
+        day = lambda n: (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=n)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        published = {"1.9.0": day(40), "1.10.0": day(9), "1.11.0": day(2), "2.0.0-rc.1": day(30), "modified": day(1), "created": day(90)}
+        self.assertEqual(update.aged(published), "1.10.0")
+        self.assertIsNone(update.aged({"1.0.0": day(1)}))
+
     def test_component_ids_are_unique(self):
         ids = [c["id"] for c in update.COMPONENTS]
         self.assertEqual(len(ids), len(set(ids)))

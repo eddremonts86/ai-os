@@ -1,6 +1,6 @@
 ---
 name: saas-data-trust
-description: Present data so it drives decisions and earns trust, instead of filling space — metric contracts, chart-format selection, freshness and provenance, and the no-duplication rule. Use when building or reviewing a dashboard, KPI card, report, analytics view or any metric display; when asked "is this dashboard useful", "our numbers look untrustworthy", "why does nobody act on this report", "add a chart here"; or when a screen shows numbers whose definition, unit or period is not visible.
+description: 'Present data so it drives decisions and earns trust: metric contracts, chart-format selection, freshness and provenance, no duplication. Use when building or reviewing a dashboard, KPI card, report, analytics view or metric display, or when asked "is this dashboard useful", "our numbers look untrustworthy", "add a chart here".'
 ---
 
 # Data that earns trust

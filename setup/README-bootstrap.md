@@ -151,7 +151,15 @@ ai-os maintain --uninstall                             # off, and re-installs re
 ```
 
 Upgrades leave out apps (casks), Ollama and the components `ai-os update` pins: those are only reported. Python
-packages wait three days after their release, and the venv goes back to its previous versions if it stops working.
+packages wait seven days after their release, and the venv goes back to its previous versions if it stops working.
+
+The installers also set that wait for npm (11.10+), pnpm (10.16+), Bun (1.3+) and `uv pip` on the whole machine
+(`setup/package-age.py`; your own values are kept, `SKIP_PACKAGE_AGE=1` skips it). `@latest` then means the newest
+release that is at least 7 days old, and `ai-os update` offers npm and PyPI pins by the same rule. Recent pnpm versions
+also refuse a lockfile that pins something newer. To skip the wait for one command, for example for a security fix:
+`npm --min-release-age=0`, `pnpm --config.minimumReleaseAge=0`, `uv pip … --no-config`. The last one is also the way to
+install from an index that publishes no upload dates, such as PyTorch's, where `uv pip` otherwise finds nothing.
+Homebrew, `uv lock` and `uvx` are not covered.
 
 A FAIL raises a desktop notification. Security findings carry an id: fix them, or `ai-os maintain --accept ID` after
 reading them. `setup/maintain-accepted.json` holds the ones reviewed for everyone, with the reason;
