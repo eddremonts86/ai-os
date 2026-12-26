@@ -381,8 +381,8 @@ def python_packages(cfg, prof, dry):
             freeze.write_text("\n".join(l for l in lines if "==" in l or " @ " in l) + "\n", encoding="utf-8")
             cmd = ["uv", "pip", "install", "--python", str(py), "-r", str(req)]
             if cfg["update"]:
-                # Three days of delay: most hijacked releases are found and pulled within hours.
-                cmd += ["--upgrade", "--exclude-newer", (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")]
+                # Same wait as setup/package-age.py, explicit so it holds where that was never run.
+                cmd += ["--upgrade", "--exclude-newer", (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")]
             if broken:
                 cmd.append("--reinstall")
             rc, text = run(cmd, 1200)
