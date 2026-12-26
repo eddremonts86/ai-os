@@ -133,6 +133,16 @@ without_excluded() {
     }' "$1"
 }
 load_profile_flags
+# install.yaml claude_skills_off: skill names NOT linked into ~/.claude/skills (other CLIs keep them),
+# e.g. ones a Claude plugin already ships. Ignored under --full.
+CLAUDE_SKILLS_OFF=""
+[ "${AIOS_FULL:-0}" = "1" ] || CLAUDE_SKILLS_OFF="$(profile_get claude_skills_off)"
+# True (and the stale link removed) when $2 is turned off for client $1.
+claude_skill_off() {
+  [ "$1" = "claude" ] && [ -n "$CLAUDE_SKILLS_OFF" ] && printf '%s\n' "$CLAUDE_SKILLS_OFF" | grep -qxF "$2" || return 1
+  [ -L "$3" ] && rm -f "$3"
+  return 0
+}
 # Global Node packages to have: the shared list, the profile's npm:, and the optional CLIs that ship on npm.
 npm_wanted() {
   { without_excluded "$AI_OS_ROOT/dev-env/packages/npm-globals.txt" | grep -vE '^[[:space:]]*(#|$)' || true; } | sed -E 's/[[:space:]]*#.*//;s/[[:space:]]*$//'
@@ -811,6 +821,7 @@ while IFS=$'\t' read -r client_id client_path client_required; do
   for skill_dir in "$AI_OS_ROOT/ai-config/skills"/*/; do
     [ -f "$skill_dir/SKILL.md" ] || continue
     name=$(basename "$skill_dir")
+    claude_skill_off "$client_id" "$name" "$cli_dir/$name" && continue
     if [ -e "$cli_dir/$name" ] && [ ! -L "$cli_dir/$name" ]; then
       preserve_or_replace "$cli_dir/$name" || continue
     fi
@@ -845,6 +856,7 @@ if [ -d "$AI_OS_ROOT/vendor/gstack" ]; then
     for skill_dir in "$AI_OS_ROOT/vendor/gstack"/*/; do
       [ -f "$skill_dir/SKILL.md" ] || continue
       name=$(basename "$skill_dir")
+      claude_skill_off "$client_id" "$name" "$cli_dir/$name" && continue
       if [ -e "$cli_dir/$name" ] && [ ! -L "$cli_dir/$name" ]; then
         preserve_or_replace "$cli_dir/$name" || continue
       fi
@@ -884,6 +896,7 @@ if [ -d "$AI_OS_ROOT/vendor/ecc/skills" ] && [ -f "$ECC_DAILY_LIST" ]; then
       [ -n "$name" ] || continue
       case "$name" in \#*) continue ;; esac
       skill_dir="$AI_OS_ROOT/vendor/ecc/skills/$name"
+      claude_skill_off "$client_id" "$name" "$cli_dir/$name" && continue
       [ -f "$skill_dir/SKILL.md" ] || { warn "  ECC skill '$name' listed in DAILY_SKILLS.txt but missing SKILL.md — skipping"; continue; }
       if [ -e "$cli_dir/$name" ] && [ ! -L "$cli_dir/$name" ]; then
         preserve_or_replace "$cli_dir/$name" || continue
