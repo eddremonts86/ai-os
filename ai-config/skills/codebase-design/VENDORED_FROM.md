@@ -9,9 +9,9 @@ propagates it to every CLI with no install-script change (flat skill, `SKILL.md`
 | Upstream path | `skills/engineering/codebase-design/` |
 | Author | Matt Pocock (aihero.dev) |
 | License | MIT (see `LICENSE-UPSTREAM.md`) |
-| Commit | `c55ee46073ed923f86ce59a5eb3b6d895095d1b7` |
-| Commit date | 2026-09-18 |
-| Vendored | 2026-09-26 |
+| Commit | `688f28b1fffc493a91d0d92f4a41ec1a8a853194` |
+| Commit date | 2026-12-23 |
+| Vendored | 2026-09-26, updated 2026-12-26 |
 
 ## What was NOT vendored
 
@@ -43,3 +43,7 @@ diff -r /tmp/mp/skills/engineering/codebase-design \
 ```
 
 Port changes by hand; bump the commit table above.
+
+## Update 2026-12-26
+
+Updated 2026-12-26 after a `supply-chain-vetter` read of the diff (nothing executed). Added with this update: a note so a project that has `CONTEXT.md` and no `GLOSSARY.md` keeps using it.

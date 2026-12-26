@@ -9,9 +9,9 @@ propagates it to every CLI with no install-script change (flat skill, `SKILL.md`
 | Upstream path | `skills/emil-design-eng/` |
 | Author | Emil Kowalski (creator of Sonner, Vaul; ex-Vercel design engineering) |
 | License | MIT (see `LICENSE-UPSTREAM.md`) |
-| Commit | `d16ebe60d09a5ba2afcb7054ede9d0a10c9f6128` |
-| Commit date | 2026-09-24 |
-| Vendored | 2026-09-26 |
+| Commit | `82d613b20ae1ef6e8c1951232d8f8edabf784f95` |
+| Commit date | 2026-12-17 |
+| Vendored | 2026-09-26, updated 2026-12-26 |
 
 ## Local modifications
 
@@ -35,3 +35,7 @@ diff /tmp/ek/skills/emil-design-eng/SKILL.md ai-config/skills/emil-design-eng/SK
 ```
 
 Port changes by hand; bump the commit table above.
+
+## Update 2026-12-26
+
+Updated 2026-12-26 after a `supply-chain-vetter` read of the diff (nothing executed). Added with this update: description cut to 350 characters, the footer link and the pointers to the unvendored `choreograph` skill removed.

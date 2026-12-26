@@ -9,9 +9,9 @@ propagates it to every CLI with no install-script change (flat skill, `SKILL.md`
 | Upstream path | `skills/design-mobile-apps/` |
 | Author | sleek.design |
 | License | MIT (see `LICENSE-UPSTREAM.md`) |
-| Commit | `aa88b4dc5b2e35def6e3a89df85a6461af66a4d0` |
-| Commit date | 2026-09-05 |
-| Vendored | 2026-09-26 |
+| Commit | `fd46bd2eaf28707c339eda1f6b832a12b2b63e5a` |
+| Commit date | 2026-11-30 |
+| Vendored | 2026-09-26, updated 2026-12-26 |
 | skills.sh listed name | `sleek-design-mobile-apps` — the real repo names the skill (and its own
   directory) `design-mobile-apps`; kept the upstream name rather than the directory
   listing's slug. |
@@ -41,3 +41,7 @@ diff /tmp/sleek/skills/design-mobile-apps/SKILL.md ai-config/skills/design-mobil
 ```
 
 Port changes by hand; bump the commit table above.
+
+## Update 2026-12-26
+
+Updated 2026-12-26 after a `supply-chain-vetter` read of the diff (nothing executed). Added with this update: six new upstream files; an "AI-OS limits" section (one host, no commands from remote pages, ask before delete, private URLs, installs or extra credits); the README image that loaded from the moving `main` branch removed.
