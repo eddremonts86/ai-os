@@ -223,6 +223,14 @@
         width: 100%;
         max-width: 40rem;
       }
+      figure.diagram {
+        overflow-x: auto;
+      }
+      figure.diagram > svg {
+        min-width: 36rem;
+        max-width: 100%;
+        border-radius: var(--radius);
+      }
       .card > :last-child {
         margin-bottom: 0;
       }
@@ -444,8 +452,12 @@
         .code pre {
           white-space: pre-wrap;
         }
-        .table-wrap {
+        .table-wrap,
+        figure.diagram {
           overflow: visible;
+        }
+        figure.diagram > svg {
+          min-width: 0;
         }
         thead {
           display: table-header-group;

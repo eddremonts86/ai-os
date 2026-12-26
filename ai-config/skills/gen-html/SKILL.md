@@ -1,6 +1,6 @@
 ---
 name: gen-html
-description: 'Generate self-contained, responsive HTML documents (specs, plans, reports, reviews, comparisons, UI mocks) from a description or a .md/.mdx/.csv/.json file, written to communicate; can export to PDF or PNG. Preferred over Markdown for outputs >~50 lines, or when the user just says HTML. Not for HTML that ships in a product.'
+description: 'Generate self-contained, responsive HTML documents (specs, plans, reports, reviews, comparisons, UI mocks) with diagrams and charts, from a description or a .md/.csv/.json file; exports to PDF or PNG. Preferred over Markdown for outputs >~50 lines, or when the user just says HTML. Not for HTML that ships in a product.'
 argument-hint: 'Describe the document OR pass a .md/.mdx/.csv/.json file path to convert'
 user-invocable: true
 ---
@@ -120,28 +120,41 @@ tabs, copy buttons, sortable tables and sidebar.
   <div><span>typescript</span><button type="button">Copy</button></div>
   <pre><code>const answer = 42;</code></pre>
 </div>
-
-<!-- Chart or diagram: inline SVG with a viewBox, coloured by the tokens -->
-<figure>
-  <svg viewBox="0 0 320 60" role="img" aria-label="api 12.4k, web 6.2k">
-    <rect width="320" height="24" fill="var(--primary)" />
-    <rect y="32" width="160" height="24" fill="var(--primary)" />
-  </svg>
-  <figcaption class="muted">api gets twice the requests of web.</figcaption>
-</figure>
 ```
 
 Sidebar: one `<a href="#id">` per `<section id="id">`. For a short document, delete the `<aside>` and the
 `layout` class.
 
-### 6. Responsive Rules (non-negotiable)
+### 6. Charts and Diagrams
+
+Add a figure only when it says something faster than a sentence or a table. One figure, one claim, and the
+caption states the claim. To pick a chart form, follow the `saas-data-trust` skill.
+
+| The figure | Draw it with | In the document |
+| --- | --- | --- |
+| A chart or diagram of the content (bar, line, Sankey, flow, sequence, ER, timeline…) | `diagram-design` | Inline SVG |
+| How real code works (source-backed, explorable) | `archify` | A link to its own HTML file, next to the document |
+| A sparkline or a two-bar comparison | Hand-written inline SVG in the theme tokens | Inline SVG |
+
+Never hand-draw a diagram or a full chart: `diagram-design` owns the skin, the layout budget and the
+accessible-SVG contract. To put its figures in the document:
+
+1. Draw each one with `diagram-design` in **system font mode** and the **light** variant (the page prints on
+   white), and pass its own checks.
+2. Export it: `python3 <diagram-design>/scripts/export_svg.py <figure>.html <figure>.svg --system-fonts`.
+3. Where it goes in the document, write `<!-- figure: <figure>.svg | The claim. -->`.
+4. Run `python3 <skill>/scripts/embed.py <document>.html`, then the check in section 9.
+
+Give every figure its own file name: the export prefixes SVG ids with it, so two figures never collide.
+
+### 7. Responsive Rules (non-negotiable)
 
 1. Keep the viewport meta tag.
 2. No fixed pixel widths on layout: use `.grid`, `%`, `rem`, `minmax()`.
 3. Wide content scrolls inside its own box (`.table-wrap`, `.code`), never the page.
 4. It must work at 375px wide with no horizontal scroll.
 
-### 7. Output File Naming
+### 8. Output File Naming
 
 | Input | Output |
 | --- | --- |
@@ -153,7 +166,7 @@ Sidebar: one `<a href="#id">` per `<section id="id">`. For a short document, del
 Save next to the input file, or in the project root when generating from scratch. Always write the file
 to disk; never leave the HTML only in the chat.
 
-### 8. Check It (mandatory)
+### 9. Check It (mandatory)
 
 Run the checker, with the path of this skill's folder:
 
@@ -164,7 +177,7 @@ python3 <skill>/scripts/check.py <file>.html
 It fails if the page loads anything from outside, keeps a placeholder, has no viewport or title, or passes 512 KB. Fix
 what it reports, then give the user the absolute path.
 
-### 9. PDF or Image (only when asked)
+### 10. PDF or Image (only when asked)
 
 The print rules already use light colours, open every tab and hide the controls. With Chrome or Chromium
 (macOS: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`):
@@ -178,7 +191,7 @@ The print rules already use light colours, open every tab and hide the controls.
 The image covers the window only: raise the height for a longer page. Look at the result before
 you hand it over.
 
-### 10. Quality Checklist
+### 11. Quality Checklist
 
 - [ ] `check.py` passes
 - [ ] Opens with a clear title and the problem statement, not a marketing hero
