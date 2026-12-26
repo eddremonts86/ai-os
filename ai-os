@@ -12,6 +12,7 @@
 #   bootstrap [...]   →  setup/ai-os-bootstrap.sh   (on-demand full-stack + auto-index)
 #   health [...]      →  setup/ai-os-health.py      (functional checks of the running system)
 #   stats [...]       →  setup/ai-os-stats.py       (published counts, --check / --write)
+#   maintain [...]    →  setup/ai-os-maintain.py    (twice-weekly upkeep: links, packages, system, security)
 #   update [...]      →  setup/ai-os-update.py      (pinned vs upstream, verified upgrades)
 #   backup [...]      →  setup/ai-os-backup.py      (snapshot + restore check of what cannot be rebuilt)
 #   secrets [...]     →  setup/ai-os-secrets.py     (.env hygiene + leak audit of repo histories)
@@ -46,6 +47,7 @@ Usage:
   ai-os bootstrap [--refresh]         First-time / on-demand full-stack setup + auto-index
   ai-os health [--json|--notify]      Functional checks of the running system (graph, MCP, tokens, CI…)
   ai-os stats [--check|--write]       Published counts (skills, MCP, …) computed from the repo
+  ai-os maintain [--dry-run|--install] Twice-weekly upkeep: skill links, packages, system, security (--status, --uninstall)
   ai-os update [--apply COMPONENT]    Pinned vs upstream versions; --apply bumps one, verifies, rolls back
   ai-os backup [--status|--disable]   Snapshot graph + .env + Claude memory; encrypted off-site copy (iCloud, your private repo)
   ai-os secrets [audit|check-push]    Is the .env safe? audit scans repo histories for leaked values (names only);
@@ -116,6 +118,12 @@ case "${1:-}" in
     py="$HOME/.ai-os/venv/bin/python"   # cryptography lives in the AI-OS venv
     [ -x "$py" ] || py=python3
     exec "$py" "$AI_OS_ROOT/setup/ai-os-backup.py" "$@"
+    ;;
+  maintain)
+    shift
+    py="$HOME/.ai-os/venv/bin/python"
+    [ -x "$py" ] || py=python3
+    exec "$py" "$AI_OS_ROOT/setup/ai-os-maintain.py" "$@"
     ;;
   update)
     shift
