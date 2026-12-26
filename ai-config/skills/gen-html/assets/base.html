@@ -661,6 +661,13 @@
       });
 
       // Sortable tables: <table data-sortable>. Cells may carry data-value for the raw number or date.
+      // Numbers compare as numbers (decimals, negatives) and go before text.
+      const compareCells = (a, b) => {
+        const [x, y] = [a, b].map((v) => (v.trim() === '' ? NaN : Number(v)));
+        if (!isNaN(x) && !isNaN(y)) return x - y;
+        if (isNaN(x) !== isNaN(y)) return isNaN(x) ? 1 : -1;
+        return a.localeCompare(b, undefined, { numeric: true });
+      };
       document.querySelectorAll('table[data-sortable]').forEach((table) => {
         const heads = [...table.tHead.rows[0].cells];
         const value = (row, i) => row.cells[i].dataset.value ?? row.cells[i].textContent.trim();
@@ -674,9 +681,7 @@
             heads.forEach((h) => h.removeAttribute('aria-sort'));
             th.setAttribute('aria-sort', up ? 'ascending' : 'descending');
             const body = table.tBodies[0];
-            const rows = [...body.rows].sort((a, b) =>
-              value(a, i).localeCompare(value(b, i), undefined, { numeric: true })
-            );
+            const rows = [...body.rows].sort((a, b) => compareCells(value(a, i), value(b, i)));
             body.append(...(up ? rows : rows.reverse()));
           });
         });

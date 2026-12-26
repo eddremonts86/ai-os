@@ -1,4 +1,7 @@
 """gen-html promises one self-contained file: the template and its checker have to keep that true."""
+import json
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -107,6 +110,16 @@ class GenHtmlTest(unittest.TestCase):
                 r = subprocess.run([sys.executable, str(SKILL / "scripts" / "embed.py"), str(page)],
                                    capture_output=True, text=True)
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_sortable_tables_order_numbers_by_value(self):
+        html = (SKILL / "assets" / "base.html").read_text(encoding="utf-8")
+        compare = re.search(r"const compareCells = .*?\n      };", html, re.S).group(0)
+        cells = ["1.5", "n/a", "-5", "10", "1.25", "S10", "-10", "S2", ""]
+        script = f"{compare}\nconsole.log(JSON.stringify({json.dumps(cells)}.sort(compareCells)))"
+        r = subprocess.run(["node", "-e", script], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), ["-10", "-5", "1.25", "1.5", "10", "", "n/a", "S2", "S10"])
 
 
 if __name__ == "__main__":
