@@ -705,11 +705,11 @@
       if (links.length) {
         const mark = () => {
           const passed = links.filter((a) => {
-            const target = document.getElementById(a.hash.slice(1));
+            const target = document.getElementById(a.getAttribute('href').slice(1)); // a.hash is percent-encoded
             return target && target.getBoundingClientRect().top < 100;
           });
           const current = passed.at(-1) || links[0];
-          links.forEach((a) => a.toggleAttribute('aria-current', a === current));
+          links.forEach((a) => (a === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
         };
         addEventListener('scroll', mark, { passive: true });
         mark();

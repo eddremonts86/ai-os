@@ -175,8 +175,9 @@ caption states the claim. To pick a chart form, follow the `saas-data-trust` ski
  "edges": [["a", "b", "HTTPS"]]}
 ```
 
-`type` is `bar` (up to 16 values), `line` (up to 60) or `flow` (up to 12 nodes, titles up to 15 characters,
-details up to 21). Values are zero or more. `highlight` counts from 0; `average_label` translates
+`type` is `bar` (up to 16 values, with labels short enough to fit under each bar), `line` (up to 60) or `flow` (up to
+12 nodes, titles up to 15 characters, details up to 21, edge labels up to 14). Values are shown as you give them, so
+round them first. They are zero or more. `highlight` counts from 0; `average_label` translates
 "Average". The colours come from the theme tokens, so never put any in the spec. Keep a table with the same
 numbers in the document.
 
@@ -188,7 +189,7 @@ numbers in the document.
 4. For screen reading, also export the dark variant as `<figure>-dark.svg`: it is picked up by name.
 
 Then run `python3 <skill>/scripts/embed.py <document>.html` and the check in section 9. Run it even with no
-figures: it embeds the brand font. Give every figure its own file name, so SVG ids never collide.
+figures: it embeds the brand font. It stops on a marker it cannot read, and renames SVG ids that would collide.
 
 ### 7. Responsive Rules (non-negotiable)
 
@@ -217,7 +218,7 @@ Run the checker, with the path of this skill's folder:
 python3 <skill>/scripts/check.py <file>.html
 ```
 
-It fails if the page loads anything from outside, keeps a placeholder, has no viewport or title, or passes 512 KB. Fix
+It fails if the page loads anything from outside, keeps a placeholder or a figure marker, has no viewport or title, or passes 512 KB. Fix
 what it reports, then give the user the absolute path.
 
 ### 10. PDF or Image (only when asked)

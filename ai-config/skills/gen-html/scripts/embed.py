@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import figures  # noqa: E402
+from check import is_marker  # noqa: E402
 
 MARKER = re.compile(r"<!--\s*figure:\s*([^|>]+?\.svg)\s*(?:\|\s*(.*?))?\s*-->", re.S)
 CHART = re.compile(r"<!--\s*chart:\s*([^|>]+?\.json)\s*(?:\|\s*(.*?))?\s*-->", re.S)
@@ -51,32 +52,64 @@ def inline(path, theme):
     return root.replace("<svg", f'<svg class="{theme}"', 1) + svg[root_end:]
 
 
+def ids(text):
+    return set(re.findall(r"""\sid=["']([^"']+)""", text))
+
+
+def own_ids(svg, used):
+    """Rename the ids of `svg` the document already has: url(#arrow) would point at another drawing's arrow, and at
+    nothing when that drawing is the hidden theme."""
+    names, taken = {}, used | ids(svg)
+    for old in sorted(ids(svg) & used):
+        n = 2
+        while f"{old}-{n}" in taken:
+            n += 1
+        names[old] = f"{old}-{n}"
+        taken.add(names[old])
+    if names:
+        old = "(" + "|".join(sorted(map(re.escape, names), key=len, reverse=True)) + ")"
+        new = lambda m: m.group(1) + names[m.group(2)]
+        svg = re.sub(rf"""(\sid=["']){old}(?=["'])""", new, svg)
+        svg = re.sub(rf"""(url\(\s*["']?#|href=["']#){old}(?=["')\s])""", new, svg)
+        svg = re.sub(r"<style\b.*?</style>", lambda m: re.sub(rf"(#){old}(?=[\s{{.,:>+~\[)])", new, m.group(0)), svg, flags=re.S)
+        svg = re.sub(r"""\saria-(?:labelledby|describedby)=["'][^"']*""",
+                     lambda m: re.sub(rf"""(["'\s]){old}(?=\s|$)""", new, m.group(0)), svg)
+    used |= ids(svg)
+    return svg
+
+
 def wrap(svg, caption, kind):
     note = f"\n  <figcaption class=\"muted\">{html.escape(caption)}</figcaption>" if caption else ""
     return f'<figure class="{kind}">\n{svg}{note}\n</figure>'
 
 
-def figure(base, match):
+def figure(base, match, used):
     path, caption = base / match.group(1), match.group(2)
-    svg = inline(path, "on-light")
+    svg = own_ids(inline(path, "on-light"), used)
     dark = path.with_name(path.stem + "-dark.svg")
     if dark.is_file():
-        svg += "\n" + inline(dark, "on-dark")
+        svg += "\n" + own_ids(inline(dark, "on-dark"), used)
     return wrap(svg, caption, "diagram")
 
 
-def chart(base, match):
+def chart(base, match, used):
     path = base / match.group(1)
     spec = json.loads(path.read_text(encoding="utf-8"))
     name = re.sub(r"[^A-Za-z0-9_-]", "-", path.stem)
-    return wrap(figures.draw(spec, name), match.group(2), "plot")
+    return wrap(own_ids(figures.draw(spec, name), used), match.group(2), "plot")
 
 
 def embed(document):
     document = Path(document)
     text = document.read_text(encoding="utf-8")
-    text, count = MARKER.subn(lambda m: figure(document.parent, m), text)
-    text, charts = CHART.subn(lambda m: chart(document.parent, m), text)
+    # Before anything is written: a marker with a typo would otherwise stay as an invisible comment.
+    rest = re.sub(r"<svg\b.*?</svg>", "", CHART.sub("", MARKER.sub("", text)), flags=re.S)
+    wrong = [c.strip() for c in re.findall(r"<!--(.*?)-->", rest, re.S) if is_marker(c)]
+    if wrong:
+        raise ValueError("cannot read this marker: " + "; ".join(wrong) + " (write `figure: a.svg | …` or `chart: a.json | …`)")
+    used = ids(text)
+    text, count = MARKER.subn(lambda m: figure(document.parent, m, used), text)
+    text, charts = CHART.subn(lambda m: chart(document.parent, m, used), text)
     count += charts
     if FONT_MARKER in text:
         text = text.replace(FONT_MARKER, font_face(), 1)
