@@ -67,6 +67,7 @@ $InstallProfile = if ($env:AIOS_INSTALL_PROFILE) { $env:AIOS_INSTALL_PROFILE } e
 # The shell profile, font and Floorplan stay opt-in under --full too (the theme replaces your own profile;
 # Floorplan is a third-party plugin with its own Ask agent).
 $ExcludedPackages = @()
+$ClaudeSkillsOff = @()
 if ((Test-Path $InstallProfile) -and -not (Get-Command yq -ErrorAction SilentlyContinue)) {
     # yq normally arrives with the Chocolatey packages in step 1, too late to read install.yaml.
     if (Get-Command choco -ErrorAction SilentlyContinue) {
@@ -94,6 +95,8 @@ if ($env:AIOS_FULL -ne "1" -and (Test-Path $InstallProfile) -and (Get-Command yq
         }
     }
     $ExcludedPackages = @(yq -r '.exclude // [] | .[]' $InstallProfile 2>$null)
+    # claude_skills_off: skill names NOT linked into ~\.claude\skills (other CLIs keep them). Mirrors install-mac.sh.
+    $ClaudeSkillsOff = @(yq -r '.claude_skills_off // [] | .[]' $InstallProfile 2>$null)
 }
 
 function Log($msg) { Write-Host "$LogPrefix $msg" }
@@ -112,6 +115,13 @@ function Preserve-OrReplace([string]$Target) {
         }
         Move-Item $Target "$Target.pre-aios.bak"
     }
+    return $true
+}
+function Test-ClaudeSkillOff([string]$CliDir, [string]$Name) {
+    # True (and the old link removed) when install.yaml claude_skills_off: names this skill and $CliDir is Claude's.
+    if ((Split-Path (Split-Path $CliDir -Parent) -Leaf) -ne '.claude' -or $ClaudeSkillsOff -notcontains $Name) { return $false }
+    $old = Get-Item -LiteralPath (Join-Path $CliDir $Name) -Force -ErrorAction SilentlyContinue
+    if ($old -and ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Remove-Item -LiteralPath $old.FullName -Force }
     return $true
 }
 function Add-AiosBlock([string]$File, [string]$Body) {
@@ -516,6 +526,7 @@ foreach ($cliDir in $cliDirs) {
         Test-Path (Join-Path $_.FullName "SKILL.md")
     }
     foreach ($skillDir in $skillDirs) {
+        if (Test-ClaudeSkillOff $cliDir $skillDir.Name) { continue }
         $linkPath = Join-Path $cliDir $skillDir.Name
         if ((-not (Test-Path $linkPath)) -or (Preserve-OrReplace $linkPath)) {
             New-DirLink -LinkPath $linkPath -TargetPath $skillDir.FullName
@@ -545,6 +556,7 @@ if (Test-Path $gstackDir) {
             New-Item -ItemType Directory -Path $cliDir -Force | Out-Null
         }
         foreach ($skillDir in $gstackSkillDirs) {
+            if (Test-ClaudeSkillOff $cliDir $skillDir.Name) { continue }
             $linkPath = Join-Path $cliDir $skillDir.Name
             if ((-not (Test-Path $linkPath)) -or (Preserve-OrReplace $linkPath)) {
                 New-DirLink -LinkPath $linkPath -TargetPath $skillDir.FullName

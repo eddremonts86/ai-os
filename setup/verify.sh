@@ -162,6 +162,13 @@ for entry in "${CLIENTS[@]}"; do
       ! -name "READMEDD.md" ! -name "taste-skill-llms.txt" ! -name ".system" \
       -exec basename {} \; 2>/dev/null | sort -u)
   missing_names=$(comm -23 <(echo "$EXPECTED_SKILL_NAMES") <(echo "$deployed_names"))
+  # install.yaml claude_skills_off: names deliberately not linked for Claude are not missing.
+  if [ "$c_id" = "claude" ] && command -v yq >/dev/null 2>&1; then
+    profile="${AIOS_INSTALL_PROFILE:-$AI_OS_ROOT/context/personal/machine/install.yaml}"
+    # || true: no install.yaml (or one yq cannot read) means nothing is off; set -e must not end the run here
+    off=$(yq -r '.claude_skills_off // [] | .[]' "$profile" 2>/dev/null | sort -u || true)
+    missing_names=$(comm -23 <(echo "$missing_names") <(echo "$off"))
+  fi
   missing_count=$(echo "$missing_names" | grep -c . || true)
   deployed_count=$(echo "$deployed_names" | grep -c . || true)
   if [ -z "$missing_names" ]; then
@@ -446,7 +453,8 @@ section "4. Superpowers skills (REQUIRED = 14)"
 EXPECTED=14
 ACTUAL=0
 for skill in brainstorming dispatching-parallel-agents executing-plans finishing-a-development-branch receiving-code-review requesting-code-review subagent-driven-development systematic-debugging test-driven-development using-git-worktrees using-superpowers verification-before-completion writing-plans writing-skills; do
-  if [ -d "$HOME_DIR/.claude/skills/$skill" ]; then
+  # Also counts the copy an installed Claude plugin ships, cache/<marketplace>/<plugin>/<version>/skills/ (install.yaml claude_skills_off: drops the link then).
+  if [ -d "$HOME_DIR/.claude/skills/$skill" ] || [ -n "$(find "$HOME_DIR/.claude/plugins/cache" -maxdepth 6 -path "*/skills/$skill/SKILL.md" -print -quit 2>/dev/null)" ]; then
     ACTUAL=$((ACTUAL+1))
   fi
 done

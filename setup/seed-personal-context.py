@@ -65,9 +65,10 @@ terminal_theme: false    # Terminal.app (Pro) and Warp restyle
 
 clis: []                 # optional CLIs from npm: codex, gemini
 
-# Written by the selector (`ai-os install` / create-ai-os); --full ignores skip: and exclude:
+# Written by the selector (`ai-os install` / create-ai-os); --full ignores skip:, exclude: and claude_skills_off:
 skip: []                 # default-on parts to leave out: claude, opencode, memory, mcp, ponytail, hooks
 exclude: []              # packages from the shared Brewfile / pip / npm / Chocolatey lists to leave out
+claude_skills_off: []    # skills not linked for Claude Code only (a Claude plugin already ships them); other CLIs keep them
 extras: false            # also install the optional apps: dev-env/packages/Brewfile.extras (Mac), the Chocolatey extras (Windows)
 ui_indexer: false        # ui-indexador (shadcn registry index), Mac and Windows
 floorplan: false         # Floorplan codebase-map plugin for Claude Code / Codex, pinned to a reviewed commit
