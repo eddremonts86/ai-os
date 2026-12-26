@@ -310,5 +310,11 @@
     "expect": [
       "ui-sdk"
     ]
+  },
+  {
+    "prompt": "extract the tables from this pdf and fill in the form",
+    "expect": [
+      "aios-pdf"
+    ]
   }
 ]
