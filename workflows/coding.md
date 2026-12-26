@@ -205,7 +205,8 @@ alias: keep it). It needs Node 22.18+, 24.11+ or 26+.
 | React app | `pnpm create vite-plus@1.12.0 vite:application --directory <name> --no-interactive --no-hooks --no-agent --no-editor -- --template react-ts` |
 | Library or CLI | `pnpm create vite-plus@1.12.0 vite:library --directory <name> --no-interactive --no-hooks --no-agent --no-editor` |
 | React + shadcn with one of your design systems | `/aios-ui-system-share init` (Vite+ included) |
-| Any other Vite-based starter (shadcn, TanStack Start) | the starter's own command, then in the project `npx --package=vite-plus@1.12.0 vp migrate --no-interactive --no-hooks --no-agent --no-editor` |
+| TanStack Start | `npx @tanstack/cli@0.73.6 create <name> --framework React --package-manager pnpm --non-interactive -y --no-toolchain`, then in the project the `vp migrate` command below |
+| Any other Vite-based starter (shadcn) | the starter's own command, then in the project `npx --package=vite-plus@1.12.0 vp migrate --no-interactive --no-hooks --no-agent --no-editor` |
 
 Then `pnpm exec vp check --fix`, `pnpm exec vp test run` (once there is a test) and `pnpm exec vp build`
 (a library: `vp pack`). Tests import from `vite-plus/test`. A Dockerfile that copies `package.json` and the lockfile
