@@ -38,7 +38,7 @@ Only when no item passes, build from behaviors (the upstream "path 2").
   ```
 - **The agent test for a component.** A lone component has no interface of its own: the demo page that mounts it
   is the interface the `createAgent` test runs against.
-- **`@layer ui-sdk;`** is needed only when `web.css` is imported. With behaviors only, nothing emits that layer.
+- **The layer:** from beta.24, `@import "@ui-sdk/core/layer.css";`. On older versions, `@layer ui-sdk;` is needed only when `web.css` is imported; with behaviors only, nothing emits that layer.
 - **Do not approve the package's bundled skill.** `pnpm add @ui-sdk/core` prints "Agent skills awaiting
   approval"; the package ships its own copy of this skill, with the upstream CDN text and the constant `allow`.
   Leave it unapproved so the vetted copy in `ai-config/skills/ui-sdk/` is the only one.
