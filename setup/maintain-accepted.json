@@ -2,6 +2,7 @@
  "cf344ec2ae63": "zero-width ai-config/skills/aios-ui-system-check/scripts/tokens.py:236: the script strips a byte-order mark from the file it reads",
  "dcfb1e5a953c": "zero-width ai-config/skills/aios-ui-system-share/scripts/registry.py:207: the script strips a byte-order mark from the file it reads",
  "712057b9212e": "zero-width ai-config/skills/diagram-design/scripts/drawio_extract.py:169: the script strips a byte-order mark from the file it reads",
+ "67f1f81c95a5": "prompt-injection ai-config/skills/archify/references/explainer-authoring.md:282: tells the agent not to claim a link is clickable unless it saw it work; hides nothing",
  "9bd4888cb57f": "prompt-injection ai-config/skills/break-ui/SKILL.md:38: quotes the attack to tell the agent to flag it",
  "2ed4d85ee3b6": "prompt-injection ai-config/skills/improve/SKILL.md:23: quotes the attack to tell the agent to flag it",
  "41f45e4f7058": "prompt-injection ai-config/agents/supply-chain-vetter.md:27: quotes the attack: it is what the vetter looks for",
