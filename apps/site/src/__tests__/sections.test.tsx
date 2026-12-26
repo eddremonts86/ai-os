@@ -315,7 +315,7 @@ describe('Install', () => {
     ])
     expect(container.querySelector('dl')!.previousElementSibling!.textContent).toBe('Before you run it')
     expect(container.querySelector('dl')!.textContent).toMatch(/git and Node 18 or newer to start; the installer brings everything else\./)
-    expect(container.querySelector('dl')!.textContent).toMatch(/Linux has the installer, skills and MCP; scheduled jobs and backups are not there yet/)
+    expect(container.querySelector('dl')!.textContent).toMatch(/Linux has the installer, skills, MCP and scheduled maintenance; the scheduled reindex and backups are not there yet/)
   })
 
   it('shows the two real installer screens, each with alt text, intrinsic size, an AVIF with a WebP fallback and a caption', () => {
@@ -370,7 +370,7 @@ describe('Install', () => {
   it('shows the Linux tab with its real limits and no Debian claim', () => {
     render(<Install />)
     fireEvent.click(tabs()[2])
-    expect(screen.getByText(/needs Homebrew on Linux; no scheduled jobs or backups yet/)).toBeTruthy()
+    expect(screen.getByText(/needs Homebrew on Linux; no scheduled reindex or backups yet/)).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/Debian|Ubuntu/)
   })
 

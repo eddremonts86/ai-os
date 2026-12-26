@@ -129,6 +129,36 @@ bash memory/launchd/install-health.sh            # install + run once
 bash memory/launchd/install-health.sh --status   # last report
 ```
 
+## Scheduled maintenance: `ai-os maintain`
+
+`setup/ai-os-maintain.py` runs on Monday and Thursday at 10:15 (launchd agent `ai.os.maintain` on macOS, systemd
+user timer `ai-os-maintain` on Linux, scheduled task "AI-OS maintain" on Windows). A run missed while the machine
+slept is caught up. Four steps:
+
+| Step | Does | Changes the machine? |
+| --- | --- | --- |
+| `links` | Every skill the repo ships is linked into every CLI; agents and commands are current | Creates missing links, removes dead ones; never touches a real folder or a link that is not AI-OS's |
+| `packages` | AI-OS's own lists (Brewfile, npm, pip, Chocolatey), minus `exclude:` in `install.yaml` | Installs what is missing, reinstalls what no longer starts; upgrades only with `--update` |
+| `system` | `verify.sh`, `ai-os health` and the containers of `memory/docker-compose.yml` | No |
+| `security` | Skills, agents, commands, hooks, MCP servers, the installers and the `aios-security-audit` scanners | No |
+
+```bash
+ai-os maintain --dry-run                               # everything, changing nothing
+ai-os maintain --install --days tue,fri --at 09:00     # move it
+ai-os maintain --install --update                      # also upgrade outdated packages
+ai-os maintain --status                                # registered? last report
+ai-os maintain --uninstall                             # off, and re-installs respect it
+```
+
+Upgrades leave out apps (casks), Ollama and the components `ai-os update` pins: those are only reported. Python
+packages wait three days after their release, and the venv goes back to its previous versions if it stops working.
+
+A FAIL raises a desktop notification. Security findings carry an id: fix them, or `ai-os maintain --accept ID` after
+reading them. `setup/maintain-accepted.json` holds the ones reviewed for everyone, with the reason;
+`~/.ai-os/maintain-accepted.json` holds yours. The rules match known patterns line by line, so for a new third-party
+skill also use the `supply-chain-vetter` agent. On Linux, `loginctl enable-linger` keeps the timer running while you
+are logged out.
+
 ## Scheduled reindex: launchd 6×/day
 
 The launchd agent `ai.os.reindex` runs `memory/cron-reindex.sh` at 00:00, 04:00,

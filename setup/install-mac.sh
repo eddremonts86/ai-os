@@ -1400,6 +1400,16 @@ else
 fi
 echo ""
 
+# ─── 9b2. Scheduled maintenance, Monday and Thursday (launchd on macOS, a systemd user timer on Linux) ───
+# --auto keeps an earlier choice: `ai-os maintain --uninstall`, other days, or package updates on.
+maintain_py="$HOME_DIR/.ai-os/venv/bin/python"; [ -x "$maintain_py" ] || maintain_py=python3
+if "$maintain_py" "$SCRIPT_DIR/ai-os-maintain.py" --install --auto 2>&1 | sed 's/^/    /'; then
+  ok "9b2. scheduled maintenance (ai-os maintain --status)"
+else
+  warn "9b2. maintenance not scheduled (run: ai-os maintain --install)"
+fi
+echo ""
+
 # ─── 9c. Ponytail — lazy senior dev ruleset (portable: mac/linux/win) ───
 # DietrichGebert/ponytail v4.9.0 (MIT). Per-turn injection via host plugin where
 # available; fallback is the always-on pointer block 7b renders into the bridge
