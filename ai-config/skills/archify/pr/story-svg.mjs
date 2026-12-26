@@ -427,6 +427,7 @@ export function validatePrStory(story, pack, { revisions, manifestDir, requireDe
   if (story.pair) {
     ensureStaged(story.pair.before, 'pair/before');
     ensureStaged(story.pair.after, 'pair/after');
+    // nosemgrep: node_logic_bypass -- validates the timing or views of a local manifest
     if (story.pair.before === story.pair.after) {
       failPrPack('pr-story/invalid-timing', 'manifest', 'story.pair.before and story.pair.after must name different views.', {
         subject: { view: story.pair.before },
@@ -517,6 +518,7 @@ export function validatePrStory(story, pack, { revisions, manifestDir, requireDe
   if (story.detail) {
     checkTimestamp(story.detail.start, duration, 'detail/start');
     checkTimestamp(story.detail.end, duration, 'detail/end');
+    // nosemgrep: node_logic_bypass -- validates the timing or views of a local manifest
     if (story.detail.start >= story.detail.end) {
       failPrPack('pr-story/invalid-timing', 'manifest', `story.detail.start (${story.detail.start}) must be less than end (${story.detail.end}).`, {
         subject: { path: '/story/detail' },

@@ -281,6 +281,7 @@ export function layeredPlans(arch, { landscape = false } = {}) {
   const besideFrame = () => fold(3, 4, 0, 0.5, 94, { side: 'inline', anchor: true });
   // The ordinary tree planner can stack both the entry chain and every
   // local caller above the service. Try the side lane even for a tree.
+  // nosemgrep: node_logic_bypass -- compares two array lengths to choose a layout
   if (arch.connections.length < arch.components.length) {
     if (entry && canMix) besideFrame();
     return plans;

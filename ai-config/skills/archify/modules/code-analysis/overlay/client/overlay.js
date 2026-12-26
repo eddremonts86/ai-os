@@ -31,6 +31,7 @@
   reader.lang = locale;
   reader.id = 'bauify-reader'; reader.hidden = true; reader.setAttribute('aria-label', tr("Code analysis reader"));
   // The Atlas and Atlas 3D open below the diagram (atlas.js), not from this column.
+  // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup
   reader.innerHTML = '<nav class="reader-nav" aria-label="' + esc(tr('Analysis navigation')) + '"><span class="reader-path">' + esc(tr('Analysis / Overview')) + '</span><span class="reader-actions">' +
     iconButton(standalone ? 'collapse' : 'close', tr(standalone ? 'Hide analysis' : 'Close panel'), ' reader-toggle', ' aria-expanded="true" aria-controls="bauify-reader"') + '</span></nav>';
   // In diagram mode the reader is a fly-out over the diagram's right edge: closed
@@ -43,6 +44,7 @@
     var shell = document.createElement('div');
     shell.className = 'analysis-reader-shell';
     var restoreLabel = tr('Show analysis');
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup
     shell.innerHTML = '<button type="button" class="reader-restore" aria-expanded="false" aria-controls="bauify-reader" aria-label="' + esc(restoreLabel) + '" data-analysis-tip="' + esc(restoreLabel) + '" hidden><span aria-hidden="true"></span></button>';
     restoreButton = shell.firstElementChild;
     restoreButton.addEventListener('click', function () { setReaderCollapsed(false); readerToggle.focus({ preventScroll: true }); });
@@ -465,6 +467,7 @@
     if (f.code === 'complexity/function' && f.subject && f.subject.file) {
       ev += ("<div class=\"ev\" style=\"margin-top:4px\">" + tr("Where to look — click to see the code:") + "</div>");
       ev += ref(f.subject.file, f.subject.line, '<span>' + esc(f.subject.function) + (tr("() starts") + "</span>" + " " + "<em>" + "· ") + plural(f.evidence.length, 'line') + '</em>', tr("The function this finding measures (lines ") + f.subject.line + '–' + f.subject.endLine + ').', tone, f.subject.line, f.subject.endLine);
+      // nosemgrep: node_logic_bypass -- picks which analysis lines to display
       if (f.evidence.deepestLine && f.evidence.deepestLine !== f.subject.line) ev += ref(f.subject.file, f.evidence.deepestLine, ("<span>" + tr("deepest nesting (")) + f.evidence.nesting + (tr(" levels)") + "</span>"), tr("The most deeply nested block; usually the best place to start simplifying."), tone, f.subject.line, f.subject.endLine);
     }
     if (f.evidence && f.evidence.imports && f.evidence.imports.length) {
@@ -553,6 +556,7 @@
       h += '</pre>';
     }
     var focusBack = (sourcePair || returnFocus) && (!updateOnly || codePane.contains(document.activeElement));
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
     codePane.innerHTML = h;
     if (!updateOnly) {
       codePane.hidden = false;
@@ -743,6 +747,7 @@
     var sources = externalSources(), dimensions = [...new Set(data.findings.map(function (f) { return f.dimension; }))].sort();
     if (!sources.length) filters.unverified = false;
     var option = function (value, label) { return '<option value="' + esc(value) + '">' + esc(label) + '</option>'; };
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
     overview.innerHTML = ("<button type=\"button\" class=\"back findings-back\">" + tr("← Overview") + "</button>" + "<div class=\"findings-heading\">" + "<h3>" + tr("Findings") + "</h3>") + (sources.length ? ("<button type=\"button\" class=\"text-action view-sources\">" + tr("Sources · ")) + sources.length + '</button>' : '') + '</div>' +
       ("<label class=\"sr-only\" for=\"finding-search\">" + tr("Search findings") + "</label>" + "<input id=\"finding-search\" class=\"finding-search\" type=\"search\" placeholder=\"" + tr("Search rule, message or file…") + "\" value=\"") + esc(filters.search) + '">' +
       '<div class="finding-filters' + (dimensions.length < 2 ? ' compact' : '') + ("\">" + "<select aria-label=\"" + tr("Finding source") + "\">") + option('all', tr("All sources")) + option('internal', 'Archify') + (sources.length ? option('external', tr("External tools")) + sources.map(function (s) { return option('source:' + s.id, sourceLabel(s)); }).join('') : '') + '</select>' +
@@ -773,10 +778,12 @@
     overview.querySelector('.finding-list-count > span').textContent = plural(matches.length, 'finding') + (matches.length > 40 ? ' · ' + (start + 1) + '–' + end : '');
     var selectedSources = externalSources().filter(function (source) { return filters.source === 'external' || filters.source === 'source:' + source.id; });
     var emptyReports = !query && selectedSources.length && selectedSources.every(function (source) { return !data.findings.some(function (f) { return f.external && f.external.sourceId === source.id; }); });
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
     overview.querySelector('.finding-list').innerHTML = matches.length ? matches.slice(start, end).map(findingListRow).join('') : '<div class="finding-empty"><b>' + (emptyReports ? tr("No diagnostics in this report") : data.findings.length ? tr("No matching findings") : tr("No diagnostics in this analysis")) + '</b><p>' + (emptyReports || !data.findings.length ? tr("See Sources and Coverage for what was checked.") : tr("Change a filter or search term to see more.")) + ("</p>" + "<button type=\"button\" class=\"text-action reset-filters\">" + tr("Reset filters") + "</button>" + "</div>");
     overview.querySelectorAll('[data-finding]').forEach(function (button) { button.addEventListener('click', function () { listScroll = overview.scrollTop; showFinding(button.getAttribute('data-finding'), 'findings'); }); });
     var reset = overview.querySelector('.reset-filters'); if (reset) reset.addEventListener('click', function () { filters.source = filters.category = filters.severity = 'all'; filters.status = 'all'; filters.search = ''; filters.unverified = false; filters.page = 0; renderFindingList(); });
     var pagination = overview.querySelector('.finding-pagination');
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
     pagination.innerHTML = matches.length > 40 ? '<button type="button" data-page="-1"' + (!filters.page ? ' disabled' : '') + (">" + tr("Previous") + "</button>" + "<span>" + tr("Page ")) + (filters.page + 1) + tr(" of ") + Math.ceil(matches.length / 40) + '</span><button type="button" data-page="1"' + (end === matches.length ? ' disabled' : '') + (">" + tr("Next") + "</button>") : '';
     pagination.querySelectorAll('button').forEach(function (button) { button.addEventListener('click', function () { filters.page += Number(button.getAttribute('data-page')); renderFindingRows(); overview.scrollTop = 0; }); });
   }
@@ -944,6 +951,7 @@
   }
   function renderOverview() {
     var o = data.overview;
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
     if (!o) { overview.innerHTML = '<h3>' + esc(tr('Architecture check')) + '</h3>' + legend(); return; }
     var errors = o.counts.error + (o.counts.acceptedErrors || 0);
     var live = typeof window.__archifyReanalyze === 'function';
@@ -1008,6 +1016,7 @@
     h += coverageHtml(o.coverage);
     if (!standalone) h += '<details><summary>' + esc(tr('Colour key')) + '</summary>' + legend() + '</details>';
     h += '</div>';
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
     overview.innerHTML = h;
     overview.querySelectorAll('[data-impact-location]').forEach(function(button){button.addEventListener('click',function(){var indices=button.getAttribute('data-impact-location').split(':').map(Number),loc=data.pullRequest.impact.records[indices[0]].locations[indices[1]];showCode(loc.file,loc.line,tr(data.pullRequest.local ? 'Captured source from the pinned commits.' : 'Captured PR source; inspect changes against the merge-base.'),'info',false,null,null,null,loc.side);});});
     var downloadReview = overview.querySelector('.pr-review-download');

@@ -33,10 +33,14 @@ Read without running it, against v3.0.1. No malicious code, telemetry or install
 
 ## Local deltas (a naive refresh reverts these)
 
-`SKILL.md` only: a shorter `description` without Explainer offers, and the "AI-OS delta" block under the title.
+1. `SKILL.md`: a shorter `description` without Explainer offers, and the "AI-OS delta" block under the title.
+2. Twenty-two `// nosemgrep: <rule> -- <reason>` comments in `modules/code-analysis/overlay/client/`, `pr/story-svg.mjs` and
+   `renderers/architecture/layered-placement.mjs`. The push gate rates those lines high; each was read and is a false
+   positive (values are escaped before they reach the page, or the rule misreads a plain comparison). Read any new
+   one again on a refresh; do not copy the comment across blindly.
 
 ## Refreshing
 
 1. Clone the new tag and copy `archify/` over this directory, without the test folder and keeping this file.
-2. Re-apply the two deltas, repeat the source review and update the table.
+2. Re-apply the deltas, repeat the source review and update the table.
 3. Run `ARCHIFY_UPDATE_CHECK_DISABLED=1 node bin/archify.mjs doctor`.

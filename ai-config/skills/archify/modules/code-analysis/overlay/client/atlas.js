@@ -60,6 +60,7 @@
   var tabsHtml = '<div class="atlas-tabs" role="tablist" aria-label="' + esc(tr('Atlas view')) + '"><button type="button" class="atlas-tab" id="atlas-tab-map" role="tab" aria-selected="true" tabindex="0" aria-controls="atlas-map-panel" data-analysis-tip="' + esc(tr('Relationships and findings')) + '">' + esc(tr('Map')) + '</button><button type="button" class="atlas-tab" id="atlas-tab-files" role="tab" aria-selected="false" tabindex="-1" aria-controls="atlas-files-panel" data-analysis-tip="' + esc(tr('Search captured files')) + '">' + esc(tr('Files')) + '</button></div>';
   if (PAGE) {
     panel.classList.add('atlas-page');
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup
     panel.innerHTML = '<div class="atlas-body"><div class="atlas-stage" id="atlas-map-panel" role="tabpanel" aria-labelledby="atlas-tab-map"><canvas role="img"></canvas><div class="atlas-tip" hidden></div></div>' +
       '<nav class="atlas-files-pane" id="atlas-files-panel" role="tabpanel" aria-labelledby="atlas-tab-files" hidden><input class="atlas-file-query" type="search" aria-label="' + esc(tr('Find a captured file')) + '"><div class="atlas-file-list"></div></nav>' +
       '<div class="atlas-float atlas-tl"><div class="atlas-search"><input class="atlas-q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="atlas-sug" aria-autocomplete="list" placeholder="' + esc(tr('Search modules, files or functions')) + '" aria-label="' + esc(tr('Search modules, files or functions')) + '"><kbd aria-hidden="true">/</kbd><div class="atlas-sug" id="atlas-sug" role="listbox" hidden></div></div>' + tabsHtml + '</div>' +
@@ -70,6 +71,7 @@
       '<section class="atlas-float atlas-stats" aria-label="' + esc(tr('Totals')) + '">' + statsHtml + '</section><div class="atlas-help"></div>' +
       '<aside class="atlas-side" aria-label="' + esc(tr('Atlas details')) + '"><div class="atlas-fly-head"><nav class="atlas-crumbs" aria-label="' + esc(tr('Atlas navigation')) + '"></nav><button type="button" class="atlas-fly-x" aria-label="' + esc(tr('Close')) + '">×</button></div>' +
       '<div class="atlas-fly-body"><section class="atlas-selection"></section><div class="atlas-side-content"></div></div></aside></div>';
+  // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup
   } else panel.innerHTML = '<nav class="atlas-nav" aria-label="' + esc(tr('Atlas navigation')) + '"><div class="atlas-title">' + esc(tr('Atlas')) + '<span>' + esc(plural(F.length, 'file') + ' · ' + plural(E.length, 'file dependency', tr('file dependencies')) + ' · ' + plural(FN.length, 'function')) + '</span></div>' +
     '<div class="atlas-controls"><button type="button" class="atlas-expand" aria-pressed="true"></button><button type="button" class="atlas-clear">' + esc(tr('Clear selection')) + '</button></div></nav>' +
     tabsHtml +
@@ -88,6 +90,7 @@
     views = document.createElement('section');
     views.id = 'bauify-views'; views.lang = ui.locale || 'en'; views.hidden = true;
     views.setAttribute('aria-label', tr('More views of this analysis'));
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup
     views.innerHTML = '<div class="views-options" role="group" aria-label="' + esc(tr('More views of this analysis')) + '">' +
       option('diagram', tr('Module diagram'), tr('The analysed diagram with its finding rings')) +
       option('atlas', tr('Atlas'), tr('Whole-repository view of files, dependencies and functions')) +
@@ -129,6 +132,7 @@
   function renderFiles() {
     var wanted = fileQuery.value.trim().toLowerCase();
     if (fileScope && fileScope.value === 'changed') {
+      // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
       fileList.innerHTML = changedFiles.map(function (change, index) {
         var label = changedLabel(change);
         if (wanted && label.toLowerCase().indexOf(wanted) < 0) return '';
@@ -138,6 +142,7 @@
       }).join('') || '<p role="status">' + esc(tr('No changed files match.')) + '</p>';
       return;
     }
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
     fileList.innerHTML = F.map(function (file, index) {
       if (wanted && file[0].toLowerCase().indexOf(wanted) < 0) return '';
       return '<button type="button" data-file="' + index + '"' + (index === state.file ? ' aria-current="true"' : '') + '>' + esc(file[0]) + '</button>';
@@ -630,6 +635,7 @@
     var same = h && state.hover && h.type === state.hover.type && h.index === state.hover.index;
     if (!same) { state.hover = h; schedule(); }
     if (!h) { tip.hidden = true; return; }
+    // nosemgrep: dom_xss -- tipText() passes repository text through esc(); the rest is numbers or UI labels
     if (!same || tip.hidden) tip.innerHTML = tipText(h);
     tip.hidden = false;
     // The tip lives in the stage; the canvas may be shifted aside for the open panel.

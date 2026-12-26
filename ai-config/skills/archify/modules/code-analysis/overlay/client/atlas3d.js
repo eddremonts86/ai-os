@@ -52,6 +52,7 @@
     // The model fills the card; controls, the start card and the legend float on
     // it, the right rail is the layer directory, and a selection opens a panel
     // in its place. The scene itself is unchanged.
+    // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup
     host.innerHTML = `<div class="a3d" lang="${esc(ui.locale || 'en')}" data-fly="closed">
       <section class="a3d-main">
         <div class="a3d-stage"><div class="a3d-labels"></div><div class="a3d-tip" hidden></div></div>
@@ -73,6 +74,7 @@
     const stageEl = host.querySelector('.a3d-stage');
     const THREE = webgl() ? loadThree() : null;
     if (!THREE) {
+      // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup
       stageEl.innerHTML = `<p class="a3d-fallback">${esc(tr('Atlas 3D needs WebGL, which this browser does not provide. The Atlas shows the same data.'))}</p>`;
       mounted = { host, failed: true };
       return mounted;
@@ -571,6 +573,7 @@
       if (busiest != null && openOf[busiest]) rows.push([`module:${busiest}`, 'var(--a3d-warning)', tr('{name} has the most findings', { name: M[busiest].label }), `${plural(filesOf[busiest].length, 'file')} · ${plural(locOf[busiest], 'line')}`, openOf[busiest]]);
       rows.push([`module:${trunk}`, 'var(--a3d-core)', tr('{name} is the trunk', { name: M[trunk].label }), tr('{n} modules depend on it; changes here reach furthest', { n: reach[trunk] }), reach[trunk]]);
       if (topFn !== -1) rows.push([`function:${topFn}`, 'var(--a3d-info)', tr('The most complex function'), FN[topFn][1], FN[topFn][3]]);
+      // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
       card.innerHTML = `<h3>${esc(tr('Start here'))}<button type="button" class="a3d-first-x">${esc(tr('Hide'))}</button></h3><p>${esc(tr('Across {files}, the three things most worth a look', { files: plural(F.length, 'file') }))}</p>` +
         rows.map(([go, color, title, sub, n]) => `<button type="button" class="a3d-lead" data-go="${go}"><i style="background:${color}"></i><span><b>${esc(title)}</b><small${go.startsWith('function:') ? ' class="a3d-mono"' : ''}>${esc(sub)}</small></span><em>${fmt(n)}</em></button>`).join('');
       card.hidden = false;
@@ -651,6 +654,7 @@
       if (fi !== hover) { hover = fi; canvas.style.cursor = fi === -1 ? 'grab' : 'pointer'; }
       if (fi === -1) { tip.hidden = true; return; }
       const reported = fnsOf[fi].filter((i) => FN[i][6] !== -1).length;
+      // nosemgrep: dom_xss -- repository text goes through esc(); the rest is constant markup, numbers or UI labels
       tip.innerHTML = `<b>${esc(F[fi][0])}</b>${esc(M[F[fi][1]].label)} · ${plural(F[fi][2], 'line')} · ${plural(fnsOf[fi].length, 'function')}${reported ? ` · ${esc(tr('{n} reported', { n: reported }))}` : ''}`;
       tip.hidden = false; tip.style.transform = `translate(${Math.min(e.clientX - r.left + 14, W - 300)}px, ${e.clientY - r.top + 14}px)`;
     });
