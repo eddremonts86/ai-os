@@ -72,15 +72,17 @@ as part of a product — that is normal frontend work.
 
 ### 4. Start from the Base Template
 
-Copy [assets/base.html](./assets/base.html) and fill `{{TITLE}}`, `{{TYPE}}`, `{{SUBTITLE}}` and `{{DATE}}`. Its
+Copy [assets/base.html](./assets/base.html) with `cp`, then edit the copy: fill `{{TITLE}}`, `{{TYPE}}`, `{{SUBTITLE}}` and `{{DATE}}`. Its
 `<style>` holds the tokens, both themes, the components and the print rules; its `<script>` runs the
 tabs, copy buttons, sortable tables and sidebar.
 
-- **Nothing loads from outside the file.** No CDN, no web fonts, no remote images or scripts. Fonts are the
-  system's; icons and charts are inline SVG; a needed image is a `data:` URI.
+- **Nothing loads from outside the file.** No CDN, no remote fonts, images or scripts. The brand font is
+  embedded by `embed.py` (section 6); icons and charts are inline SVG; a needed image is a `data:` URI.
 - **Use the classes below.** There is no Tailwind, so utility classes do nothing. For anything
   else, add a few rules at the end of `<style>`, built on the tokens (`var(--primary)`, `var(--border)`).
-- **Another look?** Change the token values, not the components. Change them in both themes.
+- **Brand.** The tokens are the AI-OS brand. Work under another brand takes its tokens, first hit wins:
+  `.ai-os/brand-tokens.md`, then the project's `DESIGN.md` or token block. Change the values in both themes,
+  not the components, and delete the `/* font: space-grotesk */` line if that brand has another face.
 - `lang` on `<html>` is the language of the document.
 
 ### 5. Components
@@ -90,6 +92,14 @@ tabs, copy buttons, sortable tables and sidebar.
 <div class="grid">
   <div class="card"><h3>Title</h3><p>Content</p></div>
 </div>
+
+<!-- Key figures: two to four, each with its unit. Never more: then it is a table. -->
+<div class="grid">
+  <div class="card stat"><b>110</b><span>points in the best sprint</span></div>
+</div>
+
+<!-- Callout: the one recommendation or warning the reader must not miss -->
+<div class="card callout"><h3>Recommendation</h3><p>Plan with the average, not the record.</p></div>
 
 <!-- Badges: plain, info, success, warning, critical. The word carries the meaning, not the colour. -->
 <span class="badge warning">Review</span>
@@ -125,6 +135,21 @@ tabs, copy buttons, sortable tables and sidebar.
 Sidebar: one `<a href="#id">` per `<section id="id">`. For a short document, delete the `<aside>` and the
 `layout` class.
 
+### Make It Look Good
+
+The template already carries the scale and spacing. For the rest, borrow from these skills; load the one
+the document needs, not all of them.
+
+| Need | Skill |
+| --- | --- |
+| Hierarchy, spacing, picking what stands out | `refactoring-ui` |
+| Long text, tables of numbers, headings | `better-typography` |
+| A document other people read and decide on | `two-layer-doc` (its order; this template) |
+| Prose that does not sound generated | `humanizer` |
+
+The landing-page skills (`taste-skill`, `soft-skill`, `minimalist-skill`, `brutalist-skill`,
+`gpt-tasteskill`, `impeccable`) each impose their own look: do not use them here. `hallmark` only when named.
+
 ### 6. Charts and Diagrams
 
 Add a figure only when it says something faster than a sentence or a table. One figure, one claim, and the
@@ -139,11 +164,14 @@ caption states the claim. To pick a chart form, follow the `saas-data-trust` ski
 Never hand-draw a diagram or a full chart: `diagram-design` owns the skin, the layout budget and the
 accessible-SVG contract. To put its figures in the document:
 
-1. Draw each one with `diagram-design` in **system font mode** and the **light** variant (the page prints on
+1. Draw each one with `diagram-design` in **system font mode**, **light** variant (the page prints on
    white), and pass its own checks.
 2. Export it: `python3 <diagram-design>/scripts/export_svg.py <figure>.html <figure>.svg --system-fonts`.
 3. Where it goes in the document, write `<!-- figure: <figure>.svg | The claim. -->`.
-4. Run `python3 <skill>/scripts/embed.py <document>.html`, then the check in section 9.
+4. Also export the dark variant as `<figure>-dark.svg` when the page will be read on screen: it is picked up
+   by name and shown in dark mode.
+5. Run `python3 <skill>/scripts/embed.py <document>.html`, then the check in section 9. Run it even with no
+   figures: it embeds the brand font.
 
 Give every figure its own file name: the export prefixes SVG ids with it, so two figures never collide.
 

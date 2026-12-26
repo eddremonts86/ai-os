@@ -7,38 +7,43 @@
     <title>{{TITLE}}</title>
     <!-- Everything the page needs is in this file: no CDN, no web fonts, no build step. -->
     <style>
+      /* font: space-grotesk */
+      /* Tokens: the AI-OS brand (context/global/06_brand.md). Another brand: change these values only. */
       :root {
-        --background: #fff;
-        --foreground: #0b1220;
-        --card: #fff;
-        --muted: #f1f5f9;
-        --muted-foreground: #526077;
-        --border: #dbe3ed;
-        --primary: #2059d6;
-        --info: #1d4ed8;
-        --success: #15803d;
-        --warning: #92580a;
+        --background: #f4f5f9;
+        --foreground: #08090e;
+        --card: #ffffff;
+        --muted: #e9eaf1;
+        --muted-foreground: #53555d;
+        --border: #c9cbd6;
+        --primary: #4f7800;
+        --link: #007583;
+        --info: #007583;
+        --success: #4f7800;
+        --warning: #8a5a00;
         --critical: #b91c1c;
-        --code-background: #0b1220;
-        --code-foreground: #e6edf7;
-        --radius: 0.5rem;
-        --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+        --code-background: #0f1119;
+        --code-foreground: #f4f5f9;
+        --radius: 14px;
+        --radius-sm: 9px;
+        --font-sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       }
-      @media (prefers-color-scheme: dark) {
+      @media screen and (prefers-color-scheme: dark) {
         :root {
-          --background: #0b1220;
-          --foreground: #eef3fa;
-          --card: #111a2c;
-          --muted: #1b263b;
-          --muted-foreground: #a3b1c6;
-          --border: #2a3850;
-          --primary: #7aa7ff;
-          --info: #8db4ff;
-          --success: #6fd796;
-          --warning: #f2bd60;
+          --background: #08090e;
+          --foreground: #f4f5f9;
+          --card: #0f1119;
+          --muted: #181a23;
+          --muted-foreground: #a2a4ae;
+          --border: #2b2d38;
+          --primary: #b3ee55;
+          --link: #3bdfef;
+          --info: #3bdfef;
+          --success: #b3ee55;
+          --warning: #ffb831;
           --critical: #ff9b9b;
-          --code-background: #060b15;
+          --code-background: #040408;
         }
       }
 
@@ -67,10 +72,14 @@
         text-wrap: balance;
       }
       h1 {
-        font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+        font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+        line-height: 1.05;
+        letter-spacing: -0.025em;
       }
       h2 {
-        font-size: 1.375rem;
+        margin-bottom: 1.25rem;
+        font-size: 1.5rem;
+        letter-spacing: -0.01em;
       }
       h3 {
         font-size: 1.0625rem;
@@ -86,7 +95,7 @@
         max-width: 70ch;
       }
       a {
-        color: var(--primary);
+        color: var(--link);
         text-underline-offset: 0.15em;
       }
       :focus-visible {
@@ -162,8 +171,24 @@
         min-width: 0;
       }
       section {
-        margin-bottom: 2.5rem;
+        margin-bottom: 3.5rem;
         scroll-margin-top: 4.5rem;
+      }
+      .topbar .title::before {
+        content: '';
+        display: inline-block;
+        width: 0.6rem;
+        height: 0.6rem;
+        margin-right: 0.6rem;
+        border-radius: 3px;
+        background: var(--primary);
+      }
+      #summary {
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+      }
+      #summary .lead {
+        font-size: 1.3rem;
       }
       footer {
         border-top: 1px solid var(--border);
@@ -234,6 +259,24 @@
       .card > :last-child {
         margin-bottom: 0;
       }
+      .grid:has(> .stat) {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      }
+      .stat > b {
+        display: block;
+        font-size: 2.75rem;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat > span {
+        color: var(--muted-foreground);
+        font-size: 0.875rem;
+      }
+      .callout {
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--primary);
+      }
       .badge {
         --tone: var(--muted-foreground);
         display: inline-block;
@@ -282,6 +325,10 @@
       }
       thead th {
         background: var(--muted);
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         white-space: nowrap;
       }
       tbody tr:last-child > * {
@@ -395,6 +442,18 @@
         overflow-x: auto;
       }
 
+      figure.diagram > svg.on-dark {
+        display: none;
+      }
+      @media screen and (prefers-color-scheme: dark) {
+        figure.diagram > svg.on-light:has(+ svg.on-dark) {
+          display: none;
+        }
+        figure.diagram > svg.on-dark {
+          display: block;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
@@ -408,18 +467,8 @@
       @media print {
         :root {
           --background: #fff;
-          --foreground: #000;
-          --card: #fff;
-          --muted: #f1f5f9;
-          --muted-foreground: #44506a;
-          --border: #c5cfdc;
-          --primary: #2059d6;
-          --info: #1d4ed8;
-          --success: #15803d;
-          --warning: #92580a;
-          --critical: #b91c1c;
-          --code-background: #f1f5f9;
-          --code-foreground: #000;
+          --code-background: #e9eaf1;
+          --code-foreground: #08090e;
         }
         body {
           font-size: 10.5pt;
