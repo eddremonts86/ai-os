@@ -119,6 +119,14 @@ class PrGuardTests(unittest.TestCase):
         self.assertIsNone(self.run_hook(f'curl -s -X PUT --data @retarget.json "{url}/7"'))
         self.assertDenied(f"Invoke-RestMethod -Method Post -Uri {url} -InFile thin.md", "problem statement", tool="PowerShell")
 
+    def test_bitbucket_cloud_create_and_update(self):
+        url = "https://api.bitbucket.org/2.0/repositories/w/r/pullrequests"
+        self.assertDenied(f'curl -s -X POST --data @payload.json "{url}"', "Not in this PR")
+        self.assertDenied(f'curl -s -X PUT --data @payload.json "{url}/7"', "Not in this PR")
+        self.assertIsNone(self.run_hook(f'curl -s -X POST --data @good.json "{url}"'))
+        self.assertIsNone(self.run_hook(f'curl -s "{url}?state=OPEN"'))
+        self.assertIsNone(self.run_hook(f'curl -s -X POST --data @c.json "{url}/7/comments"'))
+
     def test_leaves_other_commands_alone(self):
         url = "https://git.example.test/rest/api/1.0/projects/K/repos/r/pull-requests"
         for cmd in (f'curl -s "{url}?state=OPEN"', f'curl -s -X POST --data @c.json "{url}/7/comments"',

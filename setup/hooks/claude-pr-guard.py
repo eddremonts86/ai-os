@@ -3,7 +3,7 @@
 
 The file-pr skill existed for months and was skipped: nothing made an agent load it, and repo
 templates or a one-paragraph body won. This hook sees the command that opens or rewrites a PR
-(gh pr create/edit, gh api .../pulls, a POST/PUT to Bitbucket's .../pull-requests) and runs
+(gh pr create/edit, gh api .../pulls, a POST/PUT to Bitbucket's .../pull-requests, or .../pullrequests on Cloud) and runs
 ai-config/skills/aios-pr-create/scripts/check_pr_body.py on the body file the command sends.
 A body that fails, or one passed inline where it cannot be checked, is denied with the reason.
 
@@ -30,7 +30,7 @@ SEG = r"(?:^|&&|\|\||[;\n|(])\s*(?:\S+=\S*\s+)*"
 GH_PR = re.compile(SEG + r"gh\s+pr\s+(create|edit)\b")
 GH_API = re.compile(SEG + r"gh\s+api\b[^\n;|]*\brepos/[^\s]+/pulls(/\d+)?(?=[\s\"']|$)")
 BB_PR = re.compile(SEG + r"(?:curl|wget|http|Invoke-RestMethod|Invoke-WebRequest|irm|iwr)\b[^\n;|]*?"
-                   r"/pull-requests(/\d+)?(?=[?\s\"']|$)", re.I)
+                   r"/pull-?requests(/\d+)?(?=[?\s\"']|$)", re.I)
 WRITES = re.compile(r"(-X|--request|-Method)\s*['\"]?(POST|PUT|PATCH)\b|--data\b|\s-d\s|--data-binary\b|-Body\b", re.I)
 SKILL = "ai-config/skills/aios-pr-create/SKILL.md"
 
