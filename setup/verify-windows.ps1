@@ -383,8 +383,8 @@ $superpowersSkills = @(
     "verification-before-completion", "writing-plans", "writing-skills"
 )
 foreach ($skill in $superpowersSkills) {
-    # Also counts the copy a Claude plugin ships (install.yaml claude_skills_off: drops the link then).
-    $inPlugin = Get-ChildItem "$HomeDir\.claude\plugins" -Recurse -Depth 6 -Filter SKILL.md -ErrorAction SilentlyContinue |
+    # Also counts the copy an installed Claude plugin ships (install.yaml claude_skills_off: drops the link then).
+    $inPlugin = Get-ChildItem "$HomeDir\.claude\plugins\cache" -Recurse -Depth 5 -Filter SKILL.md -ErrorAction SilentlyContinue |
         Where-Object { $_.Directory.Name -eq $skill -and $_.Directory.Parent.Name -eq 'skills' } | Select-Object -First 1
     if ((Test-Path "$HomeDir\.claude\skills\$skill") -or $inPlugin) {
         $actual++

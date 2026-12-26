@@ -95,12 +95,16 @@ load_profile_flags() {
   AIOS_TERMINAL_THEME="${_ENV_TERMINAL_THEME:-$(profile_flag terminal_theme)}"
   # Third-party plugin with its own Ask agent: opt-in, --full included
   FLOORPLAN="${_ENV_FLOORPLAN:-$(profile_flag floorplan)}"
+  # claude_skills_off: skill names NOT linked into ~/.claude/skills (other CLIs keep them), e.g. ones a
+  # Claude plugin already ships. Ignored under --full.
+  CLAUDE_SKILLS_OFF=""
   if [ "${AIOS_FULL:-0}" = "1" ]; then
     EXTRAS=1 UI_INDEXER=1
     return 0
   fi
   EXTRAS="${_ENV_EXTRAS:-$(profile_flag extras)}"
   UI_INDEXER="${_ENV_UI_INDEXER:-$(profile_flag ui_indexer)}"
+  CLAUDE_SKILLS_OFF="$(profile_get claude_skills_off)"
   # skip: turns default-on parts off; an env var already set wins.
   local s
   for s in $(profile_get skip); do
@@ -133,10 +137,6 @@ without_excluded() {
     }' "$1"
 }
 load_profile_flags
-# install.yaml claude_skills_off: skill names NOT linked into ~/.claude/skills (other CLIs keep them),
-# e.g. ones a Claude plugin already ships. Ignored under --full.
-CLAUDE_SKILLS_OFF=""
-[ "${AIOS_FULL:-0}" = "1" ] || CLAUDE_SKILLS_OFF="$(profile_get claude_skills_off)"
 # True (and the stale link removed) when $2 is turned off for client $1.
 claude_skill_off() {
   [ "$1" = "claude" ] && [ -n "$CLAUDE_SKILLS_OFF" ] && printf '%s\n' "$CLAUDE_SKILLS_OFF" | grep -qxF "$2" || return 1
