@@ -3,9 +3,10 @@
 
 usage: python3 check.py FILE.html [FILE.html ...]
 
-Exits 1 if a file loads anything from outside itself, keeps a {{PLACEHOLDER}}, lacks the viewport
+Exits 1 if a file loads anything from outside itself, keeps a {{PLACEHOLDER}} or a figure marker, lacks the viewport
 tag or a title, or is over 512 KB. Ordinary <a href> links are fine: they load nothing.
 """
+import difflib
 import re
 import sys
 from html.parser import HTMLParser
@@ -15,13 +16,23 @@ MAX_BYTES = 512 * 1024
 INLINE = ("data:", "#", "blob:", "about:")
 LOADING_ATTRS = {"src", "srcset", "poster", "data", "background"}
 CSS_LOAD = re.compile(r"@import\s+(?:url\()?\s*['\"]?([^'\")\s;]+)|url\(\s*['\"]?([^'\")]+)", re.I)
-JS_LOAD = re.compile(r"(?:\bfetch|\bimport|\bimportScripts)\s*\(\s*['\"`]([^'\"`]+)|\bfrom\s+['\"]([^'\"]+)", re.I)
+JS_LOAD = re.compile(r"(?:\b(?:fetch|import|importScripts|sendBeacon|serviceWorker\.register)"
+                     r"|\bnew\s+(?:Shared)?Worker|\bnew\s+(?:EventSource|WebSocket)|\.open\s*\(\s*['\"]\w+['\"]\s*,)"
+                     r"\s*\(?\s*['\"`]([^'\"`]+)|\bfrom\s*['\"]([^'\"]+)", re.I)
+
+
+def is_marker(comment):
+    """A figure or chart marker embed.py should have replaced, also with a typo ("figrue: a.svg", "Chart: v.csv")."""
+    word = re.match(r"\s*(\w+)\s*(:?)\s*(\S+\.(?:svg|json)\b)?", comment)
+    if not word or not (word.group(2) or word.group(3)):
+        return False
+    return bool(difflib.get_close_matches(word.group(1).lower(), ("figure", "chart"), 1, 0.75))
 
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.problems, self.inside, self.viewport, self.title = [], None, False, ""
+        self.problems, self.inside, self.viewport, self.title, self.svg = [], None, False, "", 0
 
     def load(self, what, url):
         url = (url or "").strip()
@@ -35,11 +46,12 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = {k: v or "" for k, v in attrs}
         self.inside = tag
+        self.svg += tag == "svg"
         if tag == "meta" and attrs.get("name", "").lower() == "viewport":
             self.viewport = True
         if tag == "link" and attrs.get("rel", "").lower() not in ("canonical", "author", "license"):
             self.load("<link>", attrs.get("href"))
-        if tag in ("use", "image"):
+        if tag not in ("a", "area", "link"):  # <use>, <image>, <feImage>, <script> in SVG
             self.load(f"<{tag}>", attrs.get("href") or attrs.get("xlink:href"))
         for name in LOADING_ATTRS & attrs.keys():
             if name == "srcset":
@@ -50,8 +62,17 @@ class Page(HTMLParser):
                 self.load(f"<{tag} {name}>", attrs[name])
         self.css(f"<{tag} style>", attrs.get("style", ""))
 
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
     def handle_endtag(self, tag):
         self.inside = None
+        self.svg -= tag == "svg"
+
+    def handle_comment(self, data):
+        if not self.svg and is_marker(data):  # a drawing may carry comments of its own
+            self.problems.append(f"line {self.getpos()[0]}: marker not embedded: {data.strip()[:100]}")
 
     def handle_data(self, data):
         if self.inside == "style":
