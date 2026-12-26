@@ -454,6 +454,62 @@
         }
       }
 
+      /* Charts and flows drawn by scripts/figures.py */
+      figure.plot {
+        overflow-x: auto;
+        padding: 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+      }
+      figure.plot > svg.chart {
+        display: block;
+        width: 100%;
+        min-width: 32rem;
+        max-width: none;
+        font-family: var(--font-sans);
+      }
+      figure.plot > figcaption {
+        margin-top: 0.75rem;
+        font-size: 0.875rem;
+      }
+      .chart text { fill: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
+      .chart .gridline { stroke: var(--border); stroke-opacity: 0.55; }
+      .chart .axis { stroke: var(--border); }
+      .chart .hit { fill: transparent; }
+      .chart .bar { fill: var(--muted-foreground); fill-opacity: 0.28; transition: fill-opacity 0.15s; }
+      .chart .bar.focus { fill: var(--primary); fill-opacity: 1; }
+      .chart .mark:hover .bar { fill-opacity: 0.55; }
+      .chart .mark:hover .bar.focus { fill-opacity: 0.85; }
+      .chart .line { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .chart .stop-top { stop-color: var(--primary); stop-opacity: 0.28; }
+      .chart .stop-bottom { stop-color: var(--primary); stop-opacity: 0; }
+      .chart .dot { fill: var(--card); stroke: var(--primary); stroke-width: 2; opacity: 0; }
+      .chart .dot.focus, .chart .mark:hover .dot { opacity: 1; }
+      .chart .value { fill: var(--foreground); font-size: 15px; font-weight: 700; }
+      .chart text.focus { fill: var(--foreground); font-weight: 700; }
+      .chart .average { stroke: var(--foreground); stroke-opacity: 0.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+      .chart .node rect { fill: var(--muted); stroke: var(--border); }
+      .chart .node.focus rect { fill: color-mix(in srgb, var(--primary) 14%, var(--card)); stroke: var(--primary); stroke-width: 1.5; }
+      .chart .node-title { fill: var(--foreground); font-size: 15px; font-weight: 700; }
+      .chart .node-detail { font-size: 12px; }
+      .chart .edge { fill: none; stroke: var(--muted-foreground); stroke-opacity: 0.6; stroke-width: 1.5; }
+      .chart .arrow { fill: var(--muted-foreground); }
+      .chart .edge-label rect { fill: var(--card); stroke: var(--border); }
+      .chart .edge-label text { font-size: 11px; }
+      .tip {
+        position: fixed;
+        z-index: 20;
+        padding: 0.35rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+        font-size: 0.8125rem;
+        pointer-events: none;
+        transform: translate(-50%, -135%);
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
@@ -505,8 +561,16 @@
         figure.diagram {
           overflow: visible;
         }
-        figure.diagram > svg {
+        figure.diagram > svg,
+        figure.plot > svg.chart {
           min-width: 0;
+        }
+        figure.plot {
+          overflow: visible;
+          break-inside: avoid;
+        }
+        .tip {
+          display: none;
         }
         thead {
           display: table-header-group;
@@ -616,6 +680,19 @@
             body.append(...(up ? rows : rows.reverse()));
           });
         });
+      });
+
+      // Chart tooltips
+      const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
+      document.body.append(tip);
+      document.querySelectorAll('.chart [data-tip]').forEach((mark) => {
+        mark.addEventListener('pointermove', (e) => {
+          tip.textContent = mark.dataset.tip;
+          tip.style.left = `${e.clientX}px`;
+          tip.style.top = `${e.clientY}px`;
+          tip.hidden = false;
+        });
+        mark.addEventListener('pointerleave', () => (tip.hidden = true));
       });
 
       // Current section in the sidebar

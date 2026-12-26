@@ -7,17 +7,26 @@ Write one marker per figure where it goes in the document:
 
     <!-- figure: diagrams/flow.svg | What the reader should take from it. -->
 
+A chart or simple flow is drawn from JSON (see figures.py):
+
+    <!-- chart: diagrams/velocity.json | What the reader should take from it. -->
+
 Each marker becomes a <figure> with the SVG inline. Paths are relative to the document. If
 flow-dark.svg sits next to flow.svg, both go in and the page shows the one that matches the theme.
 The template's `/* font: space-grotesk */` comment becomes the embedded brand font.
 """
 import base64
 import html
+import json
 import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import figures  # noqa: E402
+
 MARKER = re.compile(r"<!--\s*figure:\s*([^|>]+?\.svg)\s*(?:\|\s*(.*?))?\s*-->", re.S)
+CHART = re.compile(r"<!--\s*chart:\s*([^|>]+?\.json)\s*(?:\|\s*(.*?))?\s*-->", re.S)
 FONT_MARKER = "/* font: space-grotesk */"
 FONT = Path(__file__).resolve().parent.parent / "assets" / "fonts" / "space-grotesk-latin.woff2"
 
@@ -42,20 +51,33 @@ def inline(path, theme):
     return root.replace("<svg", f'<svg class="{theme}"', 1) + svg[root_end:]
 
 
+def wrap(svg, caption, kind):
+    note = f"\n  <figcaption class=\"muted\">{html.escape(caption)}</figcaption>" if caption else ""
+    return f'<figure class="{kind}">\n{svg}{note}\n</figure>'
+
+
 def figure(base, match):
     path, caption = base / match.group(1), match.group(2)
     svg = inline(path, "on-light")
     dark = path.with_name(path.stem + "-dark.svg")
     if dark.is_file():
         svg += "\n" + inline(dark, "on-dark")
-    note = f"\n  <figcaption class=\"muted\">{html.escape(caption)}</figcaption>" if caption else ""
-    return f'<figure class="diagram">\n{svg}{note}\n</figure>'
+    return wrap(svg, caption, "diagram")
+
+
+def chart(base, match):
+    path = base / match.group(1)
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    name = re.sub(r"[^A-Za-z0-9_-]", "-", path.stem)
+    return wrap(figures.draw(spec, name), match.group(2), "plot")
 
 
 def embed(document):
     document = Path(document)
     text = document.read_text(encoding="utf-8")
     text, count = MARKER.subn(lambda m: figure(document.parent, m), text)
+    text, charts = CHART.subn(lambda m: chart(document.parent, m), text)
+    count += charts
     if FONT_MARKER in text:
         text = text.replace(FONT_MARKER, font_face(), 1)
     document.write_text(text, encoding="utf-8")
@@ -68,7 +90,7 @@ def main(args):
         return 2
     try:
         count = embed(args[0])
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"FAIL  {e}")
         return 1
     print(f"ok  {count} figure(s) embedded in {args[0]}")

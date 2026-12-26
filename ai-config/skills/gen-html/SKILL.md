@@ -157,23 +157,38 @@ caption states the claim. To pick a chart form, follow the `saas-data-trust` ski
 
 | The figure | Draw it with | In the document |
 | --- | --- | --- |
-| A chart or diagram of the content (bar, line, Sankey, flow, sequence, ER, timeline…) | `diagram-design` | Inline SVG |
+| A bar chart, a trend line, a simple left-to-right flow | `scripts/figures.py`, from JSON | Inline SVG |
+| Any other diagram (sequence, ER, timeline, Sankey, branches, loops…) | `diagram-design` | Inline SVG |
 | How real code works (source-backed, explorable) | `archify` | A link to its own HTML file, next to the document |
 | A sparkline or a two-bar comparison | Hand-written inline SVG in the theme tokens | Inline SVG |
 
-Never hand-draw a diagram or a full chart: `diagram-design` owns the skin, the layout budget and the
-accessible-SVG contract. To put its figures in the document:
+**Charts and simple flows:** save the data as JSON next to the document and put
+`<!-- chart: velocity.json | The claim. -->` where the figure goes.
 
-1. Draw each one with `diagram-design` in **system font mode**, **light** variant (the page prints on
-   white), and pass its own checks.
+```json
+{"type": "bar", "unit": "points", "labels": ["S1", "S2"], "values": [72, 88], "highlight": 1, "average": true}
+```
+
+```json
+{"type": "flow",
+ "columns": [[{"id": "a", "title": "Reader", "detail": "Browser"}], [{"id": "b", "title": "Server", "focus": true}]],
+ "edges": [["a", "b", "HTTPS"]]}
+```
+
+`type` is `bar` (up to 16 values), `line` (up to 60) or `flow` (up to 12 nodes, titles up to 15 characters,
+details up to 21). Values are zero or more. `highlight` counts from 0; `average_label` translates
+"Average". The colours come from the theme tokens, so never put any in the spec. Keep a table with the same
+numbers in the document.
+
+**Anything else:** `diagram-design` owns the skin, the layout budget and the accessible-SVG contract.
+
+1. Draw it in **system font mode**, **light** variant (the page prints on white), and pass its own checks.
 2. Export it: `python3 <diagram-design>/scripts/export_svg.py <figure>.html <figure>.svg --system-fonts`.
-3. Where it goes in the document, write `<!-- figure: <figure>.svg | The claim. -->`.
-4. Also export the dark variant as `<figure>-dark.svg` when the page will be read on screen: it is picked up
-   by name and shown in dark mode.
-5. Run `python3 <skill>/scripts/embed.py <document>.html`, then the check in section 9. Run it even with no
-   figures: it embeds the brand font.
+3. Put `<!-- figure: <figure>.svg | The claim. -->` where it goes.
+4. For screen reading, also export the dark variant as `<figure>-dark.svg`: it is picked up by name.
 
-Give every figure its own file name: the export prefixes SVG ids with it, so two figures never collide.
+Then run `python3 <skill>/scripts/embed.py <document>.html` and the check in section 9. Run it even with no
+figures: it embeds the brand font. Give every figure its own file name, so SVG ids never collide.
 
 ### 7. Responsive Rules (non-negotiable)
 

@@ -51,11 +51,9 @@ class GenHtmlTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "a.svg").write_text('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" '
-                                        'width="960" height="480" viewBox="0 0 960 480"><rect width="8"/></svg>',
-                                        encoding="utf-8")
+                                        'width="960" height="480" viewBox="0 0 960 480"><rect width="8"/></svg>')
             page = root / "page.html"
-            page.write_text(filled_template().replace("</main>", "<!-- figure: a.svg | A < B --></main>"),
-                            encoding="utf-8")
+            page.write_text(filled_template().replace("</main>", "<!-- figure: a.svg | A < B --></main>"), encoding="utf-8")
             r = subprocess.run([sys.executable, str(SKILL / "scripts" / "embed.py"), str(page)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout)
@@ -70,15 +68,45 @@ class GenHtmlTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ("a.svg", "a-dark.svg"):
-                (root / name).write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"/>',
-                                         encoding="utf-8")
+                (root / name).write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"/>')
             page = root / "page.html"
-            page.write_text("<!-- figure: a.svg -->", encoding="utf-8")
+            page.write_text("<!-- figure: a.svg -->")
             r = subprocess.run([sys.executable, str(SKILL / "scripts" / "embed.py"), str(page)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn('class="on-light"', page.read_text(encoding="utf-8"))
             self.assertIn('class="on-dark"', page.read_text(encoding="utf-8"))
+
+    def test_charts_are_drawn_without_colours(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "v.json").write_text('{"type": "bar", "labels": ["<a>", "b"], "values": [3, 5]}')
+            (root / "f.json").write_text('{"type": "flow", "columns": [[{"id": "a", "title": "A"}], '
+                                         '[{"id": "b", "title": "B"}]], "edges": [["a", "b", "x"]]}')
+            page = root / "page.html"
+            page.write_text(filled_template().replace("</main>", "<!-- chart: v.json --><!-- chart: f.json --></main>"), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(SKILL / "scripts" / "embed.py"), str(page)],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            out = page.read_text(encoding="utf-8")
+            self.assertEqual(out.count('<figure class="plot">'), 2)
+            self.assertIn("&lt;a&gt;", out)
+            drawn = out[out.index('<figure class="plot">'):out.rindex("</figure>")]
+            self.assertNotRegex(drawn, r'(fill|stroke)="#')
+            self.assertEqual(check(out).returncode, 0)
+
+    def test_bad_chart_specs_fail(self):
+        for spec in ('{"type": "pie"}', '{"type": "bar", "labels": ["a"], "values": [1, 2]}',
+                     '{"type": "bar", "labels": ["a"], "values": [1], "highlight": 3}',
+                     '{"type": "flow", "columns": [[{"id": "a"}]], "edges": [["a", "z"]]}'):
+            with self.subTest(spec=spec), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "v.json").write_text(spec)
+                page = root / "page.html"
+                page.write_text("<!-- chart: v.json -->")
+                r = subprocess.run([sys.executable, str(SKILL / "scripts" / "embed.py"), str(page)],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
 
 
 if __name__ == "__main__":
