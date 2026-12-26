@@ -7,7 +7,6 @@
 
 # ─── Taps ───
 tap "hashicorp/tap"  # for terraform
-tap "aws/tap"        # for awscli
 
 # ─── Language runtimes (only if you code in these) ───
 brew "go"
@@ -21,7 +20,7 @@ brew "kubernetes-cli"       # kubectl
 brew "helm"
 brew "minikube"
 brew "k9s"
-brew "terraform"
+brew "hashicorp/tap/terraform"  # full name: install-mac.sh trusts this formula, not the tap
 brew "ansible"
 brew "hcloud"                # Hetzner Cloud CLI
 

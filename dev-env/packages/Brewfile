@@ -4,10 +4,6 @@
 # use daily, infra CLIs) lives in Brewfile.extras — install-mac.sh only pulls
 # it in when run with EXTRAS=1. See Brewfile.extras for the full list.
 
-# ─── Taps ───
-tap "hashicorp/tap"  # for terraform (extras)
-tap "aws/tap"        # for awscli (extras)
-
 # ─── Core tools ───
 brew "git"
 brew "gh"                  # GitHub CLI
