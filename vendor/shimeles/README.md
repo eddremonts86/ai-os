@@ -1,6 +1,7 @@
 # vendor/shimeles — shimeles/skills references (on-demand, not global)
 
-Vendored 2026-09-02 from https://github.com/michaelshimeles/skills (462 stars, 26 commits).
+Reviewed 2026-09-02 from https://github.com/michaelshimeles/skills (since renamed `rstack`; 462 stars, 26 commits). The newest
+upstream commit on that date was `dfe71d07479e3f78bb93af7371409403fdbdb0f3`; no upstream file is copied here.
 
 This directory does **not** get symlinked to `~/.claude/skills` by `setup/install-mac.sh` — it is a reference library for on-demand use. Global propagation would duplicate `using-git-worktrees` and overwrite `AGENTS.md`.
 

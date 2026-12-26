@@ -1,0 +1,20 @@
+# Vendored from Leonxlnx/taste-skill
+
+| Field | Value |
+|---|---|
+| Upstream | https://github.com/Leonxlnx/taste-skill |
+| Upstream path | `skills/gpt-tasteskill/` |
+| Author | Leonxlnx |
+| License | MIT |
+| Commit | `ff487253076dc6d60333e996627f21f0ec1e2a74` |
+| Commit date | 2026-04-18 |
+| Vendored | 2026-06-27 |
+
+## Local modifications
+
+None. Every file is byte-identical to the vendored commit.
+
+## How this was traced
+
+Recorded 2026-12-26, after the import: the files as first committed here were matched by git blob hash against
+the upstream history. This is a record of origin, not a security review.

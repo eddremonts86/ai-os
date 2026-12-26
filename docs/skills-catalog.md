@@ -28,6 +28,25 @@ put it in `ai-config/skills/`. If workspace → put it in `<project>/.agents/ski
 These now live in their project repos' `.agents/skills/` and are no longer distributed
 globally: iaWorkSpace, plansmith and other project-specific skills.
 
+## Provenance
+
+A third-party skill carries a `VENDORED_FROM.md` with its upstream, pinned commit and local changes. The rest are
+listed here, and `setup/tests/test_skill_provenance.py` fails when a skill is in neither place.
+
+- **Written for AI-OS**: every `aios-*` skill, `coolify-deploy`, `drizzle-prod-migrations`, `env-config-and-secrets`,
+  `fix-ui-ux`, `full`, `full-stop`, `gen-html`, `hetzner-cloud-cli`, `intent-to-spec`, `npm-package-publishing`,
+  `optimize-mobile`, `optimizing-forms`, `orchestrator-minion`, `pnpm-docker-deploy`, `shipping-and-launch`,
+  `two-layer-doc`, `web-design-guidelines` (see its `NOT_VENDORED.md`).
+- **Adapted, not a copy** (the source is named in the skill): `babysit-pr` (t3dotgg/tstack), `pick-ui-library`
+  (emilkowalski/skills), `service-layer` (michaelshimeles/skills), `build-fix` and `vue-review` (ECC commands, see
+  `vendor/ecc/VENDORED_FROM.md`).
+- **Origin unknown** (searched 2026-12-26, no upstream file matches): `app-route-inventory`, `ci-cd-pipeline`,
+  `code-review-and-quality`, `micro-interactions`, `owasp-security`, `quality-rubrics`, `react-patterns`,
+  `release-it-framework`, `saas-data-trust`, `saas-expensive-ui`, `saas-landing-continuity`,
+  `saas-onboarding-activation`, `saas-perceived-speed`, `saas-review`, `shadcn-patterns`, `tanstack-patterns`,
+  `typescript-advanced`, `vue-patterns`. `claude-design` is close to the one in NousResearch/hermes-agent
+  (99% the same lines as `d4c14011e`, 2026-06-29) but not identical to any version there.
+
 ## Categories
 
 - **superpowers (14 required, see below)**: using-superpowers, brainstorming, writing-plans,
