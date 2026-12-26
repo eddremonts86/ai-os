@@ -161,6 +161,24 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(m.judge("x", "1", [high, mid], [], {high["id"], mid["id"]})[0], m.OK)
         self.assertEqual(m.judge("x", "1", [], ["semgrep NOT RUN"], set())[0], m.WARN)
 
+    def test_installed_packages_report_known_malware_and_an_unfinished_scan(self):
+        hit = json.dumps({"record_type": "finding", "ecosystem": "npm", "package_name": "evil", "version": "1.0.0",
+                          "catalog_name": "evil (compromised release)", "source_file": "/p/package-lock.json"})
+        summary = lambda status: json.dumps({"record_type": "scan_summary", "status": status, "files_considered": 5})
+
+        def scan(*answers, go="/bin/go", projects=Path("/projects")):
+            with mock.patch.object(m.shutil, "which", return_value=go), \
+                 mock.patch.object(m, "run", side_effect=[(0, 'go: downloading\n{"Dir": "/mod"}'), *((0, a) for a in answers)]) as run:
+                return m.scan_installed(projects), run
+        (found, text, notes), run = scan("noise\n" + hit + "\n" + summary("complete"), hit + "\n" + summary("complete"))
+        self.assertEqual([(f["rule"], f["severity"], f["where"]) for f in found], [("malicious-package", "critical", "/p/package-lock.json")])
+        self.assertIn("evil 1.0.0", found[0]["what"])
+        self.assertEqual((text.split(",")[0], notes), ("10 files", []))
+        self.assertTrue(all("@latest" not in a for c in run.call_args_list for a in c.args[0]))
+        self.assertEqual(len(scan(summary("complete"), "timed out after 900s")[0][2]), 1)
+        self.assertEqual(scan(summary("complete"), projects=m.HOME)[1].call_count, 2)  # never sweeps the whole home folder
+        self.assertEqual(scan(go=None)[0], ([], "skipped, needs Go", []))
+
     def test_every_shared_acceptance_has_a_reason(self):
         shared = json.loads((ROOT / "setup/maintain-accepted.json").read_text(encoding="utf-8"))
         self.assertTrue(shared)
