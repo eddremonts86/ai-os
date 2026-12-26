@@ -175,6 +175,7 @@ flowchart TD
 | `/aios-content` | Docs, ADRs, tutorials, release notes |
 | `/aios-loop` | A reusable loop (TASK, INSTRUCTIONS, PROGRESS) with blast-radius levels, for recurring work |
 | `/aios-memory` | Inspect or repair the memory stack (graphiti, Ollama, code indexers) |
+| `/aios-pdf` | Read, combine, fill, stamp or create PDF files: text, tables, page images, forms |
 | `/aios-pr-learnings` | Learn a repo's unwritten review rules from its PR comments, pre-review a diff against them |
 | `/aios-quickstart`, `/aios-karpathy` | Bootstrap or load AI-OS in a CLI |
 
