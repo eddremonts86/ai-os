@@ -12,7 +12,8 @@
 
 ## Local modifications
 
-None. Every file is byte-identical to the vendored commit.
+`SKILL.md` at the root is ours: it points to the four nested skills, so the installers link the bundle as one
+skill. Every other file is byte-identical to the vendored commit.
 
 ## How this was traced
 
