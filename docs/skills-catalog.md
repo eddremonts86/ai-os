@@ -132,6 +132,11 @@ in the skill's folder or in `vendor/licenses/`. The rest are listed here, and `s
     AI-OS limit that the project's design system wins over its Part B. Skipped upstream: `figma-designer`.
   - Several of Emil's skills name siblings that are not vendored (`animate`, `animate-expo`, `prototype`); those
     mentions point at nothing here.
+- **Market review set (third-party, vendored 2026-12-26; 5 skills)**: `domain-modeling` and `grilling` (Matt Pocock, MIT),
+  which `improve-codebase-architecture` already called by name; `gha-security-review` (Sentry, Apache-2.0), attack-path
+  review of GitHub Actions; `observability-and-instrumentation` (Addy Osmani, MIT), logs, metrics, traces and alerts;
+  `playwright-cli` (Microsoft, Apache-2.0), browser automation and Playwright tests by command, which replaced `playwright`.
+  Limits and local changes are in each `VENDORED_FROM.md`.
 - **custom (Edd)**: tanstack-*, vue-*, react-*, and more.
 
 ### UI skills evaluated and not adopted (2026-11-06)
