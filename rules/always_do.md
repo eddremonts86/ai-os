@@ -174,10 +174,14 @@ Report the tests and runtime checks run, failures, and any untested behavior or 
 checks with their reasons. Tests reduce risk; no coverage or mutation score guarantees
 error-free software. See `workflows/coding.md` for the coding workflow.
 
+**A new web app or TypeScript library starts on Vite+** (`vite-plus`, the `vp` command) instead of separate Vite,
+Vitest, ESLint or Oxlint, and Prettier installs, also when a skill's quick start lists those. Commands and exceptions:
+`workflows/coding.md` "Start a new app". Existing projects keep their tools unless the user asks to migrate.
+
 12. Run type check (TypeScript: `tsc --noEmit`, Python: `mypy`).
-13. Run tests (Vitest, pytest, bats, Pester).
-14. Run lint (ESLint, ruff, shellcheck, PSScriptAnalyzer).
-15. Run format (Prettier, black, shfmt).
+13. Run tests (Vitest or `vp test run`, pytest, bats, Pester).
+14. Run lint (the project's own: `vp check`, ESLint, ruff, shellcheck, PSScriptAnalyzer).
+15. Run format (`vp check --fix`, Prettier, black, shfmt).
 16. If a hook or build script exists, run it.
 
 **Git flow in ai-os: feature → `dev` → `main`.** Work on `dev` (or a feature branch merged
