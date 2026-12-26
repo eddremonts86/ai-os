@@ -182,6 +182,12 @@ class VerifyClaudeSkillsOffTests(unittest.TestCase):
             d = home / ".claude/plugins/cache/market/superpowers/5.0.0/skills/brainstorming"
             d.mkdir(parents=True)
             (d / "SKILL.md").write_text("x", encoding="utf-8")
+        # verify.sh asks each CLI for its plugins; the real Hermes installs 400 MB into a new HOME and outlives the cleanup
+        fake = home / "bin"
+        fake.mkdir()
+        for cli in ("claude", "codex", "gemini", "hermes"):
+            (fake / cli).write_text("#!/bin/sh\n", encoding="utf-8")
+            (fake / cli).chmod(0o755)
         path = home / "install.yaml"
         if profile is not None:
             path.write_text(profile, encoding="utf-8")
@@ -190,8 +196,11 @@ class VerifyClaudeSkillsOffTests(unittest.TestCase):
         self.assertIn(here, text)
         part = text[:text.index("# ─── 5. MCP servers")].replace(here, str(ROOT / "setup"))
         # failed checks go to stderr
-        return subprocess.run(["bash", "-c", part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120,
-                              env={**os.environ, "HOME": str(home), "AIOS_INSTALL_PROFILE": str(path)}).stdout
+        out = subprocess.run(["bash", "-c", part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120,
+                             env={**os.environ, "HOME": str(home), "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}",
+                                  "AIOS_INSTALL_PROFILE": str(path)}).stdout
+        self.assertFalse((home / ".hermes").exists(), "a real CLI ran in the throwaway HOME")
+        return out
 
     def claude_line(self, out):
         return next(line for line in out.splitlines() if "[claude] ~/.claude/skills" in line)
