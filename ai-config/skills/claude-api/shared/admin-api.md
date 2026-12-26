@@ -153,7 +153,7 @@ client.beta.organization.federation.rules.create(
     issuer_id=issuer.id,
     match={"subject_prefix": "repo:my-org/my-repo:ref:refs/heads/main",
            "claims": {"repository_owner": "my-org"}},
-    target={"type": "service_account", "service_account_id": sa.id},
+    target={"type": "service_account", "service_account_id": sa.id},  # nosemgrep: detected-google-gcm-service-account -- sample code, no key in it
     workspace_id="wrkspc_...",
     oauth_scope="workspace:developer",
     token_lifetime_seconds=600,

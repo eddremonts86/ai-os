@@ -14,3 +14,4 @@
 
 - `SKILL.md`: the frontmatter description is shortened to at most 350 characters; the original text moved to a
   "Trigger notes" line right below the frontmatter.
+- `shared/admin-api.md`: one `nosemgrep` comment on a sample that the secret scanner takes for a Google key.
