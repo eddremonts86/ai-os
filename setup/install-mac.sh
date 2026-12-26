@@ -366,10 +366,11 @@ echo ""
 if [ "${SKIP_BREW:-0}" != "1" ]; then
   log "1. Installing missing Brew packages (first run may take 5-15 min)..."
   cd "$AI_OS_ROOT"
-  # Homebrew 4.6+ refuses formulae from untrusted third-party taps;
-  # `brew trust` doesn't exist on older versions, so ignore failures there.
-  brew trust hashicorp/tap >/dev/null 2>&1 || true
-  brew trust aws/tap >/dev/null 2>&1 || true
+  # Homebrew refuses formulae from untrusted third-party taps. Only the extras use one (terraform), so
+  # trust that formula alone, never the whole tap. Older versions have no `brew trust`: ignore failures.
+  if [ "${EXTRAS:-0}" = "1" ]; then
+    brew trust --formula hashicorp/tap/terraform >/dev/null 2>&1 || true
+  fi
   # --no-upgrade: install what is missing, never upgrade what is already there
   # (a re-run used to upgrade every outdated cask, e.g. docker-desktop mid-use).
   # A failed package is reported at the end instead of aborting every later step.
@@ -1797,10 +1798,11 @@ fi
 # 9f. AI-OS hooks: every Claude Code session starts with what graphiti remembers
 # about its repo, and every prompt gets up to three grepai code locations
 # (setup/hooks/claude-session-memory.py, claude-prompt-code-hints.py), and no PR is filed
-# below the aios-pr-create standard (claude-pr-guard.py).
+# below the aios-pr-create standard (claude-pr-guard.py), and no command sends a .env file or a
+# private key over the network (claude-secret-guard.py).
 if [ "${SKIP_MEMORY_HOOK:-0}" != "1" ]; then
   if python3 "$SCRIPT_DIR/wire-memory-hook.py"; then
-    ok "  AI-OS hooks wired (SessionStart + UserPromptSubmit + PR guard)"
+    ok "  AI-OS hooks wired (SessionStart + UserPromptSubmit + PR guard + secret guard)"
   else
     warn "  memory hooks not wired — see the message above (never blocks the install)"
   fi

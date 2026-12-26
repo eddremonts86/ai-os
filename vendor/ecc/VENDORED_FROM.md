@@ -49,6 +49,8 @@ for what each kept path is used by and how to vendor more.
   `DAILY_SKILLS.txt` and their upstream directories were dropped in the
   collapse. DAILY is now 14 ECC skills.
 - `skills/inherit-legacy-style/SKILL.md` description trimmed to <=350 chars.
+- `agents/typescript-reviewer.md` (2026-12-26): removed the pointer to the `react-reviewer` agent and
+  `/react-review`, which are not vendored here.
 
 ## Notes on kept files
 

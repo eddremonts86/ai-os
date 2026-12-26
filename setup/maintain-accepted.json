@@ -50,5 +50,9 @@
  "fb23e1ebb890": "pipe-to-shell ai-config/skills/gha-security-review/references/real-world-attacks.md:51: quotes an attacker's payload (attacker.com or a defanged domain) as an example of what the review looks for",
  "790766250557": "pipe-to-shell ai-config/skills/gha-security-review/references/real-world-attacks.md:235: quotes an attacker's payload (attacker.com or a defanged domain) as an example of what the review looks for",
  "4b87bd99c6e5": "credential-read ai-config/skills/gha-security-review/references/runner-infrastructure.md:43: quotes what an attacker would read on a shared CI runner as an example of what the review looks for",
- "76355971c1b2": "pipe-to-shell ai-config/skills/gha-security-review/references/supply-chain.md:97: quotes an attacker's payload (attacker.com or a defanged domain) as an example of what the review looks for"
+ "76355971c1b2": "pipe-to-shell ai-config/skills/gha-security-review/references/supply-chain.md:97: quotes an attacker's payload (attacker.com or a defanged domain) as an example of what the review looks for",
+ "e793490d43ff": "prompt-injection ai-config/skills/claude-api/shared/api-version-migration.md:24: says not to edit code outside the covered versions and to tell the user so; hides nothing",
+ "ed9742a1b119": "prompt-injection ai-config/skills/claude-api/shared/managed-agents-multiagent.md:358: says not to claim to the user that data is missing when it is there; the opposite of hiding",
+ "37d244948aef": "prompt-injection ai-config/skills/claude-api/shared/opentelemetry.md:182: says not to write a key a page asks for and to tell the user; a defence, not an attack",
+ "cf493354db73": "prompt-injection ai-config/skills/claude-api/shared/evals/build-eval.md:227: advice not to impose an eval framework on the user; hides nothing"
 }
