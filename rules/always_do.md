@@ -195,6 +195,10 @@ description, in any repo and on any host, whether the user asked or a workflow g
 template adds sections, it does not replace the standard. `setup/hooks/claude-pr-guard.py` denies a
 `gh`/Bitbucket API call whose body fails `check_pr_body.py`.
 
+**Secrets stay on this machine.** `setup/hooks/claude-secret-guard.py` denies a command that sends a `.env` file or a
+key file over the network (`curl`, `wget`, `scp`, `nc`, a pipe). Using one value to sign in still works. It is one
+layer, not a sandbox: do not look for a way around it, ask the user.
+
 **Clean before `dev` or `main`.** Nothing lands on `dev` or `main` with a known error of any kind: type, lint,
 test, build, format or security. Before asking to push to `dev` (a feature branch merged into it included), run
 steps 12-16 and `aios-security-review`: read `ai-config/skills/aios-security-review/SKILL.md` and follow it, base

@@ -1194,11 +1194,11 @@ if (-not $env:SKIP_COMPACT_HOOK) {
 else { Log "7e. SKIP_COMPACT_HOOK=1, skipping strategic-compact hook" }
 Write-Host ""
 
-# ─── 7j. AI-OS hooks: session memory, prompt code hints, PR guard ───
+# ─── 7j. AI-OS hooks: session memory, prompt code hints, PR guard, secret guard ───
 # Mirrors setup/install-mac.sh section 9f (setup/wire-memory-hook.py does the
 # settings.json merge on both platforms).
 if (-not $env:SKIP_MEMORY_HOOK) {
-    Log "7j. AI-OS hooks (Claude Code SessionStart + UserPromptSubmit + PR guard)..."
+    Log "7j. AI-OS hooks (Claude Code SessionStart + UserPromptSubmit + PR guard + secret guard)..."
     if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
         Warn "  python not installed — skipping (the hooks are python scripts)"
     }

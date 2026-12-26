@@ -4,6 +4,7 @@
   SessionStart     setup/hooks/claude-session-memory.py   graphiti facts for the repo
   UserPromptSubmit setup/hooks/claude-prompt-code-hints.py  likeliest code locations (grepai)
   PreToolUse       setup/hooks/claude-pr-guard.py          no PR body below the aios-pr-create standard
+  PreToolUse       setup/hooks/claude-secret-guard.py      no .env file or private key sent over the network
 
   python3 setup/wire-memory-hook.py           # install/repair (idempotent)
   python3 setup/wire-memory-hook.py --check   # report only, never writes
@@ -23,7 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HOOKS = [("SessionStart", ROOT / "setup" / "hooks" / "claude-session-memory.py", 15, None),
          ("UserPromptSubmit", ROOT / "setup" / "hooks" / "claude-prompt-code-hints.py", 10, None),
-         ("PreToolUse", ROOT / "setup" / "hooks" / "claude-pr-guard.py", 10, "Bash|PowerShell")]
+         ("PreToolUse", ROOT / "setup" / "hooks" / "claude-pr-guard.py", 10, "Bash|PowerShell"),
+         ("PreToolUse", ROOT / "setup" / "hooks" / "claude-secret-guard.py", 10, "Bash|PowerShell")]
 SETTINGS = Path.home() / ".claude" / "settings.json"
 
 
@@ -48,10 +50,10 @@ def main():
 
     missing = [h for h in HOOKS if not wired(settings, h[0], h[1])]
     if not missing:
-        print("memory hooks: wired (session facts + prompt code hints + PR guard)")
+        print("memory hooks: wired (session facts + prompt code hints + PR guard + secret guard)")
         return 0
     if check:
-        names = ", ".join(h[0] for h in missing)
+        names = ", ".join(h[1].stem for h in missing)
         print(f"memory hooks: NOT wired ({names}) (run: python3 setup/wire-memory-hook.py)")
         return 1
 
