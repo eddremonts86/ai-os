@@ -14,7 +14,7 @@
 # verify job starts, this workflow has seen the deployment reach `finished`.
 #
 # API shape, all of it checked against the running Coolify rather than recalled:
-#   trigger  GET /api/v1/deploy?uuid=…&force=false      (route:list --path=api/v1)
+#   trigger  POST /api/v1/deploy?uuid=…&force=false     (GET answers 405 since Coolify made it POST-only)
 #   returns  {"deployments":[{message, resource_uuid, deployment_uuid?}]}
 #            — deployment_uuid is OPTIONAL; DeployController omits it when
 #              nothing was queued
@@ -140,7 +140,7 @@ jobs:
           fi
 
           echo "Requesting deployment of $APP …"
-          code=$(curl -sS -o /tmp/deploy.json -w '%{http_code}' --max-time 60 \
+          code=$(curl -sS -X POST -o /tmp/deploy.json -w '%{http_code}' --max-time 60 \
             -H "$auth" -H 'Accept: application/json' \
             "$base/api/v1/deploy?uuid=$APP_UUID&force=false")
           echo "Coolify responded HTTP $code:"
