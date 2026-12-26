@@ -74,8 +74,9 @@ in the skill's folder or in `vendor/licenses/`. The rest are listed here, and `s
   idioms. Vendored with a narrowed trigger (refactor, legacy, structural review) so it does not
   collide with ponytail on new code — see
   `ai-config/skills/patterns-and-refactoring/VENDORED_FROM.md`.
-- **diagram-design (third-party MIT)**: 27 editorial diagram types → self-contained HTML +
-  inline SVG, skinned with the AI-OS brand. Vendored, dark-first, brand already onboarded — see
+- **diagram-design (third-party MIT)**: 54 editorial diagram types → self-contained HTML +
+  inline SVG, skinned with the AI-OS brand. Vendored, dark-first, brand already onboarded by
+  `setup/refresh-diagram-design.py` — see
   `ai-config/skills/diagram-design/VENDORED_FROM.md`. Routing rule (by destination artifact) is
   in `rules/always_do.md` "When a task needs a diagram"; the gstack `diagram` skill (excalidraw
   triplet) was retired 2026-08-13 because it collided on every trigger with `diagram-design`.

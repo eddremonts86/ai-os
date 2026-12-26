@@ -24,7 +24,7 @@ were learned the hard way. Facts about one specific computer live in `context/pe
 
 ### Diagrams
 
-- **`diagram-design`** — 27 editorial diagram types → self-contained HTML + inline SVG.
+- **`diagram-design`** — 54 editorial diagram types → self-contained HTML + inline SVG.
   Third-party (MIT, `cathrynlavery/diagram-design`), vendored with local brand deltas; see
   `ai-config/skills/diagram-design/VENDORED_FROM.md`.
 - Skinned with the AI-OS brand, dark-first. Tokens live in `context/global/06_brand.md` — the skill's
