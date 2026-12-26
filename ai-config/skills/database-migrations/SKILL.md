@@ -129,6 +129,38 @@ BEGIN
 END $$;
 ```
 
+## MySQL Patterns
+
+### Dates After 2038: `DATETIME`, Not `TIMESTAMP`
+
+`TIMESTAMP` ends at `2038-01-19 03:14:07` UTC. Use `DATETIME` for any date that can pass it: expiry
+and renewal dates, contracts, subscriptions, long schedules.
+
+```sql
+-- BAD: a 15-year expiry written today does not fit
+expires_at TIMESTAMP NOT NULL
+
+-- GOOD: valid up to 9999-12-31
+expires_at DATETIME NOT NULL
+```
+
+- **`DATETIME` does not convert time zones.** `TIMESTAMP` stores UTC and converts per session;
+  `DATETIME` returns exactly what was written. Write UTC from the application.
+- **Keep strict mode on** (the default). Without `STRICT_TRANS_TABLES`, an out-of-range date is saved
+  as `0000-00-00 00:00:00` with only a warning. Check it with `SELECT @@GLOBAL.sql_mode, @@SESSION.sql_mode;`.
+
+Converting an existing column:
+
+```sql
+-- The conversion uses the session time zone, so pin it to UTC first
+SET time_zone = '+00:00';
+ALTER TABLE subscriptions MODIFY expires_at DATETIME NOT NULL, ALGORITHM=COPY;
+```
+
+A type change copies the table and blocks writes until it ends. On a large table, add a new column,
+backfill it and switch over (see Zero-Downtime Migration Strategy). `MODIFY` replaces the whole column
+definition, so repeat its `NULL`, `DEFAULT` and `ON UPDATE` clauses.
+
 ## Prisma (TypeScript/Node.js)
 
 ### Workflow
@@ -384,6 +416,7 @@ Day 7: Migration drops old status column
 | NOT NULL without default | Locks table, rewrites all rows | Add nullable, backfill, then add constraint |
 | Inline index on large table | Blocks writes during build | CREATE INDEX CONCURRENTLY |
 | Schema + data in one migration | Hard to rollback, long transactions | Separate migrations |
+| MySQL `TIMESTAMP` for far-future dates | Cannot store anything after 2038-01-19 | `DATETIME` in UTC, strict mode on |
 | Dropping column before removing code | Application errors on missing column | Remove code first, drop column next deploy |
 
 ## When to Use This Skill

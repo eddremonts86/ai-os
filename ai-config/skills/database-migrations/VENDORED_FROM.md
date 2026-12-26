@@ -12,7 +12,7 @@
 
 ## Local modifications
 
-- `SKILL.md`: +47 / -0 lines.
+- `SKILL.md`: +80 / -0 lines. Includes the MySQL section on dates after 2038 (2026-12-26).
 
 ## How this was traced
 
