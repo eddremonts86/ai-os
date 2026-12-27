@@ -312,6 +312,12 @@
     ]
   },
   {
+    "prompt": "there is no ready component for this in the shadcn registries, so write the web UI component from scratch ourselves",
+    "expect": [
+      "ui-sdk"
+    ]
+  },
+  {
     "prompt": "extract the tables from this pdf and fill in the form",
     "expect": [
       "aios-pdf"

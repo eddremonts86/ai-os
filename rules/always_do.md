@@ -318,7 +318,7 @@ and send the text:
     | Hover/press/focus states, transitions, loading and scroll motion | `micro-interactions` |
     | Check UI code against interface guidelines (focus, forms, a11y, perf) | `web-design-guidelines` |
     | Which library for a frontend task (toasts, charts, drag and drop, animated numbers…) | `pick-ui-library` (explicit invocation only) |
-    | A UI piece no component library ships (stepper, splitter, transfer list, an interactive map), or a UI an agent can operate (`createAgent`) | `ui-sdk` |
+    | A UI component you are about to write from scratch because neither the project's library nor the registries have it (stepper, splitter, transfer list, an interactive map), or a UI an agent can operate (`createAgent`) | `ui-sdk` |
     | The destination is a claude.ai Artifact | harness `artifact-design` skill |
 
 27. **A design system that exists is used 100%.** When the project has one (a `DESIGN.md`, a `components.json`, a
@@ -341,6 +341,9 @@ and send the text:
     focus and `role=` handling. A registry item is "proven" only with a permissive licence, readable source that
     maps onto the project's tokens, and the keyboard and ARIA behaviour the piece needs; record the search. The
     built piece is styled with the project's tokens like any other (`ai-config/skills/ui-sdk/references/ai-os-notes.md`).
+    This holds with or without an `aios-ui-*` command, in a new project too: load the `ui-sdk` skill before writing
+    the first line of such a piece, and prefer a component ui-sdk already ships over writing one. `antislop.py`
+    fails a hand-written widget `role=` (gate `sdk`; `sdk-allow: <reason>` is the exception).
 
 ## At session end
 
