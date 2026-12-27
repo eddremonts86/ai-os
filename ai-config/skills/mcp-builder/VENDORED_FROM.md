@@ -13,6 +13,8 @@
 ## Local modifications
 
 - `SKILL.md`: +10 / -0 lines.
+- `scripts/requirements.txt`: `mcp` is kept below 2, because `connections.py` imports `streamablehttp_client`, which
+  2.x removed; `mcp`, `python-multipart` and `httpx2` start at versions without known high advisories.
 
 ## How this was traced
 
