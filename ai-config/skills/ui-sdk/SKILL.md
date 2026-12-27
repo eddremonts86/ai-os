@@ -1,6 +1,6 @@
 ---
 name: ui-sdk
-description: "Use before writing a web UI component from scratch because the project's library and the shadcn registries lack it (stepper, splitter, transfer list, tree): build it on ui-sdk (@ui-sdk/core), never hand-written keyboard, focus or ARIA. Also when @ui-sdk/* is installed or named, or for createAgent. React, Vue, Svelte, Solid, Angular."
+description: "Use before writing a web UI component from scratch because the project's library and the shadcn registries lack it (stepper, transfer list, tree): build it on ui-sdk (@ui-sdk/core), never hand-written keyboard, focus or ARIA. Also when @ui-sdk/* is installed or named, or for createAgent. React, Vue, Svelte, Solid, Angular."
 ---
 
 # Build with ui-sdk
@@ -21,7 +21,7 @@ description: "Use before writing a web UI component from scratch because the pro
   covers (path 2 below) and for making a UI operable by agents (`createAgent`). Never hand-write keyboard,
   focus or ARIA that a ui-sdk behavior already provides.
 - **Order when the library and the registries have nothing:** a component ui-sdk already ships (tree, token input,
-  number input, rating, resizable and more: list the entries in `node_modules/@ui-sdk/<framework>/package.json`),
+  number input, rating and more: list the entries in `node_modules/@ui-sdk/<framework>/package.json`),
   styled with the project's tokens; only then your own primitive. React needs 19 or newer: on an older app, ask.
 - **The project's design system is the look.** ui-sdk renders no styles of its own: map its `--ui-*` tokens onto
   the project's tokens and components (rule 27). Its optional `web.css` default look is for projects without a

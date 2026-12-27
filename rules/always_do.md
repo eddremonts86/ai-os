@@ -318,7 +318,7 @@ and send the text:
     | Hover/press/focus states, transitions, loading and scroll motion | `micro-interactions` |
     | Check UI code against interface guidelines (focus, forms, a11y, perf) | `web-design-guidelines` |
     | Which library for a frontend task (toasts, charts, drag and drop, animated numbers…) | `pick-ui-library` (explicit invocation only) |
-    | A UI component you are about to write from scratch because neither the project's library nor the registries have it (stepper, splitter, transfer list, an interactive map), or a UI an agent can operate (`createAgent`) | `ui-sdk` |
+    | A UI component you are about to write from scratch because neither the project's library nor the registries have it (stepper, transfer list, tree, an interactive map), or a UI an agent can operate (`createAgent`) | `ui-sdk` |
     | The destination is a claude.ai Artifact | harness `artifact-design` skill |
 
 27. **A design system that exists is used 100%.** When the project has one (a `DESIGN.md`, a `components.json`, a
