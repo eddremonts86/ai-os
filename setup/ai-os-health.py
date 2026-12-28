@@ -505,6 +505,11 @@ CHECKS = [
 ]
 
 
+# What `ai-os off` stops: these checks would only report that it did.
+NEEDS_SERVICES = {"docker", "falkordb", "graphiti", "graphiti-llm", "memory-usage", "ollama", "grepai", "mcp"}
+OFF_STATE = HOME / ".ai-os" / "off.json"
+
+
 def main():
     ap = argparse.ArgumentParser(description="Functional health checks for the running AI-OS.")
     ap.add_argument("--json", action="store_true")
@@ -518,6 +523,8 @@ def main():
     def guarded(check):
         cid, label, fn = check
         t = time.time()
+        if cid in NEEDS_SERVICES and OFF_STATE.exists():
+            return {"id": cid, "check": label, "status": OK, "detail": "skipped: AI-OS is off (ai-os on)", "seconds": 0, "skipped": True}
         try:
             status, detail = fn()
         except Exception as e:  # a crashing check is itself a finding

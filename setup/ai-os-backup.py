@@ -64,6 +64,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
+OFF_STATE = HOME / ".ai-os" / "off.json"  # written by `ai-os off`
 DEST = Path(os.environ.get("AI_OS_BACKUP_DIR", HOME / "Backups" / "ai-os"))
 KEEP = 14
 ICLOUD = HOME / "Library" / "Mobile Documents" / "com~apple~CloudDocs"
@@ -543,6 +544,11 @@ def main():
     a = ap.parse_args()
     if a.status:
         return status()
+    # A snapshot and its verification both need FalkorDB. `ai-os off` stops it, and the graph cannot change then.
+    needs_docker = a.verify or not any(v for k, v in vars(a).items())
+    if needs_docker and OFF_STATE.exists():
+        print("skipped: AI-OS is off (ai-os on)")
+        return 0
     if a.enable or a.disable:
         return schedule(a.enable)
     if a.github_repo:

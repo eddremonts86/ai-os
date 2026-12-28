@@ -43,6 +43,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
+OFF_STATE = HOME / ".ai-os" / "off.json"  # written by `ai-os off`
 STATE = HOME / ".ai-os"
 CONFIG = STATE / "maintain.json"
 LAST = STATE / "maintain-last.json"
@@ -480,6 +481,8 @@ def compose_state(services, containers):
 
 
 def check_containers():
+    if OFF_STATE.exists():
+        return [(OK, "Containers", "skipped: AI-OS is off (ai-os on)")]
     rc, text = run(["docker", "compose", "-f", str(ROOT / "memory/docker-compose.yml"), "config", "--format", "json"], 60)
     if rc:
         return [(FAIL, "Containers", f"docker compose: {tail(text)}")]
@@ -497,6 +500,7 @@ def check_health():
         checks = json.loads(text[text.index("{"):text.rindex("}") + 1])["checks"]
     except (ValueError, KeyError):
         return [(FAIL, "Health", f"ai-os health gave no report: {tail(text)}")]
+    checks = [c for c in checks if not c.get("skipped")]  # `ai-os off` is not a failure, nor "working"
     good = [c["check"] for c in checks if c["status"] == OK]
     return [(OK if good else FAIL, "Working now", f"{len(good)}/{len(checks)}: {', '.join(good)}")] + [
         (c["status"], c["check"], c["detail"]) for c in checks if c["status"] != OK]
