@@ -88,7 +88,9 @@ LOG_FILE="$LOG_DIR/cron-reindex-$(date +%Y-%m-%d-%H%M%S).log"
   echo ""
 
   # 2. grepai: refresh the semantic index of ai-os (the only repo with .grepai/).
-  if command -v grepai >/dev/null 2>&1 && [ -f "$AI_OS_ROOT/.grepai/config.yaml" ]; then
+  if [ -f "$HOME/.ai-os/off.json" ]; then
+    echo "  - grepai index skipped: AI-OS is off (ai-os on)"
+  elif command -v grepai >/dev/null 2>&1 && [ -f "$AI_OS_ROOT/.grepai/config.yaml" ]; then
     if (cd "$AI_OS_ROOT" && grepai index >/dev/null 2>&1); then
       echo "  ✓ grepai index (ai-os)"
     else

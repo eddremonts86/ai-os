@@ -103,6 +103,7 @@ flowchart TD
 | Command | Does |
 | --- | --- |
 | `ai-os install [--full\|--yes]` | Choose the AI CLIs, components and every package, then run the installer (`--full`: all of it) |
+| `ai-os off` / `ai-os on` | Stop every AI background service and container (and Docker Desktop) to get the RAM back, then restore exactly that. If Docker Desktop is set to start at login it still opens after a reboot, with the containers left stopped |
 | `ai-os health [--json\|--notify]` | 15 functional checks: graph, MCP, memory, tokens, CI, secrets, backups. Runs at 09:30 and 15:30 |
 | `ai-os maintain [--dry-run\|--install\|--status\|--uninstall]` | Twice-weekly upkeep (Monday and Thursday, 10:15): repairs skill links, installs missing or broken packages, checks the whole system and containers, reviews the security of skills, MCP servers, commands and installers, and looks for known malicious packages on the machine (needs Go). `--install --days tue,fri --at 09:00` moves it; `--install --update` also upgrades packages |
 | `ai-os backup …` | See [Backups](#1-backups--ai-os-backup) |

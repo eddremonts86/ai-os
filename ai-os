@@ -45,6 +45,7 @@ Usage:
   ai-os plans  <subcommand> [args]     Plan documents (check, format, test, enrich)
   ai-os llm    <subcommand> [args]    Local/cloud chat router (ask, test)
   ai-os bootstrap [--refresh]         First-time / on-demand full-stack setup + auto-index
+  ai-os off | on                      Stop every AI background service and container to free RAM, and restore them
   ai-os health [--json|--notify]      Functional checks of the running system (graph, MCP, tokens, CI…)
   ai-os stats [--check|--write]       Published counts (skills, MCP, …) computed from the repo
   ai-os maintain [--dry-run|--install] Twice-weekly upkeep: skill links, packages, system, security (--status, --uninstall)
@@ -141,6 +142,9 @@ case "${1:-}" in
     command -v node >/dev/null 2>&1 || { echo "ai-os install: needs Node 18+ (or run: bash setup/install-mac.sh [--full])" >&2; exit 1; }
     [ -d "$app/node_modules/@clack/prompts" ] || npm ci --prefix "$app" --ignore-scripts --no-audit --no-fund --silent
     exec node "$app/bin/create-ai-os.js" --here "$AI_OS_ROOT" "$@"
+    ;;
+  off|on)
+    exec python3 "$AI_OS_ROOT/setup/ai-os-power.py" "$1"
     ;;
   health)
     shift
