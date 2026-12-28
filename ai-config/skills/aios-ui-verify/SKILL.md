@@ -49,6 +49,9 @@ in the report; it never changes the verify verdict. Exit 0 none, 1 Floor FAIL, 2
 block. These are not advisory: fix them with the system's tokens and components, or, for a value no token
 expresses, add the token. `ds-allow: <reason>` on the line or the one above is the only exception, and the report lists each.
 
+It also fails a widget role written by hand in component source (`role="menu"`, `"dialog"`, `"tablist"`…): take the
+component from the library or a registry, else build it with the `ui-sdk` skill. `sdk-allow: <reason>` is the exception.
+
 ## Compare against a reference
 
 ```bash

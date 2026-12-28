@@ -1802,7 +1802,7 @@ fi
 # private key over the network (claude-secret-guard.py).
 if [ "${SKIP_MEMORY_HOOK:-0}" != "1" ]; then
   if python3 "$SCRIPT_DIR/wire-memory-hook.py"; then
-    ok "  AI-OS hooks wired (SessionStart + UserPromptSubmit + PR guard + secret guard)"
+    ok "  AI-OS hooks wired (SessionStart + UserPromptSubmit + PR guard + secret guard + ui-sdk reminder)"
   else
     warn "  memory hooks not wired — see the message above (never blocks the install)"
   fi

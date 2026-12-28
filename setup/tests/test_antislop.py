@@ -223,5 +223,30 @@ class DesignSystemGateTests(unittest.TestCase):
         self.assertTrue(antislop.has_design_system([root]))
 
 
+class HandRolledGateTests(unittest.TestCase):
+    """Rule 27: a widget typed by hand is a Floor FAIL (no node needed)."""
+
+    def found(self, files):
+        root = Path(tempfile.mkdtemp())
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding="utf-8")
+        return {(Path(f["file"]).name, f["line"]) for f in antislop.hand_rolled_findings([root])}
+
+    def test_a_typed_widget_role_fails_in_every_framework(self):
+        files = {"src/A.tsx": "<div\n  role=\"listbox\"\n/>\n", "src/B.vue": "<div role='menu'></div>\n",
+                 "src/C.svelte": '<ul role="tree"></ul>\n', "src/D.jsx": "<div role={'dialog'} />\n"}
+        self.assertEqual(self.found(files), {("A.tsx", 2), ("B.vue", 1), ("C.svelte", 1), ("D.jsx", 1)})
+
+    def test_static_roles_selectors_plain_html_and_sdk_allow_pass(self):
+        files = {"src/A.tsx": ('<div role="alert"/><div role="separator"/><Button role="combobox"/>\n'
+                               "root.querySelector('[role=\"menu\"]')\n<div data-role=\"menu\"/>\n"
+                               "{/* sdk-allow: third-party widget we only wrap */}\n<div role=\"toolbar\"/>\n"),
+                 "site/page.html": '<div role="tablist"></div>\n',
+                 "src/p.ts": 'slot({ role: "listbox" })\n',
+                 "src/Own.tsx": 'import { createRovingFocus } from "@ui-sdk/core"\n<div role="toolbar"/>\n'}
+        self.assertEqual(self.found(files), set())
+
+
 if __name__ == "__main__":
     unittest.main()

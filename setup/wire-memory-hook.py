@@ -5,6 +5,7 @@
   UserPromptSubmit setup/hooks/claude-prompt-code-hints.py  likeliest code locations (grepai)
   PreToolUse       setup/hooks/claude-pr-guard.py          no PR body below the aios-pr-create standard
   PreToolUse       setup/hooks/claude-secret-guard.py      no .env file or private key sent over the network
+  PostToolUse      setup/hooks/claude-ui-sdk-guard.py      a widget typed by hand gets the library/ui-sdk reminder
 
   python3 setup/wire-memory-hook.py           # install/repair (idempotent)
   python3 setup/wire-memory-hook.py --check   # report only, never writes
@@ -25,7 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 HOOKS = [("SessionStart", ROOT / "setup" / "hooks" / "claude-session-memory.py", 15, None),
          ("UserPromptSubmit", ROOT / "setup" / "hooks" / "claude-prompt-code-hints.py", 10, None),
          ("PreToolUse", ROOT / "setup" / "hooks" / "claude-pr-guard.py", 10, "Bash|PowerShell"),
-         ("PreToolUse", ROOT / "setup" / "hooks" / "claude-secret-guard.py", 10, "Bash|PowerShell")]
+         ("PreToolUse", ROOT / "setup" / "hooks" / "claude-secret-guard.py", 10, "Bash|PowerShell"),
+         ("PostToolUse", ROOT / "setup" / "hooks" / "claude-ui-sdk-guard.py", 10, "Write|Edit|MultiEdit")]
 SETTINGS = Path.home() / ".claude" / "settings.json"
 
 
@@ -50,7 +52,7 @@ def main():
 
     missing = [h for h in HOOKS if not wired(settings, h[0], h[1])]
     if not missing:
-        print("memory hooks: wired (session facts + prompt code hints + PR guard + secret guard)")
+        print("memory hooks: wired (session facts + prompt code hints + PR guard + secret guard + ui-sdk reminder)")
         return 0
     if check:
         names = ", ".join(h[1].stem for h in missing)
