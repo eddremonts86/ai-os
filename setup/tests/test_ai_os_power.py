@@ -28,7 +28,7 @@ class Machine:
             return 1, "boom"
         tool, verb = cmd[0], cmd[1]
         if tool == "launchctl":
-            label = cmd[-1].split("/")[-1].removesuffix(".plist")
+            label = Path(cmd[-1]).name.removesuffix(".plist")  # a plist path uses backslashes on Windows
             if verb == "print":
                 return (0, "") if label in self.loaded else (1, "not found")
             if verb == "bootout":
