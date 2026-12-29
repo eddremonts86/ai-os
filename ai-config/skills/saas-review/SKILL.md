@@ -97,7 +97,7 @@ Pull in the topical skill when the flow touches its area — do not load all fou
 
 | Flow area | Skill |
 | --- | --- |
-| Dashboards, KPIs, reports, any numbers on screen | `saas-data-trust` |
+| Dashboards, KPIs, reports, any numbers on screen | `saas-data-trust`; for the page layout, `dashboard-design` |
 | Anything where the user waits, or lacks feedback | `saas-perceived-speed` |
 | Signup, first run, empty states, setup checklists | `saas-onboarding-activation` |
 | Marketing site, hero, pricing, the first in-product message | `saas-landing-continuity` |

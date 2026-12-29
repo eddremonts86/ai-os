@@ -152,6 +152,7 @@ flowchart TD
 | `/aios-ui-system-share` | Publish a design system as a shadcn registry and install or update it in another project, from a local build or a GitHub repo, with a scope guard |
 | `/aios-ui-form-create` | A form built on the design system: `zod` schema first, shadcn `Field`, validation on blur then change, errors under each field |
 | `/aios-ui-photos` | Openly licensed photos for a page, with credits |
+| `/aios-ui-dashboard-fix` | Every problem of an existing dashboard found and fixed: honest numbers, priority, block order, layout measured to the pixel, states, accessibility |
 | `/aios-ui-improve` | Fix an existing UI, proven with before and after screenshots |
 | `/aios-ui-redesign` | A new look for an existing page or app, content and wiring kept; a full redesign starts from three directions you choose between |
 | `/aios-ui-review` | A cold, read-only design review by a fresh agent |

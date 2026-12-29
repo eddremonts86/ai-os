@@ -353,5 +353,18 @@
       "playwright-cli",
       "webapp-testing"
     ]
+  },
+  {
+    "prompt": "build the overview dashboard with KPI cards for our admin panel",
+    "expect": [
+      "dashboard-design",
+      "saas-data-trust"
+    ]
+  },
+  {
+    "prompt": "find and fix every problem in our existing admin dashboard",
+    "expect": [
+      "aios-ui-dashboard-fix"
+    ]
   }
 ]

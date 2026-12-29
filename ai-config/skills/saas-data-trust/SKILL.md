@@ -103,4 +103,5 @@ server confirms when no safe rollback exists.
 
 ## Related skills
 
-`saas-expensive-ui` · `saas-review` · `saas-perceived-speed` · `dataviz` (chart craft and palettes).
+`dashboard-design` (which blocks the page has, their sizes and order) · `saas-expensive-ui` · `saas-review` ·
+`saas-perceived-speed` · `dataviz` (chart craft and palettes).

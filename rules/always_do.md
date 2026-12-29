@@ -275,6 +275,7 @@ and send the text:
     | Build a new page, screen or component | `/aios-ui-design` |
     | Have a fresh agent judge an existing screen or flow (read-only) | `/aios-ui-review` |
     | Fix an existing UI, proven before and after | `/aios-ui-improve` |
+    | Fix every problem of an existing dashboard, structure included | `/aios-ui-dashboard-fix` |
     | Check pages mechanically (screenshots, console, overflow, a11y) | `/aios-ui-verify` |
     | Match reference screens or images, scored until a bar is met | `/aios-ui-design` (Match references) |
     | Build a 3D scene or WebGL/shader piece for the web | `/aios-ui-3d` |
@@ -309,6 +310,7 @@ and send the text:
     | Request | Use |
     |---|---|
     | Build a new UI, page, or landing | `frontend-design` |
+    | Build, restyle or review a dashboard, home/overview screen or KPI page | `dashboard-design` (the numbers themselves: `saas-data-trust`) |
     | Make it look premium, distinctive, not templated (anti-slop) | `taste-skill` |
     | The user names Hallmark (or one of the commands above built on it) | `hallmark` (explicit only) |
     | Audit an existing app's UI/UX across every route, prioritised findings | `saas-review` |

@@ -26,7 +26,8 @@ New UI, start to verified. Reuse the skills below; do not restate them.
      | The surface is | Load |
      |---|---|
      | Landing, pricing, portfolio, campaign, showcase (persuade, experience) | `taste-skill`: its section 0 Design Read and its three dials (variance, motion, density) set each direction's values |
-     | App UI, dashboard, form, settings, component, docs (operate, read) | `frontend-design` |
+     | App UI, form, settings, component, docs (operate, read) | `frontend-design` |
+     | Dashboard, home or overview screen, KPI or monitoring page | `dashboard-design`: its page plan replaces step 3's wireframe, and its `redline.py` runs in step 7 |
 
      The brief's own words win over any default of the skill.
    - **Look.** The folder's scope decides how open the look is (`ai-os scope which`):

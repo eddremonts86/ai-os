@@ -82,8 +82,8 @@ OVERFLOW_JS = """() => {
 }"""
 
 
-def check(browser, url, width, scheme, out, axe_src, wait_ms, slices):
-    ctx = browser.new_context(viewport={"width": width, "height": 800}, color_scheme=scheme)
+def check(browser, url, width, scheme, out, axe_src, wait_ms, slices, state=None):
+    ctx = browser.new_context(viewport={"width": width, "height": 800}, color_scheme=scheme, storage_state=state)
     page = ctx.new_page()
     errors, failed = [], []
     page.on("console", lambda m: errors.append(f"console: {m.text[:160]}") if m.type == "error" else None)
@@ -129,7 +129,7 @@ def check(browser, url, width, scheme, out, axe_src, wait_ms, slices):
         notes += [f"a11y {v['impact']}: {v['id']}" for v in rest[:3]]
 
     ctx.close()
-    ctx = browser.new_context(viewport={"width": width, "height": 800}, color_scheme=scheme, reduced_motion="reduce")
+    ctx = browser.new_context(viewport={"width": width, "height": 800}, color_scheme=scheme, reduced_motion="reduce", storage_state=state)
     p2 = ctx.new_page()
     p2.goto(url, wait_until="load", timeout=30000)
     p2.wait_for_timeout(300)
@@ -148,6 +148,7 @@ def main():
     ap.add_argument("--widths", default="375,768,1280")
     ap.add_argument("--schemes", default="light,dark")
     ap.add_argument("--axe")
+    ap.add_argument("--storage-state", help="Playwright storage state JSON of a signed-in session")
     ap.add_argument("--wait", type=int, default=500)
     ap.add_argument("--slices", type=int, default=0, help="also save N consecutive viewport-sized screenshots (default: just the first screen)")
     a = ap.parse_args()
@@ -178,7 +179,7 @@ def main():
             for w in widths:
                 for s in schemes:
                     try:
-                        results.append(check(browser, url, w, s, out, axe_src, a.wait, a.slices))
+                        results.append(check(browser, url, w, s, out, axe_src, a.wait, a.slices, a.storage_state))
                     except Exception as e:
                         results.append({"url": url, "width": w, "scheme": s, "ok": False,
                                         "problems": [f"could not load: {str(e)[:200]}"], "notes": [], "axe": "not run", "screenshot": ""})
