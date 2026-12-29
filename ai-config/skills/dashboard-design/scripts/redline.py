@@ -2,16 +2,18 @@
 """redline: measure a rendered dashboard and draw its layout maths on a screenshot.
 
   redline.py URL_OR_FILE [--out DIR] [--width 1440] [--height 1066] [--card CSS] [--main CSS] [--wait MS]
-             [--storage-state FILE]
+             [--screens 2] [--storage-state FILE]
 
-Writes DIR/redline-WIDTH.png (gaps orange, boxes blue, like a design hand-off) and DIR/clean-WIDTH.png, prints the
-numbers, and fails on what a person sees as "slightly off" without being able to say why:
+Writes DIR/redline-WIDTH.png (gaps orange, boxes blue, like a design hand-off), DIR/clean-WIDTH.png and
+DIR/grey-WIDTH.png, prints the numbers, and fails on what a person sees as "slightly off" without being able to say why:
   - rows of cards that do not start and end on the same two edges
   - more than one gap size between cards
   - cards in one row with different heights
   - no single biggest number (the hero metric), or it is under 1.25x the next number
   - more than 3 card/control radii, more than 4 control heights, more than 7 font sizes
   - text drawn over other text or past the edge of its card, and horizontal overflow of the page
+  - on a desktop width, cards that go on past --screens screens (2; use 1 for a page that is watched)
+It prints CHECK, without failing, for list rows, table rows and cards that hold no link or button.
 
 Cards are the outermost matches of --card inside --main. Mark them with data-card (or shadcn's
 data-slot="card") when the markup has neither. Exit 0 PASS, 1 FAIL, 2 could not run.
@@ -46,7 +48,10 @@ MEASURE_JS = r"""([cardSel, mainSel]) => {
     if (t && e && !e.closest('script,style,svg,noscript') && vis(e))
       texts.push({t: t.slice(0, 28), size: parseFloat(getComputedStyle(e).fontSize), main: main.contains(e), ...box(e)}); }
   const radius = e => parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
+  // Rows and cards with nothing to open or press. Some are right as they are, so a person judges the list.
+  const inert = e => vis(e) && !e.closest('a, button') && !e.querySelector('a[href], button, [role="button"], input, select');
   return {
+    inert: [...cards.filter(inert), ...cards.filter(c => !inert(c)).flatMap(c => [...c.querySelectorAll('li, tbody tr')].filter(inert))].map(name),
     cards: cards.map(e => ({name: name(e), ...box(e)})),
     controls: controls.map(e => ({name: name(e), ...box(e)})),
     radii: [...cards, ...controls].map(e => ({r: radius(e), h: box(e).h})),
@@ -118,12 +123,20 @@ def is_number(text):
 
 
 def judge(m):
-    """Return (failures, facts, marks) for one measured page. Pure, so it is tested without a browser."""
+    """Return (failures, facts, marks) for one measured page. Pure, so it is tested without a browser.
+
+    m["limit"] is the height in px the cards may reach, absent when it does not apply (phones)."""
     fails, facts, marks, gaps = [], [], [], []
     cards = m["cards"]
     if len(cards) < 2:
         return ["found %d cards: mark them with data-card or pass --card" % len(cards)], facts, marks
     rows = rows_of(cards)
+    end = max(c["y"] + c["h"] for c in cards)
+    facts.append(f"{len(cards)} cards, the last one ends at {end:.0f}px")
+    if m.get("limit") and end > m["limit"]:
+        fails.append(f"{len(cards)} cards end at {end:.0f}px, past the limit of {m['limit']:.0f}px: move blocks to their own page")
+    if m.get("inert"):
+        facts.append(f"CHECK {len(m['inert'])} rows or cards open nothing: " + "; ".join(m["inert"][:8]))
     for i, row in enumerate(rows, 1):
         left, right = min(c["x"] for c in row), max(c["x"] + c["w"] for c in row)
         stacked = any(abs(a["x"] - b["x"]) < 1 for k, a in enumerate(row) for b in row[k + 1:])
@@ -191,6 +204,7 @@ def main():
     ap.add_argument("--card", default='[data-card], [data-slot="card"]')
     ap.add_argument("--main", default="main")
     ap.add_argument("--wait", type=int, default=2000, help="ms before measuring; raise it if tiles still load or move")
+    ap.add_argument("--screens", type=float, default=2, help="how many screens tall the cards may be at 1024 px or wider")
     ap.add_argument("--storage-state", help="Playwright storage state JSON of a signed-in session")
     a = ap.parse_args()
     url = a.target
@@ -216,11 +230,14 @@ def main():
             page.wait_for_timeout(a.wait)
             out.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=out / f"clean-{a.width}.png")
+            page.screenshot(path=out / f"grey-{a.width}.png", style="html { filter: grayscale(1) }")
             m = page.evaluate(MEASURE_JS, [a.card, a.main])
             if m["below"] > 1:
                 page.set_viewport_size({"width": a.width, "height": a.height + round(m["below"])})
                 page.wait_for_timeout(a.wait)
                 m = page.evaluate(MEASURE_JS, [a.card, a.main])
+            if a.width >= 1024:
+                m["limit"] = a.screens * a.height
             fails, facts, marks = judge(m)
             page.evaluate(DRAW_JS, marks)
             page.screenshot(path=shot, full_page=True)

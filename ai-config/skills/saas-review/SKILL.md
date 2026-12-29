@@ -82,6 +82,17 @@ capture:
 - Keyboard tab order on any screen with a form or primary action
 - Load timing on critical routes
 
+Walk with realistic data (records linked to each other, long names, a finished and a future item, one failed job) and
+with feature flags at their production defaults: a link into a page that is switched off is a 404. Add one pass with
+reduced motion, and set the theme the way the app stores it (many ignore the browser's preference).
+
+Then follow the paths no single screenshot shows:
+
+- every row that asks for attention, to its link and the action behind it: a dead end, or a row nobody can clear
+- each main job from zero: a button that is only offered once the first item exists
+- every "none", "off" and 0, with its request blocked and refused (401, 403, 500): a failure told as an answer
+- one number, date, status and name on every page that shows it: two formulas, two languages, a bare id
+
 Store under `docs/ui-audit/evidence/<route-slug>/`. Runtime failures found here (404s, 500s, console
 errors, broken redirects) are already findings — carry them into Phase 3.
 
@@ -93,7 +104,7 @@ Follow the Audit method below. Score the 21-criterion matrix (`references/audit-
 flow, fill `references/screen-worksheet.md` for each critical screen, and run the master checklists
 in `references/checklists.md`.
 
-Pull in the topical skill when the flow touches its area — do not load all four for every route:
+Pull in the topical skill when the flow touches its area — do not load them all for every route:
 
 | Flow area | Skill |
 | --- | --- |
@@ -101,6 +112,8 @@ Pull in the topical skill when the flow touches its area — do not load all fou
 | Anything where the user waits, or lacks feedback | `saas-perceived-speed` |
 | Signup, first run, empty states, setup checklists | `saas-onboarding-activation` |
 | Marketing site, hero, pricing, the first in-product message | `saas-landing-continuity` |
+| Forms and settings | `optimizing-forms` |
+| Labels, errors, empty-state text | `better-writing` |
 
 Also run the slop pass from `saas-expensive-ui/references/slop-catalog.md` across the whole app:
 emojis as icons · colours outside tokens · unjustified gradients/glows/glassmorphism · nested cards ·
@@ -134,7 +147,8 @@ Work P0 → P1 → P2 (definitions in the Audit method; 30-day order and success
 Per batch:
 
 1. Implement using **existing components and tokens**. A new component requires a stated justification
-   and an owner.
+   and an owner. A fault seen on three pages is fixed once, in the token, shared component or formatter they
+   use, with a lint rule or test that stops it coming back.
 2. Cover the states the finding named: loading, empty, error, permission, success.
 3. Run the project gate. Fix regressions before continuing. If a batch cannot pass, revert that batch
    and report it rather than shipping it.

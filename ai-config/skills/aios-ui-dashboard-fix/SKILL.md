@@ -38,7 +38,7 @@ the flow. Work files go in a folder outside the repo, called `$W` here.
   | loading | nothing |
   | failed | `route.abort()` |
   | stale | the real answer first, then `abort()` on refresh |
-  | empty, one row in every list, no permission, fewer than last period, ten times the data with very long names | the real answer, edited |
+  | calm (nothing waiting, the rest normal), empty, one row in every list, no permission, fewer than last period, ten times the data with very long names | the real answer, edited |
 
 ## 2. Problem list
 
@@ -47,12 +47,12 @@ measurement or a shot), fix, status. Go through all six groups, and write "none 
 
 | Group | Look for |
 |---|---|
-| 1. Truth | A failed or forbidden load shown as `0` or as empty; wrong unit, period or comparison; totals that do not match their parts; sample data in production |
-| 2. Priority | No summary line; no hero, or several; what waits for a decision is not in the first screen; setup or marketing links above data |
-| 3. Structure | Blocks that answer no question, or the same one twice; no action where the decision is; an empty slot of the page plan the data could fill |
+| 1. Truth | A failed or forbidden load shown as `0` or as empty; wrong unit, period or comparison; ordinary variation told as a rise or a fall; totals that do not match their parts; sample data in production |
+| 2. Priority | No summary line; no hero, or several; what waits for a decision is not in the first screen; queue rows nobody has to act on, or whose link does not lead to the fix (open every one); setup or marketing links above data |
+| 3. Structure | Blocks that answer no question, or the same one twice; a page over two screens; rows and numbers that open nothing; no action where the decision is; an empty slot of the page plan that step 1's question needs |
 | 4. Layout | Every redline FAIL, measured against the project's own spacing token (it wins over the reference's 16); values outside the project's tokens; hand-written parts its library already has |
-| 5. States | Loading that shifts the layout, empty, failed with a retry, partial permissions, ten times the data |
-| 6. Access | Every verify failure; keyboard and focus; names for icons and charts; 375, 768 and 1024 px; dark theme; every language |
+| 5. States | Loading that shifts the layout, empty, the calm day, failed with a retry (a section that just disappears has failed silently), partial permissions, ten times the data |
+| 6. Access | Every verify failure; keyboard and focus; names for icons and charts; state told by colour alone; rows that move on refresh; reduced motion; 375, 768 and 1024 px; dark theme; every language |
 
 Scope is the dashboard page and what feeds it. A problem in the shared shell (sidebar, bell, header) is fixed when it
 misstates the dashboard's data; any other is a row closed as "left: shell".
@@ -81,8 +81,9 @@ deletes its route: check that it is still reachable, or keep a link.
 - Give the before and after shots, the plan and the changed files to the `ui-reviewer` agent, cold. Its blockers and majors
   become new rows. Send it the new shots once more only if it found a blocker; check fixed majors yourself.
 
-Go back to phase 4 while a row is open, three rounds at most. A rule about who may read what is not a design fix: leave it, and put it first in the report. A row closes as **fixed** (with its proof), **needs data**, or
-**left** with the reason. Never close one because the code changed: close it because the page did.
+Go back to phase 4 while a row is open, three rounds at most. A rule about who may read what is not a design fix: leave
+it, and put it first in the report. A row closes as **fixed** (with its proof), **needs data**, or **left** with the
+reason. Never close one because the code changed: close it because the page did.
 
 ## 6. Report
 

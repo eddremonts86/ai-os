@@ -87,6 +87,15 @@ class RedlineTests(unittest.TestCase):
         self.assertTrue(all(map(redline.is_number, ["$1,204", "+3", "98.6%", "31h 20m"])))
         self.assertFalse(any(map(redline.is_number, ["Home", "$", "INV-2041"])))
 
+    def test_a_page_longer_than_its_limit_fails(self):
+        self.assertEqual(self.fails(lambda m: m.update(limit=2132)), "")
+        self.assertIn("past the limit", self.fails(lambda m: m.update(limit=1066)))
+
+    def test_rows_that_open_nothing_are_listed_but_do_not_fail(self):
+        fails, facts, _ = redline.judge({**GOOD, "inert": ["Ana signed up"]})
+        self.assertEqual(fails, [])
+        self.assertTrue(any(f.startswith("CHECK 1 ") and "Ana signed up" in f for f in facts))
+
 
 if __name__ == "__main__":
     unittest.main()
