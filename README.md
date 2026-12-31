@@ -103,8 +103,9 @@ flowchart TD
 | Command | Does |
 | --- | --- |
 | `ai-os install [--full\|--yes]` | Choose the AI CLIs, components and every package, then run the installer (`--full`: all of it) |
+| `ai-os off` / `ai-os on` | Stop every AI background service and container (and Docker Desktop) to get the RAM back, then restore exactly that. If Docker Desktop is set to start at login it still opens after a reboot, with the containers left stopped |
 | `ai-os health [--json\|--notify]` | 15 functional checks: graph, MCP, memory, tokens, CI, secrets, backups. Runs at 09:30 and 15:30 |
-| `ai-os maintain [--dry-run\|--install\|--status\|--uninstall]` | Twice-weekly upkeep (Monday and Thursday, 10:15): repairs skill links, installs missing or broken packages, checks the whole system and containers, reviews the security of skills, MCP servers, commands and installers. `--install --days tue,fri --at 09:00` moves it; `--install --update` also upgrades packages |
+| `ai-os maintain [--dry-run\|--install\|--status\|--uninstall]` | Twice-weekly upkeep (Monday and Thursday, 10:15): repairs skill links, installs missing or broken packages, checks the whole system and containers, reviews the security of skills, MCP servers, commands and installers, and looks for known malicious packages on the machine (needs Go). `--install --days tue,fri --at 09:00` moves it; `--install --update` also upgrades packages |
 | `ai-os backup …` | See [Backups](#1-backups--ai-os-backup) |
 | `ai-os secrets [audit\|check-push]` | See [Recovery key and secrets](#2-recovery-key-and-secrets) |
 | `ai-os memory …` | Memory stack: start, status, browse, reindex |
@@ -112,7 +113,7 @@ flowchart TD
 | `ai-os stats [--check\|--write]` | Counts the site and this README publish, computed from the repo; `--write` fixes them and re-renders the images |
 | `ai-os agents [--check]` | Write `ai-config/agents` (and your `context/personal/agents`) into Claude Code, Codex, Gemini CLI and opencode |
 | `ai-os scope [which\|git-config --apply\|check-push\|check-tree]` | Which scope a folder is in (personal, employer, own company): its design system, git identity and confidentiality guard |
-| `ai-os skills [lint\|route\|bank]` | Skill catalogue budget, near-duplicate descriptions, routing regression bank |
+| `ai-os skills [lint\|route\|bank\|trim]` | Skill catalogue budget, near-duplicate descriptions, routing regression bank; `trim --apply` lists the skills you never use by name only in Claude Code |
 | `ai-os project init [PATH]` | Give a project a short `CLAUDE.md`, `.agents/skills/` and the secret-leak `.gitignore` lines |
 | `ai-os loop`, `ai-os llm`, `ai-os plans`, `ai-os bootstrap` | Loop runner, local/cloud chat router, plan documents (needs `PLANSMITH_ROOT`), full-stack bootstrap |
 
@@ -151,6 +152,7 @@ flowchart TD
 | `/aios-ui-system-share` | Publish a design system as a shadcn registry and install or update it in another project, from a local build or a GitHub repo, with a scope guard |
 | `/aios-ui-form-create` | A form built on the design system: `zod` schema first, shadcn `Field`, validation on blur then change, errors under each field |
 | `/aios-ui-photos` | Openly licensed photos for a page, with credits |
+| `/aios-ui-dashboard-fix` | Every problem of an existing dashboard found and fixed: honest numbers, priority, block order, layout measured to the pixel, states, accessibility |
 | `/aios-ui-improve` | Fix an existing UI, proven with before and after screenshots |
 | `/aios-ui-redesign` | A new look for an existing page or app, content and wiring kept; a full redesign starts from three directions you choose between |
 | `/aios-ui-review` | A cold, read-only design review by a fresh agent |

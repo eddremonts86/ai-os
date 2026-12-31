@@ -1,6 +1,6 @@
 ---
 name: saas-perceived-speed
-description: Make a product feel fast and solid — immediate feedback, stable layouts during load, honest progress for long operations, and a real performance budget. Use when asked "the app feels slow", "make it feel faster", "add loading states", "set performance budgets", "why does this feel cheap/janky", or when reviewing any flow where the user waits. Covers perceived-speed principles, the six feedback types, frontend and backend checklists, and the budget surfaces to define.
+description: 'Make a product feel fast and solid: immediate feedback, stable layouts during load, honest progress for long operations, a real performance budget. Use when asked "the app feels slow", "make it feel faster", "add loading states", "set performance budgets", "why does this feel janky", or when reviewing any flow where the user waits.'
 ---
 
 # Speed as aesthetic

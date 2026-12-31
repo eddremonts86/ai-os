@@ -1,6 +1,6 @@
 ---
 name: aios-ui-system-extract
-description: Turn what an existing app or live site already uses into its design system - inventory the CSS variables, literals and Tailwind classes (from a project dir), the computed styles of a live page (--url) or the pixels of a screenshot (--image), map them onto shadcn token names for approval, then write the token block, DESIGN.md and a specimen page. Explicit invocation, /aios-ui-system-extract [dir], --url <url> or --image <file>.
+description: 'Turn what an existing app or live site already uses into its design system: inventory CSS variables, literals and Tailwind classes, computed styles (--url) or the pixels of a screenshot (--image), map them to shadcn tokens for approval, write the token block, DESIGN.md and a specimen page. Explicit invocation, /aios-ui-system-extract [dir].'
 disable-model-invocation: true
 ---
 

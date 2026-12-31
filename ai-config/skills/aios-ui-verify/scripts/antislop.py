@@ -11,7 +11,8 @@ the source styles focus through Tailwind's `focus-visible:` variant, which slopl
 is reported, and it is advisory: confirm or dismiss each finding; it never changes verify.py's verdict. The one
 exception is gate "ds" (rules/always_do.md rule 27): where the project has a design system, a colour literal, an
 inline style or a Tailwind arbitrary colour/length is a Floor FAIL unless `ds-allow: <reason>` sits on that line or
-the one above. Static by
+the one above. Gate "sdk" (rule 27, design system or not): a widget role written by hand in component source is a
+Floor FAIL unless the file imports `@ui-sdk/*` or `sdk-allow: <reason>` sits there. Static by
 default (writes nothing). --render adds the browser tier (layout, contrast, fold, overflow at real widths) through
 hallmark.sh, which installs puppeteer-core from a committed lockfile into ~/.ai-os/hallmark; its screenshots go to --shots
 (default ./ui-verify/antislop), never into the project. Exit 0 no Floor FAIL, 1 Floor FAIL,
@@ -104,6 +105,36 @@ def design_system_findings(paths):
     return out
 
 
+# The roles upstream ui-sdk calls "almost always a bug" when typed by hand: its behaviors and shadcn's primitives set
+# them for you. `separator` is left out (a static divider is fine), and `combobox`/`grid` (shadcn recipes and data
+# tables type them).
+WIDGET_ROLE = re.compile(r"""(?<![\w.\[-])role\s*=\s*(?:\{\s*)?["'](listbox|menu|menubar|dialog|alertdialog|tablist"""
+                         r"""|radiogroup|toolbar|tree|slider|switch)["']""")
+COMPONENT_SOURCE = {".jsx", ".tsx", ".vue", ".svelte", ".astro"}
+
+
+def hand_rolled_findings(paths):
+    """Gate "sdk": a widget built by hand instead of taken from the library, a registry or ui-sdk. ponytail: literal
+    attributes only; a role set from a variable or in plain .js is missed."""
+    out = []
+    for f in source_files(paths):
+        if f.suffix not in COMPONENT_SOURCE:
+            continue
+        text = read(f)
+        if "@ui-sdk/" in text:  # behaviors bound by hand to their own container do type its role
+            continue
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
+            if "sdk-allow:" in line or (i and "sdk-allow:" in lines[i - 1]):
+                continue
+            m = WIDGET_ROLE.search(line)
+            if m:
+                out.append({"gate": "sdk", "grade": "FAIL", "file": str(f), "line": i + 1,
+                            "evidence": f"hand-written role={m.group(1)}: {line.strip()[:90]}",
+                            "fix": "use the library or registry component, else ui-sdk (skill `ui-sdk`); or sdk-allow: <reason>"})
+    return out
+
+
 def hallmark_dirs(paths):
     """Every .hallmark/ the render tier could write for these paths: beside a file, or anywhere under a directory."""
     found = set()
@@ -167,6 +198,7 @@ def run(paths, genre=None, scope=None, render=False, urls=(), shots=None):
     out = [f for f in data.get("findings", []) if keep(f, tw)]
     if has_design_system(paths):
         out += design_system_findings(paths)
+    out += hand_rolled_findings(paths)
     for f in out:
         f["file"] = shorten(f.get("file", ""))
     return out

@@ -10,7 +10,7 @@ metadata:
     tags: [github, bitbucket, pr]
     related_skills: [babysit-pr, full-stop, finishing-a-development-branch]
   scope: universal
-  requires: "gh CLI (GitHub) or a Bitbucket Data Center token"
+  requires: "gh CLI (GitHub) or a Bitbucket token (Data Center or Cloud)"
 ---
 
 # AI-OS PR create
@@ -111,14 +111,34 @@ Rules for the content:
 1. Write the body to a file (never inline in the command), then run the checker:
    `python ~/.claude/skills/aios-pr-create/scripts/check_pr_body.py <body.md>` (the `scripts/` folder next
    to this SKILL.md, whichever CLI's skills dir; `python3` on macOS/Linux). Fix every line it prints until it exits 0. The guard hook runs the same check.
-2. Images:
+2. Images. Visual evidence is required on every host, GitHub and Bitbucket alike: a visible change without its
+   screenshot is not ready to file (the one exception is the last rule here). Only the way to attach it differs:
    - **GitHub:** commit them under the repo's docs or evidence folder on the branch and link the raw URL,
      or attach through the web UI.
+   - **GitHub, Artifacts tab** (public preview, off until the user turns on Feature preview > Pull Request
+     Artifacts): `gh pr-artifact publish <pr-url> --name ui-evidence --body-file report.md --attach before.png
+     --attach after.png` puts a Markdown report with its screenshots on the PR, tied to the head commit, without
+     committing binaries. Use it only when `gh extension list` shows `github/gh-pr-artifact`; do not install it
+     yourself. Still link the key screenshot in the body, since reviewers without the preview do not see the tab.
+     On a public repo any signed-in GitHub user can read the artifacts.
    - **Bitbucket Data Center:** upload with the token from the scope's env config (never print it):
      `curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "X-Atlassian-Token: no-check" -F "files=@shot.png;type=image/png" https://<host>/projects/<KEY>/repos/<repo>/attachments`
      → use the returned `attachment:<repoId>/<id>` as `![caption](attachment:<repoId>/<id>)`. The
      `/rest/api/.../attachments` path answers 405. Fallback: commit the image and link
      `https://<host>/projects/<KEY>/repos/<repo>/raw/<path>?at=<url-encoded ref>`.
+     The counterpart of the Artifacts tab is a `## UI evidence` section at the end of the body: one heading per point,
+     before and after, each image as its `attachment:`. If that makes the body too long, put it in one PR comment and
+     link it. Do not attach it as a `.md` file: `attachment:` images only show inside Bitbucket.
+   - **Bitbucket Cloud:** its public API cannot attach files to a PR (BCLOUD-21023, closed as "Won't Fix"); only
+     the web page can, in the attachment strip of a PR that already exists. So:
+     1. Commit the images on the branch and link them by commit, so a later push does not change what they show:
+        `![caption](https://bitbucket.org/<workspace>/<repo>/raw/<commit>/<path>)`.
+     2. After filing, open the PR page and look: in a private repo the images may not show inline.
+     3. If they do not show, or you cannot open the page, say so and ask the user to drag those files into the PR's
+        attachment strip, giving their full local paths. Do not report the evidence as delivered until then.
+   - **Never** create a public repo, a gist or an image-host upload to make a screenshot render, on any host, and
+     check each image for customer data, names and tokens before it goes up. If an image has nowhere private to
+     go, describe the change in words and say the screenshot is left out.
 3. File it:
    - **GitHub:** `gh pr create --base <base> --title "<title>" --body-file <body.md>`. On a GraphQL rate
      limit: `gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<body.md>`.
@@ -127,6 +147,9 @@ Rules for the content:
      `curl -X POST ... --data @payload.json .../rest/api/1.0/projects/<KEY>/repos/<repo>/pull-requests`.
      Updating: GET the PR for its `version`, then PUT with `version`, `description` and the existing
      `reviewers` (a PUT without them drops them).
+   - **Bitbucket Cloud:** `POST https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests` with
+     `{title, description, source:{branch:{name}}, destination:{branch:{name}}, reviewers}`, built with `jq` the
+     same way; update with PUT on `.../pullrequests/<id>`.
    - Open a real PR, not a draft, so review bots and CI run.
 4. Read the PR back (`gh pr view` / GET) and confirm the body, images and reviewers rendered. Report the URL.
 

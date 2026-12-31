@@ -16,7 +16,8 @@ Steps, in this order (system and security run side by side, after anything that 
             --update, upgrades what is outdated. Apps (casks), Ollama and pinned components are only reported.
   system    setup/verify (is it installed?), ai-os health (does it work?) and the required containers.
   security  skills, agents, commands, hooks and MCP servers (prompt injection, hidden text, exfiltration, unpinned
-            or vulnerable servers), the installers of the three systems, and the aios-security-audit scanners.
+            or vulnerable servers), the installers of the three systems, the aios-security-audit scanners, and what is
+            installed on this machine against lists of known malicious releases (Bumblebee; needs Go).
 
 Schedule and choices live in ~/.ai-os/maintain.json, reports in memory/logs/maintain-*.log (60 days).
 Findings reviewed for everyone are in setup/maintain-accepted.json; yours are in ~/.ai-os/maintain-accepted.json.
@@ -42,6 +43,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
+OFF_STATE = HOME / ".ai-os" / "off.json"  # written by `ai-os off`
 STATE = HOME / ".ai-os"
 CONFIG = STATE / "maintain.json"
 LAST = STATE / "maintain-last.json"
@@ -381,8 +383,8 @@ def python_packages(cfg, prof, dry):
             freeze.write_text("\n".join(l for l in lines if "==" in l or " @ " in l) + "\n", encoding="utf-8")
             cmd = ["uv", "pip", "install", "--python", str(py), "-r", str(req)]
             if cfg["update"]:
-                # Three days of delay: most hijacked releases are found and pulled within hours.
-                cmd += ["--upgrade", "--exclude-newer", (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")]
+                # Same wait as setup/package-age.py, explicit so it holds where that was never run.
+                cmd += ["--upgrade", "--exclude-newer", (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")]
             if broken:
                 cmd.append("--reinstall")
             rc, text = run(cmd, 1200)
@@ -479,6 +481,8 @@ def compose_state(services, containers):
 
 
 def check_containers():
+    if OFF_STATE.exists():
+        return [(OK, "Containers", "skipped: AI-OS is off (ai-os on)")]
     rc, text = run(["docker", "compose", "-f", str(ROOT / "memory/docker-compose.yml"), "config", "--format", "json"], 60)
     if rc:
         return [(FAIL, "Containers", f"docker compose: {tail(text)}")]
@@ -496,6 +500,7 @@ def check_health():
         checks = json.loads(text[text.index("{"):text.rindex("}") + 1])["checks"]
     except (ValueError, KeyError):
         return [(FAIL, "Health", f"ai-os health gave no report: {tail(text)}")]
+    checks = [c for c in checks if not c.get("skipped")]  # `ai-os off` is not a failure, nor "working"
     good = [c["check"] for c in checks if c["status"] == OK]
     return [(OK if good else FAIL, "Working now", f"{len(good)}/{len(checks)}: {', '.join(good)}")] + [
         (c["status"], c["check"], c["detail"]) for c in checks if c["status"] != OK]
@@ -698,6 +703,46 @@ def scan_mcp():
     return list(unique.values()), f"{len(files)} AI-OS servers and {len(registered)} registered in the CLIs", notes
 
 
+# Known malicious releases (npm, PyPI, extensions, MCP...) already on this machine. Read-only, and it sends nothing.
+# Go checks the module against its public checksum log; the catalogs ship inside it, so a new version brings new ones.
+# ponytail: pinned by hand; bump it (7 days after a release) or attacks newer than this version are not known to it.
+BUMBLEBEE = "github.com/perplexityai/bumblebee"
+BUMBLEBEE_VERSION = "v0.2.1"
+
+
+def scan_installed(projects):
+    if not shutil.which("go"):
+        return [], "skipped, needs Go", []
+    rc, text = run(["go", "mod", "download", "-json", f"{BUMBLEBEE}@{BUMBLEBEE_VERSION}"], 300)
+    try:
+        catalogs = str(Path(json.loads(text[text.index("{"):])["Dir"]) / "threat_intel")
+    except (ValueError, KeyError):
+        return [], "nothing", [f"Bumblebee did not download: {tail(text, 120)}"]
+    found, seen, notes = {}, 0, []
+    # Projects sit next to this checkout; a checkout right in the home folder has no such folder to scan.
+    for profile_args in (["baseline"], *([["project", "--root", str(projects)]] if projects != HOME else [])):
+        rc, text = run(["go", "run", f"{BUMBLEBEE}/cmd/bumblebee@{BUMBLEBEE_VERSION}", "scan", "--profile", *profile_args,
+                        "--exposure-catalog", catalogs, "--findings-only", "--max-duration", "10m"], 900)
+        done = False
+        for line in text.splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(d, dict):
+                continue
+            if d.get("record_type") == "scan_summary":
+                done, seen = d.get("status") == "complete", seen + d.get("files_considered", 0)
+            elif d.get("record_type") == "finding":
+                name = f"{d.get('ecosystem')} {d.get('package_name')} {d.get('version')}"
+                f = finding("malicious-package", "critical", str(d.get("source_file") or d.get("project_path")),
+                            f"{name}: {d.get('catalog_name') or d.get('catalog_id')}"[:200], f"{name}|{d.get('source_file')}")
+                found[f["id"]] = f
+        if not done:
+            notes.append(f"{profile_args[0]} scan did not finish: {tail(text, 120)}")
+    return list(found.values()), f"{seen} files, Bumblebee {BUMBLEBEE_VERSION}", notes
+
+
 def line_text(path, number):
     try:
         return path.read_text(encoding="utf-8", errors="replace").splitlines()[number - 1].strip() if number else ""
@@ -803,9 +848,13 @@ def step_security(cfg, dry):
         found, ran, notes = scan_repo()
         return "Repository", f"scanned with {ran}", found, notes
 
+    def installed_area():
+        found, scanned, notes = scan_installed(base.parent)
+        return "Installed packages", scanned, found, notes
+
     with cf.ThreadPoolExecutor(4) as ex:
-        repo, dries = ex.submit(repo_area), ex.submit(installer_dry_runs)
-        areas = [skill_area(), command_area(), ex.submit(mcp_area).result(), installer_area(), repo.result()]
+        repo, dries, installed = ex.submit(repo_area), ex.submit(installer_dry_runs), ex.submit(installed_area)
+        areas = [skill_area(), command_area(), ex.submit(mcp_area).result(), installer_area(), repo.result(), installed.result()]
         rows = [judge(*a, accepted) for a in areas]
         rows[4:4] = dries.result()
     write_json(LAST, {"at": time.strftime("%Y-%m-%d %H:%M"), "findings": {f["id"]: f for a in areas for f in a[2] if f["id"] not in accepted}})

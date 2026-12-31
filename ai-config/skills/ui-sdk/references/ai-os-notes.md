@@ -22,6 +22,8 @@ Only when no item passes, build from behaviors (the upstream "path 2").
 
 ## Decisions the upstream skill leaves open
 
+- **shadcn stays on the project's base.** shadcn 4.24.0 (2026-12-03) added `--base ui-sdk`. AI-OS does not use it
+  by default and does not switch an existing project: ui-sdk is for what has to be written from scratch.
 - **Roles.** A slot that renders a native `<button>` (or an `<ol>`, `<li>`) needs no `role`: compiling with none
   raised no strict-mode warning. The upstream "role goes on the slot, never in `attrs`" rule is right; the
   rating example under "Compose Behaviors" and the `agents.md` examples use `attrs: { role }` and predate it.

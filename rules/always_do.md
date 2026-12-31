@@ -195,6 +195,10 @@ description, in any repo and on any host, whether the user asked or a workflow g
 template adds sections, it does not replace the standard. `setup/hooks/claude-pr-guard.py` denies a
 `gh`/Bitbucket API call whose body fails `check_pr_body.py`.
 
+**Secrets stay on this machine.** `setup/hooks/claude-secret-guard.py` denies a command that sends a `.env` file or a
+key file over the network (`curl`, `wget`, `scp`, `nc`, a pipe). Using one value to sign in still works. It is one
+layer, not a sandbox: do not look for a way around it, ask the user.
+
 **Clean before `dev` or `main`.** Nothing lands on `dev` or `main` with a known error of any kind: type, lint,
 test, build, format or security. Before asking to push to `dev` (a feature branch merged into it included), run
 steps 12-16 and `aios-security-review`: read `ai-config/skills/aios-security-review/SKILL.md` and follow it, base
@@ -271,6 +275,7 @@ and send the text:
     | Build a new page, screen or component | `/aios-ui-design` |
     | Have a fresh agent judge an existing screen or flow (read-only) | `/aios-ui-review` |
     | Fix an existing UI, proven before and after | `/aios-ui-improve` |
+    | Fix every problem of an existing dashboard, structure included | `/aios-ui-dashboard-fix` |
     | Check pages mechanically (screenshots, console, overflow, a11y) | `/aios-ui-verify` |
     | Match reference screens or images, scored until a bar is met | `/aios-ui-design` (Match references) |
     | Build a 3D scene or WebGL/shader piece for the web | `/aios-ui-3d` |
@@ -305,6 +310,7 @@ and send the text:
     | Request | Use |
     |---|---|
     | Build a new UI, page, or landing | `frontend-design` |
+    | Build, restyle or review a dashboard, home/overview screen or KPI page | `dashboard-design` (the numbers themselves: `saas-data-trust`) |
     | Make it look premium, distinctive, not templated (anti-slop) | `taste-skill` |
     | The user names Hallmark (or one of the commands above built on it) | `hallmark` (explicit only) |
     | Audit an existing app's UI/UX across every route, prioritised findings | `saas-review` |
@@ -314,7 +320,7 @@ and send the text:
     | Hover/press/focus states, transitions, loading and scroll motion | `micro-interactions` |
     | Check UI code against interface guidelines (focus, forms, a11y, perf) | `web-design-guidelines` |
     | Which library for a frontend task (toasts, charts, drag and drop, animated numbers…) | `pick-ui-library` (explicit invocation only) |
-    | A UI piece no component library ships (stepper, splitter, transfer list, an interactive map), or a UI an agent can operate (`createAgent`) | `ui-sdk` |
+    | A UI component you are about to write from scratch because neither the project's library nor the registries have it (stepper, transfer list, tree, an interactive map), or a UI an agent can operate (`createAgent`) | `ui-sdk` |
     | The destination is a claude.ai Artifact | harness `artifact-design` skill |
 
 27. **A design system that exists is used 100%.** When the project has one (a `DESIGN.md`, a `components.json`, a
@@ -337,6 +343,9 @@ and send the text:
     focus and `role=` handling. A registry item is "proven" only with a permissive licence, readable source that
     maps onto the project's tokens, and the keyboard and ARIA behaviour the piece needs; record the search. The
     built piece is styled with the project's tokens like any other (`ai-config/skills/ui-sdk/references/ai-os-notes.md`).
+    This holds with or without an `aios-ui-*` command, in a new project too: load the `ui-sdk` skill before writing
+    the first line of such a piece, and prefer a component ui-sdk already ships over writing one. `antislop.py`
+    fails a hand-written widget `role=` (gate `sdk`; `sdk-allow: <reason>` is the exception).
 
 ## At session end
 

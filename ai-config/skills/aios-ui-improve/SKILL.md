@@ -7,6 +7,7 @@ disable-model-invocation: true
 # aios-ui-improve
 
 Fixes that are proven, not hoped for. Refinement preserves what works; it does not redesign.
+A dashboard, overview or KPI page has its own command: `/aios-ui-dashboard-fix`.
 
 1. **Before.** `/aios-ui-verify` on the pages in scope; keep that screenshot folder as "before".
 2. **Review.** `/aios-ui-review` on the same scope, with what bothers the user as part of the brief. Its dimension checks (`better-*`) are the findings' vocabulary; for one named concern run just that skill (`better-typography` for type, `better-layout` for spacing, `better-writing` for copy).

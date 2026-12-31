@@ -33,7 +33,7 @@ globally: iaWorkSpace, plansmith and other project-specific skills.
 A third-party skill carries a `VENDORED_FROM.md` with its upstream, pinned commit and local changes; the licence text is
 in the skill's folder or in `vendor/licenses/`. The rest are listed here, and `setup/tests/test_skill_provenance.py` fails when a skill is in neither place.
 
-- **Written for AI-OS**: every `aios-*` skill, `coolify-deploy`, `drizzle-prod-migrations`, `env-config-and-secrets`,
+- **Written for AI-OS**: every `aios-*` skill, `coolify-deploy`, `dashboard-design`, `drizzle-prod-migrations`, `env-config-and-secrets`,
   `fix-ui-ux`, `full`, `full-stop`, `gen-html`, `hetzner-cloud-cli`, `intent-to-spec`, `npm-package-publishing`,
   `optimize-mobile`, `optimizing-forms`, `orchestrator-minion`, `pnpm-docker-deploy`, `shipping-and-launch`,
   `two-layer-doc`, `web-design-guidelines` (see its `NOT_VENDORED.md`).
@@ -96,6 +96,9 @@ in the skill's folder or in `vendor/licenses/`. The rest are listed here, and `s
 - **aios-ui-system-share**: publishes a project's tokens and `DESIGN.md` as a shadcn registry and installs or updates
   them in another project, from a local build or a GitHub registry repo (`scripts/registry.py`, shadcn CLI pinned). A scope guard stops a system from crossing
   scopes, and a lock file lists local edits before an update overwrites them.
+- **aios-ui-dashboard-fix**: one command that finds and fixes every problem of an existing dashboard, structure included
+  (truth, priority, structure, layout, states, access), and proves it with before and after shots. `dashboard-design` holds
+  the rules it applies and `scripts/redline.py`, which measures card edges, gaps, the hero number and type sizes.
 - **aios-ui-form-create**: builds a form the same way in every project, on shadcn's `Field` components from the
   project's tokens. One set of rules (`references/form-rules.md`: one column, label above, validation on first
   blur then on change, error text under the field, one primary action last) and recipes for `react-hook-form`

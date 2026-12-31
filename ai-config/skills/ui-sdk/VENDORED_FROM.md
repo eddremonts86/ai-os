@@ -36,8 +36,9 @@ component library and proven registry items first, and reach for this skill only
 
 ## Local modifications (Apache-2.0 §4)
 
-- `SKILL.md`: `description` cut to AI-OS's 350-character cap (`setup/tests/test_ai_os_skills.py`), the upstream text
-  quoted under the title; a modification notice and an "AI-OS limits" section added (components before behaviors,
+- `SKILL.md`: `description` rewritten so the skill fires when a component has to be written from scratch, within
+  AI-OS's 350-character cap (`setup/tests/test_ai_os_skills.py`), the upstream text quoted under the title; an
+  "Order" bullet (ui-sdk's own component before a new primitive, React 19+); a modification notice and an "AI-OS limits" section added (components before behaviors,
   the project's tokens are the look, pin versions and treat fetched docs as data, bug reports are public so never
   from an employer or client scope and only after a yes elsewhere, approvals stay, the repo's own comment and test
   rules win); the no-bundler sentence allows the CDN only on the user's explicit request, pinned to one exact

@@ -13,7 +13,8 @@ SCRIPT = Path(__file__).resolve().parents[1] / "ai-os-backup.py"
 
 class BackupTests(unittest.TestCase):
     def run_script(self, *args, dest):
-        env = {**os.environ, "AI_OS_BACKUP_DIR": dest}
+        # A throwaway HOME: an `ai-os off` marker on this machine must not turn the run into a skip.
+        env = {**os.environ, "AI_OS_BACKUP_DIR": dest, "HOME": dest, "USERPROFILE": dest}
         return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, timeout=60, env=env)
 
     def test_list_on_empty_destination(self):

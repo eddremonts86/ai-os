@@ -1,6 +1,6 @@
 ---
 name: saas-landing-continuity
-description: Make the landing page sell the same product the app actually delivers, and keep the promise unbroken into onboarding. Use when asked to "review/rewrite the landing page", "our hero copy is vague", "signups do not convert", "align marketing with the product", or when auditing a marketing site next to its app. Covers hero requirements, page structure, the anti-patterns that read as generic, and the continuity test between landing and first session.
+description: 'Make the landing page sell the product the app actually delivers and keep the promise into onboarding. Use when asked to "review/rewrite the landing page", "our hero copy is vague", "signups do not convert", "align marketing with the product", or when auditing a marketing site next to its app.'
 ---
 
 # Landing ↔ product continuity

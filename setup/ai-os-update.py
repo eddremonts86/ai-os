@@ -14,6 +14,7 @@ Components without a safe automatic path are reported with the manual step.
 """
 
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -97,6 +98,14 @@ def vtuple(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:4])
 
 
+def aged(published, days=7):
+    """Newest stable version at least `days` old, from {version: ISO date}: npm and pnpm refuse a younger pin
+    where setup/package-age.py set the wait."""
+    limit = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
+    old = [v for v, when in published.items() if re.fullmatch(r"\d+(\.\d+)+", v) and when[:19] <= limit]
+    return max(old, key=vtuple) if old else None
+
+
 def latest(source):
     kind, name = source
     if kind == "github":
@@ -104,9 +113,13 @@ def latest(source):
                              capture_output=True, text=True, timeout=30)
         return out.stdout.strip().lstrip("v") or None
     if kind == "npm":
-        return get_json(f"https://registry.npmjs.org/{name}/latest").get("version")
+        data = get_json(f"https://registry.npmjs.org/{name}")
+        top = vtuple(data["dist-tags"]["latest"])
+        return aged({v: when for v, when in data["time"].items() if v in data["versions"]  # not unpublished
+                     and "deprecated" not in data["versions"][v] and vtuple(v) <= top})
     if kind == "pypi":
-        return get_json(f"https://pypi.org/pypi/{name}/json")["info"]["version"]
+        releases = get_json(f"https://pypi.org/pypi/{name}/json")["releases"]
+        return aged({v: files[0]["upload_time"] for v, files in releases.items() if files and not files[0].get("yanked")})
     if kind == "dockerhub":
         tags = get_json(f"https://hub.docker.com/v2/repositories/{name}/tags?page_size=100&ordering=last_updated")["results"]
         semver = [t["name"].lstrip("v") for t in tags if re.fullmatch(r"v?\d+\.\d+\.\d+", t["name"])]
@@ -188,7 +201,10 @@ def apply(cid, target=None):
         print(f"{cid}: no automatic path — {comp['manual']}")
         return 2
     cur, new = current(comp), target or latest(comp["source"])
-    if comp["pins"] and cur == new:
+    if not new:
+        print(f"{cid}: no upstream version found that is old enough; use --to VERSION to pick one")
+        return 1
+    if comp["pins"] and (cur == new or not target and cur and vtuple(new) <= vtuple(cur)):  # a pin can be younger than the wait
         print(f"{cid} is already at {cur}")
         return 0
     print(f"{cid}: {cur} → {new}")

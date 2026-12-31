@@ -1,12 +1,12 @@
 ---
 name: ui-sdk
-description: "Build UI from ui-sdk behaviors (React, Vue, Svelte, Solid, web components, Angular): compose its components, build one the library lacks (stepper, splitter, transfer list) from @ui-sdk/core, make a UI agent-operable with createAgent, test keyboard, focus and ARIA. Use when @ui-sdk/* is installed or ui-sdk is named."
+description: "Use before writing a web UI component from scratch because the project's library and the shadcn registries lack it (stepper, transfer list, tree): build it on ui-sdk (@ui-sdk/core), never hand-written keyboard, focus or ARIA. Also when @ui-sdk/* is installed or named, or for createAgent. React, Vue, Svelte, Solid, Angular."
 ---
 
 # Build with ui-sdk
 
-> **Modified by AI-OS** (Apache-2.0 §4): description trimmed to AI-OS's 350-character cap and the upstream text
-> quoted below; this notice and the "AI-OS limits" section added; the bug-report limit added; the no-bundler CDN instruction (below and in
+> **Modified by AI-OS** (Apache-2.0 §4): description rewritten to fire when a component has to be written from
+> scratch, within AI-OS's 350-character cap, with the upstream text quoted below; this notice and the "AI-OS limits" section added; the bug-report limit added; the no-bundler CDN instruction (below and in
 > `references/web-components.md`) changed; `allow: () => true` annotated in `references/agent-ready.md` and
 > `references/testing.md`; the `@layer` bullet below made conditional; `references/ai-os-notes.md` added. See
 > `VENDORED_FROM.md`.
@@ -20,6 +20,9 @@ description: "Build UI from ui-sdk behaviors (React, Vue, Svelte, Solid, web com
   (shadcn components, ui-indexador; `rules/always_do.md` rule 27). This skill is for the part no component
   covers (path 2 below) and for making a UI operable by agents (`createAgent`). Never hand-write keyboard,
   focus or ARIA that a ui-sdk behavior already provides.
+- **Order when the library and the registries have nothing:** a component ui-sdk already ships (tree, token input,
+  number input, rating and more: list the entries in `node_modules/@ui-sdk/<framework>/package.json`),
+  styled with the project's tokens; only then your own primitive. React needs 19 or newer: on an older app, ask.
 - **The project's design system is the look.** ui-sdk renders no styles of its own: map its `--ui-*` tokens onto
   the project's tokens and components (rule 27). Its optional `web.css` default look is for projects without a
   design system.

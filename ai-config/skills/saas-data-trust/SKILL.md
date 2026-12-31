@@ -1,6 +1,6 @@
 ---
 name: saas-data-trust
-description: Present data so it drives decisions and earns trust, instead of filling space — metric contracts, chart-format selection, freshness and provenance, and the no-duplication rule. Use when building or reviewing a dashboard, KPI card, report, analytics view or any metric display; when asked "is this dashboard useful", "our numbers look untrustworthy", "why does nobody act on this report", "add a chart here"; or when a screen shows numbers whose definition, unit or period is not visible.
+description: 'Present data so it drives decisions and earns trust: metric contracts, chart-format selection, freshness and provenance, no duplication. Use when building or reviewing a dashboard, KPI card, report, analytics view or metric display, or when asked "is this dashboard useful", "our numbers look untrustworthy", "add a chart here".'
 ---
 
 # Data that earns trust
@@ -45,7 +45,10 @@ No metric ships without all of these. If one is unknown, that is the first findi
 - Green/red arrows with no stated comparison base
 - Stale data presented as current
 - Vanity metrics unrelated to the customer's outcome
-- Errors rendered as zero — a failed fetch is not `0`
+- Errors rendered as zero, "none yet" or "off" — a failed or refused fetch is not an answer
+- A score about a person or company computed from anything but a measurement: say "not measured" and why
+- The same quantity computed by two formulas on two pages
+- Times shown in a zone other than the one named, and dates in the browser's language instead of the app's
 - Estimates presented identically to observed data
 
 ## The no-duplication rule
@@ -103,4 +106,5 @@ server confirms when no safe rollback exists.
 
 ## Related skills
 
-`saas-expensive-ui` · `saas-review` · `saas-perceived-speed` · `dataviz` (chart craft and palettes).
+`dashboard-design` (which blocks the page has, their sizes and order) · `saas-expensive-ui` · `saas-review` ·
+`saas-perceived-speed` · `dataviz` (chart craft and palettes).

@@ -1,6 +1,6 @@
 ---
 name: vue-review
-description: Comprehensive Vue.js code review for Composition API correctness, reactivity, composable patterns, template security, accessibility, and Vue-specific performance. Invokes the vue-reviewer agent (and typescript-reviewer alongside on .vue/.ts changes). Use when asked to "/vue-review", review a Vue PR, or audit a component/composable/store before merging.
+description: 'Comprehensive Vue.js code review: Composition API correctness, reactivity, composables, template security, accessibility and Vue performance. Invokes the vue-reviewer agent (and typescript-reviewer on .vue/.ts changes). Use when asked to "/vue-review", review a Vue PR, or audit a component, composable or store before merging.'
 argument-hint: 'Optional: files or PR to review — defaults to uncommitted changes'
 user-invocable: true
 license: MIT (vendored from affaan-m/ECC — see vendor/ecc/VENDORED_FROM.md)
